@@ -1,0 +1,134 @@
+# Naksa Community & Self-Hosted Docker Compose
+# Quick start:
+#   cp .env.example .env   # set NAKSA_JWT_SECRET & NAKSA_INTERNAL_SECRET
+#   docker compose up -d
+#
+# Full guide: https://naksa.ink/self-hosted
+
+services:
+  naksa-core:
+    image: ghcr.io/naksa-ink/naksa-core:latest
+    container_name: naksa-core
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8081"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PORT: "8081"
+      NAKSA_ENV: ${NAKSA_ENV:-production}
+      NAKSA_DATA_DIR: /data
+      NAKSA_SQLITE_PATH: /data/naksa_core.db
+      NAKSA_SKIP_GCP_ADC: "1"
+      NAKSA_AIR_GAP_MODE: ${NAKSA_AIR_GAP_MODE:-true}
+      NAKSA_COOKIE_SECURE: ${NAKSA_COOKIE_SECURE:-false}
+      NAKSA_JWT_SECRET: ${NAKSA_JWT_SECRET:?Set NAKSA_JWT_SECRET in .env}
+      NAKSA_INTERNAL_SECRET: ${NAKSA_INTERNAL_SECRET:?Set NAKSA_INTERNAL_SECRET in .env}
+      NAKSA_PUBLIC_WEB_URL: ${NAKSA_PUBLIC_WEB_URL:-http://localhost:8080}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    volumes:
+      - naksa_core_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - naksa_net
+
+  naksa-media:
+    image: ghcr.io/naksa-ink/naksa-media:latest
+    container_name: naksa-media
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8082"
+    environment:
+      PORT: "8082"
+      NAKSA_ENV: ${NAKSA_ENV:-production}
+      NAKSA_STATELESS_AUTH: "true"
+      NAKSA_DATA_DIR: /data
+      NAKSA_SQLITE_PATH: /data/naksa_media.db
+      NAKSA_SKIP_GCP_ADC: "1"
+      NAKSA_AIR_GAP_MODE: ${NAKSA_AIR_GAP_MODE:-true}
+      NAKSA_COOKIE_SECURE: ${NAKSA_COOKIE_SECURE:-false}
+      NAKSA_CORE_URL: http://naksa-core:8081
+      NAKSA_JWT_SECRET: ${NAKSA_JWT_SECRET:?Set NAKSA_JWT_SECRET in .env}
+      NAKSA_INTERNAL_SECRET: ${NAKSA_INTERNAL_SECRET:?Set NAKSA_INTERNAL_SECRET in .env}
+      NAKSA_PUBLIC_WEB_URL: ${NAKSA_PUBLIC_WEB_URL:-http://localhost:8080}
+    volumes:
+      - naksa_media_data:/data
+    depends_on:
+      naksa-core:
+        condition: service_healthy
+    networks:
+      - naksa_net
+
+  naksa-bots:
+    image: ghcr.io/naksa-ink/naksa-bots:latest
+    container_name: naksa-bots
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8083:8083"
+    environment:
+      PORT: "8083"
+      NAKSA_ENV: ${NAKSA_ENV:-production}
+      NAKSA_STATELESS_AUTH: "true"
+      NAKSA_DATA_DIR: /data
+      NAKSA_SQLITE_PATH: /data/naksa_bots.db
+      NAKSA_SKIP_GCP_ADC: "1"
+      NAKSA_AIR_GAP_MODE: ${NAKSA_AIR_GAP_MODE:-true}
+      NAKSA_COOKIE_SECURE: ${NAKSA_COOKIE_SECURE:-false}
+      NAKSA_JWT_SECRET: ${NAKSA_JWT_SECRET:?Set NAKSA_JWT_SECRET in .env}
+      NAKSA_INTERNAL_SECRET: ${NAKSA_INTERNAL_SECRET:?Set NAKSA_INTERNAL_SECRET in .env}
+      NAKSA_PUBLIC_WEB_URL: ${NAKSA_PUBLIC_WEB_URL:-http://localhost:8080}
+      NAKSA_CORE_URL: http://naksa-core:8081
+      NAKSA_MEDIA_URL: http://naksa-media:8082
+      NAKSA_GEMINI_API_KEY: ${NAKSA_GEMINI_API_KEY:-}
+      NAKSA_TELEGRAM_BOT_TOKEN: ${NAKSA_TELEGRAM_BOT_TOKEN:-}
+      NAKSA_TELEGRAM_BOT_USERNAME: ${NAKSA_TELEGRAM_BOT_USERNAME:-}
+      NAKSA_TELEGRAM_WEBHOOK_SECRET: ${NAKSA_TELEGRAM_WEBHOOK_SECRET:-}
+    volumes:
+      - naksa_bots_data:/data
+    depends_on:
+      naksa-core:
+        condition: service_healthy
+      naksa-media:
+        condition: service_started
+    networks:
+      - naksa_net
+
+  naksa-web:
+    image: ghcr.io/naksa-ink/naksa-web:latest
+    container_name: naksa-web
+    restart: unless-stopped
+    ports:
+      - "${NAKSA_PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      NAKSA_ENV: ${NAKSA_ENV:-production}
+      NAKSA_SKIP_GCP_ADC: "1"
+      NAKSA_COOKIE_SECURE: ${NAKSA_COOKIE_SECURE:-false}
+      NAKSA_JWT_SECRET: ${NAKSA_JWT_SECRET:?Set NAKSA_JWT_SECRET in .env}
+      NAKSA_INTERNAL_SECRET: ${NAKSA_INTERNAL_SECRET:?Set NAKSA_INTERNAL_SECRET in .env}
+      NAKSA_PUBLIC_WEB_URL: ${NAKSA_PUBLIC_WEB_URL:-http://localhost:8080}
+      NAKSA_CORE_URL: http://naksa-core:8081
+      NAKSA_MEDIA_URL: http://naksa-media:8082
+      NAKSA_BOTS_URL: http://naksa-bots:8083
+    depends_on:
+      naksa-core:
+        condition: service_healthy
+      naksa-media:
+        condition: service_started
+      naksa-bots:
+        condition: service_started
+    networks:
+      - naksa_net
+
+volumes:
+  naksa_core_data:
+  naksa_media_data:
+  naksa_bots_data:
+
+networks:
+  naksa_net:
+    driver: bridge

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naksa</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="hdr">
+      <div class="brand">
+        <img src="icons/icon-32.png" alt="Naksa" class="brand-icon" />
+        <div>
+          <div class="brand-name">Naksa</div>
+          <div class="brand-sub">Think on canvas. Sign in ink.</div>
+        </div>
+      </div>
+      <a href="https://app.naksa.ink/?utm_source=extension" target="_blank" rel="noopener" class="open-link">Open App</a>
+    </header>
+
+    <section id="pdf-detected-card" class="pdf-card hidden">
+      <div class="pdf-badge">PDF Detected on Active Tab</div>
+      <div id="pdf-title" class="pdf-title">Document.pdf</div>
+      <button type="button" id="btn-open-active-pdf" class="primary-btn">
+        Sign, AES-256 Lock or Redact PDF
+      </button>
+    </section>
+
+    <main class="grid">
+      <button type="button" class="action-card" data-url="https://app.naksa.ink/media-studio?utm_source=extension">
+        <span class="action-title">PDF Studio</span>
+        <span class="action-desc">Sign, AES-256 encrypt, redact, merge — no login</span>
+      </button>
+
+      <button type="button" class="action-card" data-url="https://app.naksa.ink/whiteboard?utm_source=extension">
+        <span class="action-title">Whiteboard &amp; Flowcharts</span>
+        <span class="action-desc">Infinite canvas, BPMN, C4, ERD &amp; Mermaid</span>
+      </button>
+
+      <button type="button" class="action-card" id="btn-clip-page">
+        <span class="action-title">Clip Page to Notes</span>
+        <span class="action-desc">Save current page title &amp; link to Naksa</span>
+      </button>
+
+      <button type="button" class="action-card" data-url="https://t.me/NexusNotesAIBot">
+        <span class="action-title">Telegram PDF Bot</span>
+        <span class="action-desc">Forward PDFs to /sign or /encrypt on phone</span>
+      </button>
+    </main>
+
+    <footer class="ftr">
+      <span id="status-msg" class="status-msg">Zero-login guest mode ready</span>
+      <a href="https://app.naksa.ink/?utm_source=extension_pro" target="_blank" rel="noopener" class="pro-pill">Founding Pro $29/yr</a>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

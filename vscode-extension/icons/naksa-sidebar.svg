@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <polygon points="15,31 38,13 38,67 15,85" fill="currentColor"/>
+  <polygon points="38,13 62,33 62,87 38,67" fill="currentColor" fill-opacity="0.48"/>
+  <polygon points="62,33 85,15 85,69 62,87" fill="currentColor"/>
+</svg>

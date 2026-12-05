@@ -1,0 +1,170 @@
+{
+  "name": "naksa-canvas",
+  "displayName": "Naksa — Local Diagrams, Mermaid Boards & PDF Studio",
+  "description": "100% local-first, offline-capable diagram boards (.naksa), Mermaid conversion, SVG/PNG/PDF exports, local PDF tools, and built-in MCP server for VS Code, Cursor, Antigravity, and Windsurf. Zero sign-in required for local work.",
+  "version": "2.1.1",
+  "publisher": "Naksa",
+  "icon": "icons/icon-128.png",
+  "homepage": "https://naksa.ink",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/naksa-ink/naksa-vscode"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "flowchart",
+    "mermaid",
+    "whiteboard",
+    "c4",
+    "bpmn",
+    "architecture",
+    "pdf",
+    "mcp",
+    "offline",
+    "local-first",
+    "naksa"
+  ],
+  "activationEvents": [
+    "onCustomEditor:naksa.boardEditor",
+    "onView:naksa.studioView",
+    "onUri"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/extension.test.mjs",
+    "package": "npm run build && npx --yes @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2"
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "naksa.boardEditor",
+        "displayName": "Naksa Board Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.naksa"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "naksa.localMcp",
+        "label": "Naksa Local Diagrams & PDF MCP"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "naksa-studio",
+          "title": "Naksa",
+          "icon": "icons/naksa-sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "naksa-studio": [
+        {
+          "type": "webview",
+          "id": "naksa.studioView",
+          "name": "Naksa Studio"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "naksa.newBoard",
+        "title": "Naksa: New Local Diagram Board (.naksa)",
+        "icon": "$(add)"
+      },
+      {
+        "command": "naksa.openCurrentDiagram",
+        "title": "Naksa: Convert / Preview Current Mermaid in Naksa (Local)",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "naksa.exportBoard",
+        "title": "Naksa: Export Active Board to SVG / PNG / PDF (Local)",
+        "icon": "$(export)"
+      },
+      {
+        "command": "naksa.shareActiveFile",
+        "title": "Naksa: Share Board / Note / PDF to naksa.ink (Sign-in Required)",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "naksa.pdfStampSignature",
+        "title": "Naksa: PDF — Stamp Visual Signature (Local)"
+      },
+      {
+        "command": "naksa.pdfMerge",
+        "title": "Naksa: PDF — Merge PDFs (Local)"
+      },
+      {
+        "command": "naksa.pdfSplit",
+        "title": "Naksa: PDF — Split PDF by Page Ranges (Local)"
+      },
+      {
+        "command": "naksa.pdfRotate",
+        "title": "Naksa: PDF — Rotate PDF Pages (Local)"
+      },
+      {
+        "command": "naksa.pdfWatermark",
+        "title": "Naksa: PDF — Add Watermark (Local)"
+      },
+      {
+        "command": "naksa.configureMcp",
+        "title": "Naksa: Configure MCP for Claude Code / Cursor / Antigravity / Claude Desktop"
+      },
+      {
+        "command": "naksa.signIn",
+        "title": "Naksa: Sign In (Only Needed for Sharing)"
+      },
+      {
+        "command": "naksa.signOut",
+        "title": "Naksa: Sign Out"
+      },
+      {
+        "command": "naksa.openWhiteboard",
+        "title": "Naksa: Open Local Diagram Board"
+      },
+      {
+        "command": "naksa.openPdfStudio",
+        "title": "Naksa: Open Local PDF Tools"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceExtname == .mmd || resourceExtname == .mermaid || resourceExtname == .md",
+          "command": "naksa.openCurrentDiagram",
+          "group": "navigation"
+        },
+        {
+          "when": "resourceExtname == .naksa",
+          "command": "naksa.exportBoard",
+          "group": "navigation@1"
+        },
+        {
+          "when": "resourceExtname == .naksa",
+          "command": "naksa.shareActiveFile",
+          "group": "navigation@2"
+        }
+      ]
+    }
+  }
+}

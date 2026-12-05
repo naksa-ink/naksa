@@ -1,0 +1,24 @@
+Naksa Self-Host Community License
+
+Copyright (c) 2026 Naksa (https://naksa.ink)
+
+1. Self-Hosting Grant (Docker Community Edition)
+   You are granted a free, non-exclusive, worldwide license to deploy and run
+   the Naksa Docker container images and accompanying docker-compose
+   configuration for personal use or internal use within your organization.
+
+2. Restrictions
+   You may NOT:
+   - Offer, resell, or redistribute Naksa (or any derivative service) as a
+     hosted SaaS, managed service, or white-label commercial product for third
+     parties without a written Commercial License from Naksa (contact: shreyas@naksa.ink).
+   - Remove or obscure copyright or license notices.
+
+3. Open-Source Extensions
+   The browser and editor extensions located in `./chrome-extension` and
+   `./vscode-extension` are separately licensed under the MIT License.
+
+4. Disclaimer
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
