@@ -8,10 +8,9 @@
 services:
   naksa-core:
     image: ghcr.io/naksa-ink/naksa-core:latest
+    platform: linux/amd64
     container_name: naksa-core
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8081:8081"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -38,10 +37,9 @@ services:
 
   naksa-media:
     image: ghcr.io/naksa-ink/naksa-media:latest
+    platform: linux/amd64
     container_name: naksa-media
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8082:8082"
     environment:
       PORT: "8082"
       NAKSA_ENV: ${NAKSA_ENV:-production}
@@ -65,10 +63,9 @@ services:
 
   naksa-bots:
     image: ghcr.io/naksa-ink/naksa-bots:latest
+    platform: linux/amd64
     container_name: naksa-bots
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8083:8083"
     environment:
       PORT: "8083"
       NAKSA_ENV: ${NAKSA_ENV:-production}
@@ -99,6 +96,7 @@ services:
 
   naksa-web:
     image: ghcr.io/naksa-ink/naksa-web:latest
+    platform: linux/amd64
     container_name: naksa-web
     restart: unless-stopped
     ports:
