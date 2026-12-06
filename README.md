@@ -36,14 +36,20 @@
 
 ---
 
-## Quick Start (Self-Hosted Docker)
+## Quick Start (10-Second Self-Hosted Docker)
+
+**One-command launcher** (downloads `docker-compose.yml`, generates 256-bit secrets, and starts all 4 containers):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/naksa-ink/naksa/main/scripts/self-host.sh | bash
+```
+
+Or manually with `git clone`:
 
 ```bash
 git clone https://github.com/naksa-ink/naksa.git
 cd naksa
-cp .env.example .env
-# Set NAKSA_JWT_SECRET and NAKSA_INTERNAL_SECRET in .env
-docker compose up -d
+./scripts/self-host.sh
 ```
 
 Open `http://localhost:8080` in your browser. See the full [Self-Hosting Guide](https://naksa.ink/self-hosted) for HTTPS reverse-proxy and Ollama local-AI configuration.
