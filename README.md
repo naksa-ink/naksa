@@ -56,6 +56,40 @@ Open `http://localhost:8080` in your browser. See the full [Self-Hosting Guide](
 
 ---
 
+## Connect Desktop Apps & Private Company Hosting
+
+### 1. Connect Native Desktop Apps to Your Docker Server
+You don't have to stay in the browser — both native desktop apps can point directly at your self-hosted Docker URL instead of `app.naksa.ink`:
+
+- **macOS (`Naksa.app`):**
+  1. Open **Naksa** on macOS.
+  2. In the top menu bar, click **`Naksa` → `Server Endpoint…`** (or press **`⌘,`**).
+  3. Paste your server URL (e.g. `http://localhost:8080` or `https://naksa.internal.company.com`) and click **Save & Connect**.
+- **Windows (`Naksa.exe`):**
+  1. Open the **Naksa** Settings dialog.
+  2. Enter your server URL (`http://localhost:8080` or `https://naksa.internal.company.com`) and click **Save & Connect**.
+- **Web / PWA (zero install):**
+  - Open `http://localhost:8080` (or your company URL) in Chrome/Edge/Safari and click **Install App** in the address bar.
+
+### 2. Private Company / Air-Gapped Deployment (Zero Phone-Home)
+Self-hosted Naksa runs with **`NAKSA_AIR_GAP_MODE=true`** by default — **zero telemetry, zero external network calls, and local Username/Password + Passkey accounts** stored inside your own Docker volumes.
+
+- **Single server for the whole company:** Deploy once on an internal VM behind Nginx, Caddy, Traefik, Tailscale, or your corporate VPN, and set in `.env`:
+  ```env
+  NAKSA_PUBLIC_WEB_URL=https://naksa.internal.company.com
+  NAKSA_COOKIE_SECURE=true
+  OLLAMA_BASE_URL=http://10.0.1.50:11434   # optional: your internal Ollama GPU server
+  ```
+- **100% offline / air-gapped networks:** Export the 4 sealed images once on a staging machine and load them inside your offline network:
+  ```bash
+  docker save ghcr.io/naksa-ink/naksa-{web,core,media,bots}:latest -o naksa-airgap.tar
+  # Inside the air-gapped network:
+  docker load -i naksa-airgap.tar
+  docker compose up -d
+  ```
+
+---
+
 ## Official Extensions (Included in This Repo)
 
 - **VS Code & Cursor Extension (`./vscode-extension`)** — Install from [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=naksa.naksa-canvas) to get a native Naksa Studio sidebar, Mermaid scratchpad, and 1-click active `.mmd`/`.md` diagram launcher.
