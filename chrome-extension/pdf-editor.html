@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Naksa Local PDF Editor</title>
+    <link rel="stylesheet" href="pdf-editor.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon-32.png" alt="Naksa" class="brand-icon" />
+        <span class="brand-title">Naksa Local PDF Editor</span>
+        <span class="badge">100% Local · Zero Upload</span>
+      </div>
+      <div class="topbar-actions">
+        <label class="btn secondary">
+          Open PDF
+          <input type="file" id="file-input" accept="application/pdf,.pdf" hidden />
+        </label>
+        <label class="btn secondary" id="merge-label" hidden>
+          Merge PDF
+          <input type="file" id="merge-input" accept="application/pdf,.pdf" hidden />
+        </label>
+        <button type="button" class="btn primary" id="download-btn" disabled>
+          Download Signed PDF
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="tool-section">
+          <div class="section-title">Active Tool</div>
+          <div class="tool-grid" id="tool-grid">
+            <button type="button" class="tool-btn active" data-tool="sign">✒ Sign</button>
+            <button type="button" class="tool-btn" data-tool="text">T Add Text</button>
+            <button type="button" class="tool-btn" data-tool="redact">▮ True Redact</button>
+            <button type="button" class="tool-btn" data-tool="view">✋ Pan / View</button>
+          </div>
+          <p class="hint" id="tool-hint">Click anywhere on the PDF page to stamp your signature.</p>
+        </div>
+
+        <!-- Sign Panel -->
+        <div class="tool-section" id="panel-sign">
+          <div class="section-title">Signature</div>
+          <div class="tab-row">
+            <button type="button" class="mini-tab active" data-sig-mode="draw">Draw</button>
+            <button type="button" class="mini-tab" data-sig-mode="type">Type</button>
+          </div>
+
+          <div id="sig-draw-box">
+            <canvas id="sig-canvas" width="260" height="96"></canvas>
+            <div class="row-actions">
+              <button type="button" class="btn small secondary" id="sig-clear">Clear</button>
+              <button type="button" class="btn small primary" id="sig-save">Save Signature</button>
+            </div>
+          </div>
+
+          <div id="sig-type-box" hidden>
+            <input
+              type="text"
+              id="sig-typed-input"
+              class="input"
+              placeholder="Type your full name"
+              value="Jane Doe"
+            />
+            <div class="sig-preview-typed" id="sig-typed-preview">Jane Doe</div>
+            <div class="row-actions">
+              <button type="button" class="btn small primary" id="sig-save-typed">
+                Save Typed Signature
+              </button>
+            </div>
+          </div>
+
+          <label class="field-label">
+            Signer Name / Initials
+            <input type="text" id="signer-name" class="input" placeholder="e.g. Jane Doe (JD)" />
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="sig-include-date" checked />
+            <span>Include UTC timestamp</span>
+          </label>
+
+          <div class="section-subtitle">Saved Signatures</div>
+          <div id="saved-sigs" class="saved-sigs"></div>
+        </div>
+
+        <!-- Add Text Panel -->
+        <div class="tool-section" id="panel-text" hidden>
+          <div class="section-title">Text Annotation</div>
+          <label class="field-label">
+            Text to place
+            <input type="text" id="text-value" class="input" value="Approved" />
+          </label>
+          <div class="row-two">
+            <label class="field-label">
+              Size
+              <input type="number" id="text-size" class="input" value="14" min="8" max="64" />
+            </label>
+            <label class="field-label">
+              Color
+              <input type="color" id="text-color" class="input color-input" value="#0f172a" />
+            </label>
+          </div>
+          <p class="hint">Click on the PDF page to stamp the text.</p>
+        </div>
+
+        <!-- Redact Panel -->
+        <div class="tool-section" id="panel-redact" hidden>
+          <div class="section-title">True Redaction</div>
+          <p class="hint">
+            Drag a black box over sensitive text. The page is rasterized at 2x DPI with the
+            redacted area permanently burned out — underlying text objects are completely removed.
+          </p>
+        </div>
+
+        <!-- Organize & Watermark -->
+        <div class="tool-section">
+          <div class="section-title">Organize Current Page</div>
+          <div class="row-actions">
+            <button type="button" class="btn small secondary" id="btn-rotate" disabled>
+              ↻ Rotate 90°
+            </button>
+            <button type="button" class="btn small secondary" id="btn-move-up" disabled>
+              ↑ Up
+            </button>
+            <button type="button" class="btn small secondary" id="btn-move-down" disabled>
+              ↓ Down
+            </button>
+            <button type="button" class="btn small danger" id="btn-delete-page" disabled>
+              ✕ Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="tool-section">
+          <div class="section-title">Watermark All Pages</div>
+          <div class="row-actions">
+            <input
+              type="text"
+              id="watermark-text"
+              class="input"
+              placeholder="CONFIDENTIAL"
+              value="CONFIDENTIAL"
+            />
+            <button type="button" class="btn small secondary" id="btn-watermark" disabled>
+              Apply
+            </button>
+          </div>
+        </div>
+
+        <div class="status-box" id="status-box">Drop a PDF or click Open PDF to begin.</div>
+      </aside>
+
+      <main class="stage" id="dropzone">
+        <div id="empty-state" class="empty-state">
+          <div class="empty-card">
+            <div class="empty-icon">📄</div>
+            <h2>Drop a PDF to sign, redact, or edit locally</h2>
+            <p>
+              Everything runs inside your browser with <code>pdf.js</code> and <code>pdf-lib</code>.
+              Your documents never leave your device.
+            </p>
+            <label class="btn primary">
+              Choose Local PDF
+              <input type="file" id="empty-file-input" accept="application/pdf,.pdf" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div id="viewer-shell" class="viewer-shell" hidden>
+          <div class="page-nav">
+            <button type="button" class="btn small secondary" id="prev-page">← Prev</button>
+            <span id="page-indicator">Page 1 / 1</span>
+            <button type="button" class="btn small secondary" id="next-page">Next →</button>
+            <span class="filename-pill" id="filename-pill">document.pdf</span>
+          </div>
+
+          <div class="canvas-wrapper" id="canvas-wrapper">
+            <canvas id="pdf-canvas"></canvas>
+            <canvas id="overlay-canvas"></canvas>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="pdf-editor.js"></script>
+  </body>
+</html>

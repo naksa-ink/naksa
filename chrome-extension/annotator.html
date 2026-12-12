@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Naksa Screenshot Annotator</title>
+    <link rel="stylesheet" href="annotator.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="brand">
+        <img src="icons/icon-32.png" alt="Naksa" class="brand-icon" />
+        <span class="brand-title">Annotate Screenshot</span>
+      </div>
+
+      <div class="tool-group" id="tool-group">
+        <button type="button" class="tool-btn active" data-tool="arrow" title="Arrow">↗ Arrow</button>
+        <button type="button" class="tool-btn" data-tool="rect" title="Rectangle">▭ Box</button>
+        <button type="button" class="tool-btn" data-tool="pen" title="Freehand Ink">✎ Pen</button>
+        <button type="button" class="tool-btn" data-tool="text" title="Text">T Text</button>
+        <button type="button" class="tool-btn" data-tool="callout" title="Numbered Step">① Step</button>
+        <button type="button" class="tool-btn" data-tool="blur" title="Blur / Pixelate Secrets">▦ Blur</button>
+      </div>
+
+      <div class="swatches" id="swatches">
+        <button type="button" class="swatch active" data-color="#ef4444" style="background:#ef4444" title="Red"></button>
+        <button type="button" class="swatch" data-color="#2563eb" style="background:#2563eb" title="Blue"></button>
+        <button type="button" class="swatch" data-color="#10b981" style="background:#10b981" title="Green"></button>
+        <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b" title="Amber"></button>
+        <button type="button" class="swatch" data-color="#f8fafc" style="background:#f8fafc" title="White"></button>
+        <button type="button" class="swatch" data-color="#0f172a" style="background:#0f172a" title="Dark"></button>
+      </div>
+
+      <div class="history-group">
+        <button type="button" class="btn secondary small" id="btn-undo" disabled>↶ Undo</button>
+        <button type="button" class="btn secondary small" id="btn-redo" disabled>↷ Redo</button>
+      </div>
+
+      <div class="export-group">
+        <button type="button" class="btn secondary" id="btn-copy">Copy PNG</button>
+        <button type="button" class="btn secondary" id="btn-save-notes">Save to Notes</button>
+        <button type="button" class="btn primary" id="btn-download">Download PNG</button>
+      </div>
+    </header>
+
+    <main class="canvas-stage" id="canvas-stage">
+      <canvas id="annotator-canvas"></canvas>
+      <div id="toast" class="toast"></div>
+    </main>
+
+    <script src="annotator.js"></script>
+  </body>
+</html>

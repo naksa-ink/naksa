@@ -1,0 +1,15 @@
+# Smithery.ai MCP configuration for naksa-mcp (https://smithery.ai)
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      naksaApiKey:
+        type: string
+        description: Optional Naksa API key (only needed for naksa_share cloud snapshot links; all 23 local diagram, codebase ingestion, STRIDE lint, Markdown note, and PDF tools run 100% offline with zero auth).
+  commandFunction: |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', 'naksa-mcp'],
+      env: config && config.naksaApiKey ? { NAKSA_API_KEY: config.naksaApiKey } : {}
+    })

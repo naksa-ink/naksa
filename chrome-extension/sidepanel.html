@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Naksa Side Panel</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header class="sp-header">
+      <div class="brand">
+        <img src="icons/icon-32.png" alt="Naksa" class="brand-icon" />
+        <span class="brand-name">Naksa</span>
+      </div>
+      <nav class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="canvas" role="tab">Canvas</button>
+        <button type="button" class="tab-btn" data-tab="notes" role="tab">Notes & Clips</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: CANVAS -->
+    <section id="tab-canvas" class="tab-panel active">
+      <div class="bar-row">
+        <select id="board-select" class="select" aria-label="Saved boards"></select>
+        <button type="button" class="btn secondary small" id="btn-new-board">+ New</button>
+        <button type="button" class="btn danger small" id="btn-delete-board" title="Delete board">✕</button>
+      </div>
+
+      <div class="bar-row">
+        <input type="text" id="board-title" class="input" placeholder="Board title" />
+        <button type="button" class="btn secondary small" id="btn-theme-toggle" title="Toggle diagram theme">◐ Theme</button>
+      </div>
+
+      <div class="viewport-wrap">
+        <div class="viewport-tools">
+          <button type="button" class="mini-btn" id="zoom-out">−</button>
+          <span id="zoom-label">100%</span>
+          <button type="button" class="mini-btn" id="zoom-in">+</button>
+          <button type="button" class="mini-btn" id="zoom-reset">Fit</button>
+          <span class="spacer"></span>
+          <span class="meta-pill" id="diagram-stats">0 nodes</span>
+        </div>
+        <div id="diagram-viewport" class="diagram-viewport">
+          <div id="diagram-stage" class="diagram-stage"></div>
+        </div>
+      </div>
+
+      <div class="code-box">
+        <div class="code-header">
+          <span>Diagram Code (Mermaid · D2 · PlantUML)</span>
+          <button type="button" class="mini-btn primary" id="btn-render-now">Auto-Layout</button>
+        </div>
+        <textarea
+          id="diagram-code"
+          class="code-editor"
+          spellcheck="false"
+          placeholder="flowchart LR&#10;  Client[Web App] --> API[API Gateway]&#10;  API --> DB[(Postgres)]"
+        ></textarea>
+      </div>
+
+      <div class="export-row">
+        <button type="button" class="btn secondary small" id="btn-copy-svg">Copy SVG</button>
+        <button type="button" class="btn primary small" id="btn-download-png">PNG 2x</button>
+        <button type="button" class="btn secondary small" id="btn-copy-excalidraw">Excalidraw</button>
+        <button type="button" class="btn secondary small" id="btn-copy-drawio">draw.io</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: NOTES & CLIPS -->
+    <section id="tab-notes" class="tab-panel" hidden>
+      <div class="bar-row">
+        <input type="search" id="notes-search" class="input" placeholder="Search notes & clips…" />
+        <button type="button" class="btn primary small" id="btn-clip-current">Clip Page</button>
+      </div>
+
+      <div class="bar-row">
+        <select id="note-select" class="select" aria-label="Saved notes"></select>
+        <button type="button" class="btn secondary small" id="btn-new-note">+ New</button>
+        <button type="button" class="btn danger small" id="btn-delete-note" title="Delete note">✕</button>
+      </div>
+
+      <input type="text" id="note-title" class="input" placeholder="Note title" />
+      <div class="note-source" id="note-source"></div>
+
+      <textarea
+        id="note-markdown"
+        class="notes-editor"
+        placeholder="# Markdown Notes&#10;&#10;Clip any article or highlight quotes from the browser — stored 100% locally in IndexedDB."
+      ></textarea>
+
+      <div class="export-row">
+        <button type="button" class="btn secondary small" id="btn-copy-md">Copy Markdown</button>
+        <button type="button" class="btn primary small" id="btn-export-md">Export .md</button>
+      </div>
+    </section>
+
+    <footer class="sp-footer">
+      <span id="sp-status">100% Local · Saved in IndexedDB</span>
+      <a href="https://app.naksa.ink/" target="_blank" rel="noopener noreferrer" class="footer-link">
+        Open Naksa ↗
+      </a>
+    </footer>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
