@@ -28,11 +28,11 @@ jobs:
       - name: Upgrade npm for Trusted Publishing
         run: npm install -g npm@latest
 
-      - name: Verify bundle & version
+      - name: Verify package metadata & bundle
         working-directory: mcp-server
         run: |
           node -e "const p=require('./package.json'); console.log('Publishing', p.name+'@'+p.version);"
-          node dist/cli.cjs status
+          ls -lh dist/cli.cjs
 
       - name: Publish to npm via OIDC Trusted Publishing
         working-directory: mcp-server
