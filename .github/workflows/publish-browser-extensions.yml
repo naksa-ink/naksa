@@ -1,0 +1,78 @@
+name: Publish Browser Extensions (Chrome, Edge, Firefox)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'chrome-extension/**'
+      - '.github/workflows/publish-browser-extensions.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Package Chrome/Edge MV3 zip
+        id: pkg
+        run: |
+          VER=$(node -p "require('./chrome-extension/manifest.json').version")
+          ZIP_PATH="naksa-extension-chrome-edge-v${VER}.zip"
+          (cd chrome-extension && zip -r "../$ZIP_PATH" .)
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "zip=$ZIP_PATH" >> "$GITHUB_OUTPUT"
+          ls -lh "$ZIP_PATH"
+
+      - name: Upload extension zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: naksa-extension-chrome-edge-v${{ steps.pkg.outputs.version }}
+          path: ${{ steps.pkg.outputs.zip }}
+
+      - name: Publish to Chrome Web Store
+        env:
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$CWS_EXTENSION_ID" ] || [ -z "$CWS_REFRESH_TOKEN" ]; then
+            echo "::notice::Chrome Web Store secrets not set yet — skipping CWS upload."
+            exit 0
+          fi
+          npx --yes chrome-webstore-upload-cli upload \
+            --source "${{ steps.pkg.outputs.zip }}" \
+            --extension-id "$CWS_EXTENSION_ID" \
+            --client-id "$CWS_CLIENT_ID" \
+            --client-secret "$CWS_CLIENT_SECRET" \
+            --refresh-token "$CWS_REFRESH_TOKEN" \
+            --auto-publish
+
+      - name: Publish to Firefox AMO (if configured)
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "::notice::AMO secrets not set yet — skipping Firefox Add-ons publish."
+            exit 0
+          fi
+          if [ -d "firefox-extension" ]; then
+            npx --yes web-ext sign \
+              --source-dir firefox-extension \
+              --channel listed \
+              --api-key "$AMO_JWT_ISSUER" \
+              --api-secret "$AMO_JWT_SECRET"
+          else
+            echo "::notice::No firefox-extension/ folder in repo — skipping AMO sign."
+          fi
