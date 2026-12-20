@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Naksa</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="popup-shell">
+      <header class="popup-header">
+        <div class="brand">
+          <img src="icons/icon-32.png" alt="Naksa" class="brand-icon" />
+          <div class="brand-text">
+            <span class="brand-name">Naksa</span>
+            <span class="brand-sub" id="context-pill">Detecting page…</span>
+          </div>
+        </div>
+        <span class="offline-dot" title="100% Local · Offline">Local</span>
+      </header>
+
+      <main class="popup-main">
+        <section id="primary-slot" class="primary-slot"></section>
+
+        <div class="section-label">Quick Tools</div>
+        <section id="actions-list" class="actions-list"></section>
+
+        <div id="status-banner" class="status-banner" hidden></div>
+      </main>
+
+      <footer class="popup-footer">
+        <span class="footer-meta">100% Local · Offline</span>
+        <a
+          href="https://app.naksa.ink/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-link"
+        >
+          Open Naksa ↗
+        </a>
+      </footer>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
