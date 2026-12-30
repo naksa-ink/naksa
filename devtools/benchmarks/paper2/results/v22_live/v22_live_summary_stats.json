@@ -1,0 +1,1361 @@
+{
+  "rawFilesMerged": [
+    "raw_phase4_v221_a100_gemma12b_qwen9b.json",
+    "raw_phase4_v221_a100_glimmer30b.json",
+    "raw_phase4_v221_vertex_gemini31_pro.json",
+    "raw_phase4_v221_vertex_gemini38_flash.json",
+    "raw_phase4_v22_a100_gemma12b_qwen9b.json",
+    "raw_phase4_v22_a100_glimmer30b.json",
+    "raw_phase4_v22_vertex_gemini31_pro.json",
+    "raw_phase4_v22_vertex_gemini38_flash.json"
+  ],
+  "callsByArm": {
+    "v22": 1222,
+    "v221": 857
+  },
+  "totalLiveCalls": 2079,
+  "vertexSpendUsdByArm": {
+    "v22": 2.7652,
+    "v221": 1.8738
+  },
+  "totalVertexSpendUsd": 4.639,
+  "budgetByArmModel": {
+    "v22": {
+      "gemma4:12b": {
+        "calls": 237,
+        "inputTokens": 2049922,
+        "cachedTokens": 0,
+        "outputTokens": 33386,
+        "reasoningTokens": 0,
+        "imageTokens": 0,
+        "usd": 0
+      },
+      "qwen3.5:9b": {
+        "calls": 235,
+        "inputTokens": 2049559,
+        "cachedTokens": 0,
+        "outputTokens": 18570,
+        "reasoningTokens": 0,
+        "imageTokens": 0,
+        "usd": 0
+      },
+      "muse-glimmer-1.5:30b": {
+        "calls": 251,
+        "inputTokens": 2333207,
+        "cachedTokens": 0,
+        "outputTokens": 41237,
+        "reasoningTokens": 0,
+        "imageTokens": 0,
+        "usd": 0
+      },
+      "gemini-3.1-pro-preview": {
+        "calls": 248,
+        "inputTokens": 1744774,
+        "cachedTokens": 987781,
+        "outputTokens": 15610,
+        "reasoningTokens": 44065,
+        "imageTokens": 0,
+        "usd": 2.427642199999998
+      },
+      "gemini-3.8-flash": {
+        "calls": 251,
+        "inputTokens": 1871873,
+        "cachedTokens": 1145874,
+        "outputTokens": 17327,
+        "reasoningTokens": 0,
+        "imageTokens": 0,
+        "usd": 0.33752274000000004
+      }
+    },
+    "v221": {
+      "gemma4:12b": {
+        "calls": 171,
+        "inputTokens": 1493221,
+        "cachedTokens": 0,
+        "outputTokens": 8626,
+        "reasoningTokens": 0,
+        "imageTokens": 0,
+        "usd": 0
+      },
+      "qwen3.5:9b": {
+        "calls": 178,
+        "inputTokens": 1597492,
+        "cachedTokens": 0,
+        "outputTokens": 14363,
+        "reasoningTokens": 0,
+        "imageTokens": 0,
+        "usd": 0
+      },
+      "muse-glimmer-1.5:30b": {
+        "calls": 171,
+        "inputTokens": 1456069,
+        "cachedTokens": 0,
+        "outputTokens": 23052,
+        "reasoningTokens": 0,
+        "imageTokens": 0,
+        "usd": 0
+      },
+      "gemini-3.1-pro-preview": {
+        "calls": 171,
+        "inputTokens": 1184882,
+        "cachedTokens": 613815,
+        "outputTokens": 9994,
+        "reasoningTokens": 22133,
+        "imageTokens": 0,
+        "usd": 1.6504209999999988
+      },
+      "gemini-3.8-flash": {
+        "calls": 166,
+        "inputTokens": 1086575,
+        "cachedTokens": 589166,
+        "outputTokens": 11464,
+        "reasoningTokens": 0,
+        "imageTokens": 0,
+        "usd": 0.22337395999999993
+      }
+    }
+  },
+  "modelDigests": {
+    "gemma4:12b": {
+      "name": "gemma4:12b",
+      "digest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+      "sizeBytes": 8021618941,
+      "details": {
+        "parent_model": "imatrix-20260927-12b/model-q4_K_M.gguf",
+        "format": "gguf",
+        "family": "gemma4",
+        "families": [
+          "gemma4"
+        ],
+        "parameter_size": "11.9B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 3840,
+        "runner": "llamacpp"
+      }
+    },
+    "qwen3.5:9b": {
+      "name": "qwen3.5:9b",
+      "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+      "sizeBytes": 6550825550,
+      "details": {
+        "parent_model": "model.gguf",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "9.0B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 4096,
+        "runner": "llamacpp"
+      }
+    },
+    "muse-glimmer-1.5:30b": {
+      "name": "muse-glimmer-1.5:30b",
+      "digest": "3f2693b5ab12fd2daa553a1ea6f1866cde3c0e3687283c31a637ffdff82e2edf",
+      "sizeBytes": 19234564765,
+      "details": {
+        "parent_model": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+        "format": "gguf",
+        "family": "muse-glimmer",
+        "families": [
+          "muse-glimmer"
+        ],
+        "parameter_size": "27.9B",
+        "quantization_level": "Q4_K_S",
+        "context_length": 1048576,
+        "embedding_length": 6656,
+        "runner": "llamacpp"
+      }
+    }
+  },
+  "multiTurn6Summary": {
+    "gemini-3.1-pro-preview": {
+      "V22-Core6": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 91.7,
+        "perTurnTaskPassPct": 61.1,
+        "perTurnExactSuccessPct": 37.5,
+        "sessionEndPredicatePassPct": 8.3,
+        "sessionEndExactSuccessPct": 8.3,
+        "turnToolOrPatchErrorPct": 8.3,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 34535.0,
+          "iqr": 12835.25,
+          "p25": 27427.5,
+          "p75": 40262.75,
+          "mean": 33622.58
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 20826.5,
+          "iqr": 4578.25,
+          "p25": 19525.75,
+          "p75": 24104.0,
+          "mean": 22654.08
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 4219.68,
+          "iqr": 1448.8,
+          "p25": 3404.34,
+          "p75": 4853.14,
+          "mean": 4577.22
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V22-Critique": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 70.8,
+        "perTurnTaskPassPct": 84.7,
+        "perTurnExactSuccessPct": 66.7,
+        "sessionEndPredicatePassPct": 58.3,
+        "sessionEndExactSuccessPct": 50.0,
+        "turnToolOrPatchErrorPct": 29.2,
+        "collateralMutationTurnPct": 4.2,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 53228.0,
+          "iqr": 54651.25,
+          "p25": 34151.75,
+          "p75": 88803.0,
+          "mean": 64716.0
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 30323.0,
+          "iqr": 11409.75,
+          "p25": 21092.5,
+          "p75": 32502.25,
+          "mean": 27610.42
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 5646.98,
+          "iqr": 2609.71,
+          "p25": 4364.97,
+          "p75": 6974.68,
+          "mean": 5914.05
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V22-Full27": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 100.0,
+        "perTurnTaskPassPct": 100.0,
+        "perTurnExactSuccessPct": 100.0,
+        "sessionEndPredicatePassPct": 100.0,
+        "sessionEndExactSuccessPct": 100.0,
+        "turnToolOrPatchErrorPct": 0.0,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 52760.0,
+          "iqr": 12689.5,
+          "p25": 46044.0,
+          "p75": 58733.5,
+          "mean": 52032.17
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 18599.5,
+          "iqr": 3982.5,
+          "p25": 15808.5,
+          "p75": 19791.0,
+          "mean": 17791.17
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 3945.34,
+          "iqr": 1267.68,
+          "p25": 3240.2,
+          "p75": 4507.88,
+          "mean": 3987.55
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V221-Core6": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 100.0,
+        "perTurnTaskPassPct": 100.0,
+        "perTurnExactSuccessPct": 100.0,
+        "sessionEndPredicatePassPct": 100.0,
+        "sessionEndExactSuccessPct": 100.0,
+        "turnToolOrPatchErrorPct": 0.0,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 34779.0,
+          "iqr": 12681.0,
+          "p25": 28135.75,
+          "p75": 40816.75,
+          "mean": 34295.83
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 21470.5,
+          "iqr": 7320.5,
+          "p25": 18751.5,
+          "p75": 26072.0,
+          "mean": 22849.75
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 3533.76,
+          "iqr": 1260.56,
+          "p25": 2803.88,
+          "p75": 4064.44,
+          "mean": 3706.79
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V221-Critique": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 100.0,
+        "perTurnTaskPassPct": 100.0,
+        "perTurnExactSuccessPct": 100.0,
+        "sessionEndPredicatePassPct": 100.0,
+        "sessionEndExactSuccessPct": 100.0,
+        "turnToolOrPatchErrorPct": 0.0,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 62302.0,
+          "iqr": 67793.25,
+          "p25": 30790.25,
+          "p75": 98583.5,
+          "mean": 67121.58
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 28591.5,
+          "iqr": 10166.75,
+          "p25": 23077.0,
+          "p75": 33243.75,
+          "mean": 27416.42
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 4032.31,
+          "iqr": 2414.19,
+          "p25": 3247.44,
+          "p75": 5661.63,
+          "mean": 5113.03
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      }
+    },
+    "gemini-3.8-flash": {
+      "V22-Core6": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 97.2,
+        "perTurnTaskPassPct": 86.1,
+        "perTurnExactSuccessPct": 65.3,
+        "sessionEndPredicatePassPct": 33.3,
+        "sessionEndExactSuccessPct": 33.3,
+        "turnToolOrPatchErrorPct": 2.8,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 33115.5,
+          "iqr": 12713.75,
+          "p25": 26447.25,
+          "p75": 39161.0,
+          "mean": 32475.17
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 17607.5,
+          "iqr": 7713.5,
+          "p25": 16529.25,
+          "p75": 24242.75,
+          "mean": 19401.33
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 2855.8,
+          "iqr": 6558.41,
+          "p25": 2156.61,
+          "p75": 8715.03,
+          "mean": 6402.66
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V22-Critique": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 95.8,
+        "perTurnTaskPassPct": 84.7,
+        "perTurnExactSuccessPct": 65.3,
+        "sessionEndPredicatePassPct": 33.3,
+        "sessionEndExactSuccessPct": 33.3,
+        "turnToolOrPatchErrorPct": 4.2,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 67306.5,
+          "iqr": 77366.5,
+          "p25": 31283.75,
+          "p75": 108650.25,
+          "mean": 73792.83
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 25194.5,
+          "iqr": 19084.5,
+          "p25": 16323.25,
+          "p75": 35407.75,
+          "mean": 26094.83
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 5308.69,
+          "iqr": 7079.89,
+          "p25": 3553.52,
+          "p75": 10633.41,
+          "mean": 9851.4
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V22-Full27": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 100.0,
+        "perTurnTaskPassPct": 100.0,
+        "perTurnExactSuccessPct": 100.0,
+        "sessionEndPredicatePassPct": 100.0,
+        "sessionEndExactSuccessPct": 100.0,
+        "turnToolOrPatchErrorPct": 0.0,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 51820.5,
+          "iqr": 12929.5,
+          "p25": 44950.25,
+          "p75": 57879.75,
+          "mean": 51165.33
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 17775.5,
+          "iqr": 5214.25,
+          "p25": 13826.0,
+          "p75": 19040.25,
+          "mean": 16447.67
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 3774.64,
+          "iqr": 8788.32,
+          "p25": 2139.51,
+          "p75": 10927.83,
+          "mean": 7944.1
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V221-Core6": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 87.5,
+        "perTurnTaskPassPct": 87.5,
+        "perTurnExactSuccessPct": 87.5,
+        "sessionEndPredicatePassPct": 100.0,
+        "sessionEndExactSuccessPct": 100.0,
+        "turnToolOrPatchErrorPct": 12.5,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 34070.5,
+          "iqr": 12928.75,
+          "p25": 27286.75,
+          "p75": 40215.5,
+          "mean": 33321.92
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 18940.0,
+          "iqr": 3668.75,
+          "p25": 16394.25,
+          "p75": 20063.0,
+          "mean": 19717.17
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 2027.66,
+          "iqr": 1448.48,
+          "p25": 1614.38,
+          "p75": 3062.87,
+          "mean": 2549.93
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V221-Critique": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 86.1,
+        "perTurnTaskPassPct": 84.7,
+        "perTurnExactSuccessPct": 77.8,
+        "sessionEndPredicatePassPct": 91.7,
+        "sessionEndExactSuccessPct": 91.7,
+        "turnToolOrPatchErrorPct": 13.9,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 58480.0,
+          "iqr": 52602.75,
+          "p25": 29317.0,
+          "p75": 81919.75,
+          "mean": 58181.33
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 20985.5,
+          "iqr": 12872.75,
+          "p25": 15887.5,
+          "p75": 28760.25,
+          "mean": 22688.92
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 2140.84,
+          "iqr": 1817.98,
+          "p25": 1758.17,
+          "p75": 3576.15,
+          "mean": 3260.79
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      }
+    },
+    "gemma4:12b": {
+      "V22-Core6": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 69.4,
+        "perTurnTaskPassPct": 56.9,
+        "perTurnExactSuccessPct": 25.0,
+        "sessionEndPredicatePassPct": 0.0,
+        "sessionEndExactSuccessPct": 0.0,
+        "turnToolOrPatchErrorPct": 30.6,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 37019.5,
+          "iqr": 18245.75,
+          "p25": 30141.25,
+          "p75": 48387.0,
+          "mean": 41153.5
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 37019.5,
+          "iqr": 18245.75,
+          "p25": 30141.25,
+          "p75": 48387.0,
+          "mean": 41153.5
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 1707.5,
+          "iqr": 1115.67,
+          "p25": 1440.62,
+          "p75": 2556.29,
+          "mean": 10735.28
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V22-Critique": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 63.9,
+        "perTurnTaskPassPct": 65.3,
+        "perTurnExactSuccessPct": 33.3,
+        "sessionEndPredicatePassPct": 0.0,
+        "sessionEndExactSuccessPct": 0.0,
+        "turnToolOrPatchErrorPct": 36.1,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 58943.5,
+          "iqr": 70952.0,
+          "p25": 36337.0,
+          "p75": 107289.0,
+          "mean": 68423.08
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 58943.5,
+          "iqr": 70952.0,
+          "p25": 36337.0,
+          "p75": 107289.0,
+          "mean": 68423.08
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 2150.16,
+          "iqr": 1886.66,
+          "p25": 1707.65,
+          "p75": 3594.31,
+          "mean": 3812.47
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V22-Full27": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 84.7,
+        "perTurnTaskPassPct": 70.8,
+        "perTurnExactSuccessPct": 40.3,
+        "sessionEndPredicatePassPct": 0.0,
+        "sessionEndExactSuccessPct": 0.0,
+        "turnToolOrPatchErrorPct": 15.3,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 64770.0,
+          "iqr": 13168.75,
+          "p25": 57687.25,
+          "p75": 70856.0,
+          "mean": 64032.42
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 64770.0,
+          "iqr": 13168.75,
+          "p25": 57687.25,
+          "p75": 70856.0,
+          "mean": 64032.42
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 1853.44,
+          "iqr": 646.76,
+          "p25": 1570.96,
+          "p75": 2217.72,
+          "mean": 1916.03
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V221-Core6": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 100.0,
+        "perTurnTaskPassPct": 100.0,
+        "perTurnExactSuccessPct": 100.0,
+        "sessionEndPredicatePassPct": 100.0,
+        "sessionEndExactSuccessPct": 100.0,
+        "turnToolOrPatchErrorPct": 0.0,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 38659.5,
+          "iqr": 12674.5,
+          "p25": 31993.25,
+          "p75": 44667.75,
+          "mean": 38014.5
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 38659.5,
+          "iqr": 12674.5,
+          "p25": 31993.25,
+          "p75": 44667.75,
+          "mean": 38014.5
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 1659.17,
+          "iqr": 547.05,
+          "p25": 1520.72,
+          "p75": 2067.77,
+          "mean": 8408.64
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V221-Critique": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 100.0,
+        "perTurnTaskPassPct": 100.0,
+        "perTurnExactSuccessPct": 100.0,
+        "sessionEndPredicatePassPct": 100.0,
+        "sessionEndExactSuccessPct": 100.0,
+        "turnToolOrPatchErrorPct": 0.0,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 75114.0,
+          "iqr": 87564.25,
+          "p25": 37399.25,
+          "p75": 124963.5,
+          "mean": 87139.42
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 75114.0,
+          "iqr": 87564.25,
+          "p25": 37399.25,
+          "p75": 124963.5,
+          "mean": 87139.42
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 2430.62,
+          "iqr": 2141.4,
+          "p25": 1795.98,
+          "p75": 3937.38,
+          "mean": 3512.23
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      }
+    },
+    "muse-glimmer-1.5:30b": {
+      "V22-Core6": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 100.0,
+        "perTurnTaskPassPct": 95.8,
+        "perTurnExactSuccessPct": 91.7,
+        "sessionEndPredicatePassPct": 83.3,
+        "sessionEndExactSuccessPct": 83.3,
+        "turnToolOrPatchErrorPct": 0.0,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 38180.5,
+          "iqr": 10900.5,
+          "p25": 32598.25,
+          "p75": 43498.75,
+          "mean": 37852.92
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 38180.5,
+          "iqr": 10900.5,
+          "p25": 32598.25,
+          "p75": 43498.75,
+          "mean": 37852.92
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 2377.65,
+          "iqr": 1253.32,
+          "p25": 1939.67,
+          "p75": 3192.99,
+          "mean": 9211.24
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V22-Critique": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 98.6,
+        "perTurnTaskPassPct": 97.2,
+        "perTurnExactSuccessPct": 87.5,
+        "sessionEndPredicatePassPct": 83.3,
+        "sessionEndExactSuccessPct": 75.0,
+        "turnToolOrPatchErrorPct": 1.4,
+        "collateralMutationTurnPct": 4.2,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 80766.0,
+          "iqr": 94542.0,
+          "p25": 38721.25,
+          "p75": 133263.25,
+          "mean": 93641.17
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 80766.0,
+          "iqr": 94542.0,
+          "p25": 38721.25,
+          "p75": 133263.25,
+          "mean": 93641.17
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 4062.07,
+          "iqr": 3594.25,
+          "p25": 2514.86,
+          "p75": 6109.11,
+          "mean": 4534.85
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V22-Full27": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 100.0,
+        "perTurnTaskPassPct": 100.0,
+        "perTurnExactSuccessPct": 100.0,
+        "sessionEndPredicatePassPct": 100.0,
+        "sessionEndExactSuccessPct": 100.0,
+        "turnToolOrPatchErrorPct": 0.0,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 66689.0,
+          "iqr": 11038.25,
+          "p25": 61089.0,
+          "p75": 72127.25,
+          "mean": 66376.25
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 66689.0,
+          "iqr": 11038.25,
+          "p25": 61089.0,
+          "p75": 72127.25,
+          "mean": 66376.25
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 2265.02,
+          "iqr": 1166.97,
+          "p25": 2005.4,
+          "p75": 3172.38,
+          "mean": 2716.42
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V221-Core6": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 100.0,
+        "perTurnTaskPassPct": 100.0,
+        "perTurnExactSuccessPct": 100.0,
+        "sessionEndPredicatePassPct": 100.0,
+        "sessionEndExactSuccessPct": 100.0,
+        "turnToolOrPatchErrorPct": 0.0,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 39332.5,
+          "iqr": 10774.75,
+          "p25": 33798.0,
+          "p75": 44572.75,
+          "mean": 39012.17
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 39332.5,
+          "iqr": 10774.75,
+          "p25": 33798.0,
+          "p75": 44572.75,
+          "mean": 39012.17
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 2039.96,
+          "iqr": 601.67,
+          "p25": 1841.87,
+          "p75": 2443.53,
+          "mean": 8891.21
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V221-Critique": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 100.0,
+        "perTurnTaskPassPct": 100.0,
+        "perTurnExactSuccessPct": 100.0,
+        "sessionEndPredicatePassPct": 100.0,
+        "sessionEndExactSuccessPct": 100.0,
+        "turnToolOrPatchErrorPct": 0.0,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 73910.0,
+          "iqr": 81814.0,
+          "p25": 38272.5,
+          "p75": 120086.5,
+          "mean": 84247.92
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 73910.0,
+          "iqr": 81814.0,
+          "p25": 38272.5,
+          "p75": 120086.5,
+          "mean": 84247.92
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 2925.64,
+          "iqr": 2332.73,
+          "p25": 2172.63,
+          "p75": 4505.36,
+          "mean": 4010.34
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      }
+    },
+    "qwen3.5:9b": {
+      "V22-Core6": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 52.8,
+        "perTurnTaskPassPct": 36.1,
+        "perTurnExactSuccessPct": 16.7,
+        "sessionEndPredicatePassPct": 0.0,
+        "sessionEndExactSuccessPct": 0.0,
+        "turnToolOrPatchErrorPct": 47.2,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 39129.5,
+          "iqr": 12720.25,
+          "p25": 31561.5,
+          "p75": 44281.75,
+          "mean": 37491.75
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 39129.5,
+          "iqr": 12720.25,
+          "p25": 31561.5,
+          "p75": 44281.75,
+          "mean": 37491.75
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 1657.87,
+          "iqr": 613.86,
+          "p25": 1396.04,
+          "p75": 2009.9,
+          "mean": 3650.1
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V22-Critique": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 47.2,
+        "perTurnTaskPassPct": 37.5,
+        "perTurnExactSuccessPct": 16.7,
+        "sessionEndPredicatePassPct": 0.0,
+        "sessionEndExactSuccessPct": 0.0,
+        "turnToolOrPatchErrorPct": 52.8,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 68515.5,
+          "iqr": 62212.5,
+          "p25": 34360.5,
+          "p75": 96573.0,
+          "mean": 67053.08
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 68515.5,
+          "iqr": 62212.5,
+          "p25": 34360.5,
+          "p75": 96573.0,
+          "mean": 67053.08
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 1851.88,
+          "iqr": 1381.28,
+          "p25": 1448.6,
+          "p75": 2829.89,
+          "mean": 2260.65
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V22-Full27": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 91.7,
+        "perTurnTaskPassPct": 63.9,
+        "perTurnExactSuccessPct": 26.4,
+        "sessionEndPredicatePassPct": 0.0,
+        "sessionEndExactSuccessPct": 0.0,
+        "turnToolOrPatchErrorPct": 8.3,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 69015.5,
+          "iqr": 12708.25,
+          "p25": 62004.75,
+          "p75": 74713.0,
+          "mean": 67799.25
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 69015.5,
+          "iqr": 12708.25,
+          "p25": 62004.75,
+          "p75": 74713.0,
+          "mean": 67799.25
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 1726.49,
+          "iqr": 810.08,
+          "p25": 1498.24,
+          "p75": 2308.32,
+          "mean": 2244.28
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V221-Core6": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 88.9,
+        "perTurnTaskPassPct": 51.4,
+        "perTurnExactSuccessPct": 8.3,
+        "sessionEndPredicatePassPct": 8.3,
+        "sessionEndExactSuccessPct": 8.3,
+        "turnToolOrPatchErrorPct": 11.1,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 41066.5,
+          "iqr": 12131.75,
+          "p25": 34085.75,
+          "p75": 46217.5,
+          "mean": 39656.17
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 41066.5,
+          "iqr": 12131.75,
+          "p25": 34085.75,
+          "p75": 46217.5,
+          "mean": 39656.17
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 1580.76,
+          "iqr": 443.64,
+          "p25": 1390.02,
+          "p75": 1833.66,
+          "mean": 3287.6
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      },
+      "V221-Critique": {
+        "attemptedSessions": 12,
+        "completedSessions": 12,
+        "rateLimitDroppedSessions": 0,
+        "malformedToolAbortSessions": 0,
+        "validEvaluatedSessions": 12,
+        "turnsEvaluatedValid": 72,
+        "compileRatePct": 83.3,
+        "perTurnTaskPassPct": 72.2,
+        "perTurnExactSuccessPct": 48.6,
+        "sessionEndPredicatePassPct": 8.3,
+        "sessionEndExactSuccessPct": 8.3,
+        "turnToolOrPatchErrorPct": 16.7,
+        "collateralMutationTurnPct": 0.0,
+        "sessionUncachedTotalTokens": {
+          "n": 12,
+          "median": 71561.5,
+          "iqr": 81398.0,
+          "p25": 50458.0,
+          "p75": 131856.0,
+          "mean": 94665.08
+        },
+        "sessionEffectiveUncachedPlusOutputTokens": {
+          "n": 12,
+          "median": 71561.5,
+          "iqr": 81398.0,
+          "p25": 50458.0,
+          "p75": 131856.0,
+          "mean": 94665.08
+        },
+        "perTurnLlmLatencyMs": {
+          "n": 72,
+          "median": 2390.74,
+          "iqr": 1901.59,
+          "p25": 1648.63,
+          "p75": 3550.22,
+          "mean": 3167.68
+        },
+        "turn6AlignedDriftPx": {
+          "n": 0,
+          "median": null,
+          "iqr": null,
+          "p25": null,
+          "p75": null,
+          "mean": null
+        }
+      }
+    }
+  }
+}

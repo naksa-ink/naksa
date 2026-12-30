@@ -49,10 +49,13 @@ node "${SCRIPT_DIR}/v22/run_v22_oss_geometry.mjs" --repeats 5
 node "${SCRIPT_DIR}/v22/run_v22_agent_protocol.mjs"
 if command -v uv >/dev/null 2>&1; then
   uv run "${SCRIPT_DIR}/v22/analyze_v22.py"
+  uv run "${SCRIPT_DIR}/v22/analyze_v22_live.py"
 elif [ -x "/opt/homebrew/bin/uv" ]; then
   /opt/homebrew/bin/uv run "${SCRIPT_DIR}/v22/analyze_v22.py"
+  /opt/homebrew/bin/uv run "${SCRIPT_DIR}/v22/analyze_v22_live.py"
 else
   python3 "${SCRIPT_DIR}/v22/analyze_v22.py"
+  python3 "${SCRIPT_DIR}/v22/analyze_v22_live.py"
 fi
 
 echo "[7/7] Regenerating paper_numbers.tex (every measured number in main.tex) from the committed logs..."

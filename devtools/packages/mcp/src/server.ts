@@ -63,7 +63,7 @@ export function createNaksaMcpServer(opts: CreateServerOptions = {}): Server {
   const server = new Server(
     {
       name: 'naksa-mcp',
-      version: '2.2.0',
+      version: '2.2.1',
     },
     {
       capabilities: {

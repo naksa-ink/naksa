@@ -3262,8 +3262,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path13) {
-      let input = path13;
+    function removeDotSegments(path14) {
+      let input = path14;
       const output = [];
       let nextSlash = -1;
       let len = 0;
@@ -3337,11 +3337,11 @@ var require_utils = __commonJS({
       }
       return output.join("");
     }
-    function removeDotSegmentsRelative(path13) {
-      if (path13 === "" || path13[0] === "/") {
-        return removeDotSegments(path13);
+    function removeDotSegmentsRelative(path14) {
+      if (path14 === "" || path14[0] === "/") {
+        return removeDotSegments(path14);
       }
-      const segments = path13.split("/");
+      const segments = path14.split("/");
       const last = segments.length - 1;
       const output = [];
       let trailingDirectory = false;
@@ -3704,8 +3704,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path13 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path13 && path13 !== "/" ? path13 : void 0;
+        const path14 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path14 && path14 !== "/" ? path14 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -3764,7 +3764,7 @@ var require_schemes = __commonJS({
       urnComponent.nss = (uuidComponent.uuid || "").toLowerCase();
       return urnComponent;
     }
-    var http = (
+    var http2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "http",
@@ -3777,7 +3777,7 @@ var require_schemes = __commonJS({
       /** @type {SchemeHandler} */
       {
         scheme: "https",
-        domainHost: http.domainHost,
+        domainHost: http2.domainHost,
         parse: httpParse,
         serialize: httpSerialize
       }
@@ -3821,7 +3821,7 @@ var require_schemes = __commonJS({
     var SCHEMES = (
       /** @type {Record<SchemeName, SchemeHandler>} */
       {
-        http,
+        http: http2,
         https,
         ws,
         wss,
@@ -7242,12 +7242,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs7, exportName) {
+    function addFormats(ajv, list, fs8, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs7[f]);
+        ajv.addFormat(f, fs8[f]);
     }
     module2.exports = exports2 = formatsPlugin;
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -10602,7 +10602,7 @@ var require_elk_bundled = __commonJS({
             function _fb(a) {
               return rFb(a), a;
             }
-            function fs7(a, b) {
+            function fs8(a, b) {
               return a.g - b.g;
             }
             function tw(a, b) {
@@ -17045,7 +17045,7 @@ var require_elk_bundled = __commonJS({
             function Hid(a, b) {
               rb(a);
               rb(b);
-              return fs7(FD(a, 23), FD(b, 23));
+              return fs8(FD(a, 23), FD(b, 23));
             }
             function zmc(a, b, c) {
               a.i = 0;
@@ -75164,7 +75164,7 @@ var require_elk_bundled = __commonJS({
             var DG = Hfb(CAe, "Iterators/ConcatenatedIterator", 34);
             web(23, 1, { 3: 1, 35: 1, 23: 1 });
             _.Fd = function js(a) {
-              return fs7(this, FD(a, 23));
+              return fs8(this, FD(a, 23));
             };
             _.Fb = function ls(a) {
               return this === a;
@@ -118145,14 +118145,14 @@ var require_svgPath = __commonJS({
       ["Z", 0],
       ["z", 0]
     ]);
-    var parse3 = function(path13) {
+    var parse3 = function(path14) {
       var cmd;
       var ret = [];
       var args = [];
       var curArg = "";
       var foundDecimal = false;
       var params = 0;
-      for (var _i = 0, path_1 = path13; _i < path_1.length; _i++) {
+      for (var _i = 0, path_1 = path14; _i < path_1.length; _i++) {
         var c = path_1[_i];
         if (parameters.has(c)) {
           params = parameters.get(c);
@@ -118466,8 +118466,8 @@ var require_svgPath = __commonJS({
       ];
       return result;
     };
-    exports2.svgPathToOperators = function(path13) {
-      return apply(parse3(path13));
+    exports2.svgPathToOperators = function(path14) {
+      return apply(parse3(path14));
     };
   }
 });
@@ -118650,7 +118650,7 @@ var require_operations = __commonJS({
         operators_1.popGraphicsState()
       ]).filter(Boolean);
     };
-    exports2.drawSvgPath = function(path13, options) {
+    exports2.drawSvgPath = function(path14, options) {
       var _a3, _b, _c;
       return tslib_1.__spreadArrays([
         operators_1.pushGraphicsState(),
@@ -118664,7 +118664,7 @@ var require_operations = __commonJS({
         options.borderWidth && operators_1.setLineWidth(options.borderWidth),
         options.borderLineCap && operators_1.setLineCap(options.borderLineCap),
         operators_1.setDashPattern((_b = options.borderDashArray) !== null && _b !== void 0 ? _b : [], (_c = options.borderDashPhase) !== null && _c !== void 0 ? _c : 0)
-      ], svgPath_1.svgPathToOperators(path13), [
+      ], svgPath_1.svgPathToOperators(path14), [
         // prettier-ignore
         options.color && options.borderWidth ? operators_1.fillAndStroke() : options.color ? operators_1.fill() : options.borderColor ? operators_1.stroke() : operators_1.closePath(),
         operators_1.popGraphicsState()
@@ -122962,12 +122962,12 @@ var require_PDFPage = __commonJS({
             graphicsState: graphicsStateKey
           }));
         };
-        PDFPage2.prototype.drawSvgPath = function(path13, options) {
+        PDFPage2.prototype.drawSvgPath = function(path14, options) {
           var _a3, _b, _c, _d, _e, _f, _g, _h, _j;
           if (options === void 0) {
             options = {};
           }
-          utils_1.assertIs(path13, "path", ["string"]);
+          utils_1.assertIs(path14, "path", ["string"]);
           utils_1.assertOrUndefined(options.x, "options.x", ["number"]);
           utils_1.assertOrUndefined(options.y, "options.y", ["number"]);
           utils_1.assertOrUndefined(options.scale, "options.scale", ["number"]);
@@ -122996,7 +122996,7 @@ var require_PDFPage = __commonJS({
             options.borderColor = colors_1.rgb(0, 0, 0);
           }
           var contentStream = this.getContentStream();
-          contentStream.push.apply(contentStream, operations_1.drawSvgPath(path13, {
+          contentStream.push.apply(contentStream, operations_1.drawSvgPath(path14, {
             x: (_a3 = options.x) !== null && _a3 !== void 0 ? _a3 : this.x,
             y: (_b = options.y) !== null && _b !== void 0 ? _b : this.y,
             scale: options.scale,
@@ -123494,6 +123494,7 @@ var index_exports = {};
 __export(index_exports, {
   COLOR_PALETTE: () => COLOR_PALETTE,
   DEFAULT_MCP_DEVICE_ID: () => DEFAULT_MCP_DEVICE_ID,
+  HOSTED_DIAGRAM_TOOL_ALLOWLIST: () => HOSTED_DIAGRAM_TOOL_ALLOWLIST,
   HybridLogicalClock: () => HybridLogicalClock,
   MAX_HLC_COUNTER: () => MAX_HLC_COUNTER,
   MAX_HLC_FUTURE_SKEW_MS: () => MAX_HLC_FUTURE_SKEW_MS,
@@ -123523,6 +123524,7 @@ __export(index_exports, {
   computeSmartSnap: () => computeSmartSnap,
   createBoard: () => createBoard,
   createEmptySnapshot: () => createEmptySnapshot,
+  createNaksaMcpHttpSidecar: () => createNaksaMcpHttpSidecar,
   createNaksaMcpServer: () => createNaksaMcpServer,
   defaultTitleForWorkspace: () => defaultTitleForWorkspace,
   detectBoardDrift: () => detectBoardDrift,
@@ -123542,6 +123544,7 @@ __export(index_exports, {
   exportGraphToStructurizr: () => exportGraphToStructurizr,
   findNodeOverlaps: () => findNodeOverlaps,
   foldCrossCuttingBackplane: () => foldCrossCuttingBackplane,
+  getHostedDiagramTools: () => getHostedDiagramTools,
   getIconById: () => getIconById,
   getNodePorts: () => getNodePorts,
   getShapeDef: () => getShapeDef,
@@ -123599,6 +123602,7 @@ __export(index_exports, {
   serializeHlc: () => serializeHlc,
   serializeNaksaFile: () => serializeNaksaFile,
   simulateNodeOutage: () => simulateNodeOutage,
+  startNaksaMcpHttpSidecar: () => startNaksaMcpHttpSidecar,
   summarizeBoard: () => summarizeBoard,
   summarizeBoardCompact: () => summarizeBoardCompact,
   tickHlc: () => tickHlc,
@@ -123847,10 +123851,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path13) {
-  if (!path13)
+function getElementAtPath(obj, path14) {
+  if (!path14)
     return obj;
-  return path13.reduce((acc, key) => acc?.[key], obj);
+  return path14.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -124190,11 +124194,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path13, issues) {
+function prefixIssues(path14, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path13);
+    iss.path.unshift(path14);
     return iss;
   });
 }
@@ -124652,16 +124656,16 @@ function flattenError(error2, mapper = (issue2) => issue2.message) {
 }
 function formatError(error2, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error3, path13 = []) => {
+  const processError = (error3, path14 = []) => {
     for (const issue2 of error3.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path13, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path14, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path13, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path14, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path13, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path14, ...issue2.path]);
       } else {
-        const fullpath = [...path13, ...issue2.path];
+        const fullpath = [...path14, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -144286,6 +144290,38 @@ function createBoard(input) {
     snapshot
   };
 }
+function normalizeBoardOpInput(rawOp) {
+  const rec = rawOp;
+  const rawKind = typeof rec.op === "string" ? rec.op : typeof rec.type === "string" ? rec.type : typeof rec.action === "string" ? rec.action : void 0;
+  const OP_ALIASES = {
+    addNode: "addNode",
+    createNode: "addNode",
+    updateNode: "updateNode",
+    editNode: "updateNode",
+    removeNode: "removeNode",
+    deleteNode: "removeNode",
+    connect: "connect",
+    addEdge: "connect",
+    createEdge: "connect",
+    disconnect: "disconnect",
+    removeEdge: "disconnect",
+    deleteEdge: "disconnect",
+    updateEdge: "updateEdge",
+    editEdge: "updateEdge",
+    relayout: "relayout",
+    setTheme: "setTheme",
+    setTitle: "setTitle"
+  };
+  const canonicalOp = rawKind && rawKind in OP_ALIASES ? OP_ALIASES[rawKind] : rawKind;
+  const fromVal = typeof rec.from === "string" ? rec.from : typeof rec.fromId === "string" ? rec.fromId : typeof rec.source === "string" ? rec.source : void 0;
+  const toVal = typeof rec.to === "string" ? rec.to : typeof rec.toId === "string" ? rec.toId : typeof rec.target === "string" ? rec.target : void 0;
+  return {
+    ...rec,
+    ...canonicalOp !== void 0 ? { op: canonicalOp } : {},
+    ...fromVal !== void 0 ? { from: fromVal } : {},
+    ...toVal !== void 0 ? { to: toVal } : {}
+  };
+}
 function applyBoardOpsWithDelta(doc, ops, options = {}) {
   let nodes = doc.snapshot.diagramNodes.map((n) => ({ ...n }));
   let connectors = doc.snapshot.connectors.map((c) => ({ ...c }));
@@ -144324,7 +144360,8 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
       meta2.tombstones = {};
     meta2.tombstones[key] = hlcStr;
   };
-  for (const op of ops) {
+  for (const rawOp of ops) {
+    const op = normalizeBoardOpInput(rawOp);
     switch (op.op) {
       case "addNode": {
         const nd = buildDiagramNode(op, existingNodeIds, hlcStr);
@@ -144414,6 +144451,11 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
       case "updateNode": {
         const targetId = resolveNodeId(op.id, nodes);
         if (!targetId) {
+          const edgeMatch = connectors.find((c) => c.id === op.id);
+          if (edgeMatch && op.label !== void 0) {
+            connectors = connectors.map((c) => c.id === edgeMatch.id ? { ...c, label: op.label, hlc: hlcStr } : c);
+            break;
+          }
           throw new Error(`updateNode: node not found "${op.id}"`);
         }
         let anchorPos;
@@ -144459,6 +144501,14 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
       case "removeNode": {
         const targetId = resolveNodeId(op.id, nodes);
         if (!targetId) {
+          const edgeMatch = connectors.find((c) => c.id === op.id);
+          if (edgeMatch) {
+            connectors = connectors.filter((c) => c.id !== edgeMatch.id);
+            existingEdgeIds.delete(edgeMatch.id);
+            removedEdgeIds.push(edgeMatch.id);
+            recordTombstone(`edge:${edgeMatch.id}`);
+            break;
+          }
           throw new Error(`removeNode: node not found "${op.id}"`);
         }
         nodes = nodes.filter((n) => n.id !== targetId);
@@ -144547,6 +144597,29 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
         }
         break;
       }
+      case "updateEdge": {
+        let targets;
+        if (op.id) {
+          targets = connectors.filter((c) => c.id === op.id);
+        } else if (op.from && op.to) {
+          const fromId = resolveNodeId(op.from, nodes) ?? op.from;
+          const toId = resolveNodeId(op.to, nodes) ?? op.to;
+          targets = connectors.filter((c) => c.fromId === fromId && c.toId === toId);
+        } else {
+          throw new Error("updateEdge requires either `id` or both `from` and `to`");
+        }
+        if (targets.length === 0) {
+          throw new Error(`updateEdge: no matching edge for ${op.id ?? `${op.from} -> ${op.to}`}`);
+        }
+        const ids = new Set(targets.map((c) => c.id));
+        connectors = connectors.map((c) => ids.has(c.id) ? {
+          ...c,
+          ...op.label !== void 0 ? { label: op.label } : {},
+          ...op.dash !== void 0 ? { dash: op.dash } : {},
+          hlc: hlcStr
+        } : c);
+        break;
+      }
       case "relayout": {
         explicitRelayout = true;
         const pinnedCoords = /* @__PURE__ */ new Map();
@@ -144567,6 +144640,9 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
       case "setTitle": {
         meta2.title = op.title;
         break;
+      }
+      default: {
+        throw new Error(`Unknown op: ${JSON.stringify(op.op)}`);
       }
     }
   }
@@ -144935,6 +145011,20 @@ function parseBoardPatchToOps(patch) {
         ...mods.pinned !== void 0 ? { pinned: mods.pinned } : {}
       });
       continue;
+    }
+    if (line.startsWith("~")) {
+      const edgeUpd = /^~\s*(.+?)\s*(-->|->|~>)\s*([^:]+?)\s*(?::\s*(.*))?$/.exec(line);
+      if (edgeUpd) {
+        const unq = (t) => t.trim().replace(/^["']|["']$/g, "");
+        ops.push({
+          op: "updateEdge",
+          from: unq(edgeUpd[1]),
+          to: unq(edgeUpd[3]),
+          ...edgeUpd[4] !== void 0 && edgeUpd[4].trim() !== "" ? { label: edgeUpd[4].trim() } : {},
+          ...edgeUpd[2] === "~>" ? { dash: "dashed" } : {}
+        });
+        continue;
+      }
     }
     if (line.startsWith("~")) {
       const mods = parseNodeModifiers(line.slice(1));
@@ -151074,8 +151164,8 @@ function scanKubernetes(files) {
             continue;
           if (typeof rule.host === "string")
             hosts.push(rule.host);
-          const http = isRecord2(rule.http) ? rule.http : {};
-          const paths = Array.isArray(http.paths) ? http.paths : [];
+          const http2 = isRecord2(rule.http) ? rule.http : {};
+          const paths = Array.isArray(http2.paths) ? http2.paths : [];
           for (const p of paths) {
             if (!isRecord2(p) || !isRecord2(p.backend))
               continue;
@@ -154311,13 +154401,35 @@ var CORE_LEAN_TOOL_DEFINITIONS = [
   },
   {
     name: "naksa_diagram_edit",
-    description: 'Incrementally edit a .naksa diagram via `patch` DSL ("+ [db] r: Redis @core ~near(api,0,120)\\napi ~> r: Cache\\n~ api: API (Go)\\n- old") or `ops`, preserving positions.',
+    description: 'Incrementally edit a .naksa diagram via `patch` DSL ("+ [db] r: Redis @core ~near(api,0,120)\\napi -> r: SQL\\napi ~> r: Async\\n~ api: API (Go)\\n~ api -> r: HTTPS / mTLS\\n- api -> r\\n- old_node") or `ops`, preserving positions.',
     inputSchema: {
       type: "object",
       properties: {
         path: { type: "string" },
-        patch: { type: "string" },
-        ops: { type: "array", items: { type: "object" } },
+        patch: {
+          type: "string",
+          description: 'Line DSL: "+ [shape] id: Label @parent", "a -> b: Label" (solid), "a ~> b: Label" (dashed), "~ id: New Label", "~ a -> b: New Label" (relabel edge), "- a -> b" (disconnect edge), "- id" (remove node).'
+        },
+        ops: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              op: {
+                type: "string",
+                enum: ["addNode", "updateNode", "removeNode", "connect", "disconnect", "updateEdge", "relayout"]
+              },
+              id: { type: "string" },
+              from: { type: "string" },
+              to: { type: "string" },
+              label: { type: "string" },
+              shape: { type: "string" },
+              parentId: { type: "string" },
+              dash: { type: "string", enum: ["solid", "dashed", "dotted"] }
+            },
+            required: ["op"]
+          }
+        },
         preserveExistingPositions: { type: "boolean" },
         responseMode: { type: "string", enum: ["compact", "critique", "summary"] }
       },
@@ -154465,7 +154577,7 @@ var TOOL_DEFINITIONS = [
         path: { type: "string" },
         patch: {
           type: "string",
-          description: 'Concise delta DSL: "+ [db] redis: Redis Cache @core ~near(api,0,120)\\napi ~> redis: Cache\\n~ api: Orders API (Go)\\n- old_svc\\napi -x-> old_svc".'
+          description: 'Concise delta DSL: "+ [db] redis: Redis Cache @core ~near(api,0,120)\\napi ~> redis: Cache\\n~ api: Orders API (Go)\\n~ api -> redis: relabel existing edge\\n- old_svc\\napi -x-> old_svc".'
         },
         ops: {
           type: "array",
@@ -155936,7 +156048,7 @@ function createNaksaMcpServer(opts = {}) {
   const server = new Server(
     {
       name: "naksa-mcp",
-      version: "2.2.0"
+      version: "2.2.1"
     },
     {
       capabilities: {
@@ -156038,10 +156150,218 @@ function createNaksaMcpServer(opts = {}) {
   });
   return server;
 }
+
+// packages/mcp/src/httpSidecar.ts
+var import_node_crypto = __toESM(require("node:crypto"), 1);
+var import_node_fs6 = __toESM(require("node:fs"), 1);
+var import_node_http = __toESM(require("node:http"), 1);
+var import_node_path5 = __toESM(require("node:path"), 1);
+var HOSTED_DIAGRAM_TOOL_ALLOWLIST = /* @__PURE__ */ new Set([
+  "naksa_diagram_create",
+  "naksa_diagram_read",
+  "naksa_diagram_edit",
+  "naksa_diagram_render",
+  "naksa_diagram_convert",
+  "naksa_diagram_list",
+  "naksa_layout_optimize",
+  "naksa_diagram_critique",
+  "naksa_diagram_import_any",
+  "naksa_diagram_export_any",
+  "naksa_icon_search",
+  "naksa_explain_diagram",
+  "naksa_diagram_simulate"
+]);
+function getHostedDiagramTools(profile = "full") {
+  const base = profile === "core" ? getToolDefinitions("core") : TOOL_DEFINITIONS;
+  return base.filter((t) => HOSTED_DIAGRAM_TOOL_ALLOWLIST.has(t.name));
+}
+function constantTimeSecretMatch(provided, expected) {
+  if (!expected || !provided) return false;
+  const a = Buffer.from(provided, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) return false;
+  return import_node_crypto.default.timingSafeEqual(a, b);
+}
+function extractInternalSecret(req) {
+  const headerSecret = req.headers["x-naksa-internal-secret"];
+  if (typeof headerSecret === "string" && headerSecret.trim()) {
+    return headerSecret.trim();
+  }
+  const auth = req.headers.authorization;
+  if (typeof auth === "string" && auth.toLowerCase().startsWith("bearer ")) {
+    return auth.slice(7).trim();
+  }
+  return "";
+}
+function resolveTenantSandbox(tenantsRoot, rawTenant) {
+  const cleaned = rawTenant.trim();
+  if (!cleaned) {
+    throw new Error("Missing X-Naksa-Tenant header");
+  }
+  const tenantHash = import_node_crypto.default.createHash("sha256").update(cleaned, "utf8").digest("hex").slice(0, 32);
+  const tenantDir = import_node_path5.default.join(tenantsRoot, tenantHash);
+  import_node_fs6.default.mkdirSync(tenantDir, { recursive: true });
+  return new WorkspaceSandbox(tenantDir);
+}
+function sendJson(res, statusCode, body) {
+  const data = Buffer.from(JSON.stringify(body), "utf8");
+  res.writeHead(statusCode, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": String(data.byteLength)
+  });
+  res.end(data);
+}
+function createNaksaMcpHttpSidecar(opts) {
+  if (!opts.internalSecret || opts.internalSecret.trim().length < 8) {
+    throw new Error("createNaksaMcpHttpSidecar requires a non-empty internalSecret (>= 8 chars).");
+  }
+  const expectedSecret = opts.internalSecret.trim();
+  const tenantsRoot = import_node_path5.default.resolve(opts.tenantsRoot);
+  import_node_fs6.default.mkdirSync(tenantsRoot, { recursive: true });
+  const maxBodyBytes = opts.maxBodyBytes ?? 4 * 1024 * 1024;
+  const maxConcurrent = Math.max(1, opts.maxConcurrent ?? 4);
+  const defaultProfile = opts.profile ?? "full";
+  let activeCalls = 0;
+  return import_node_http.default.createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url ?? "/", "http://127.0.0.1");
+      if (req.method === "GET" && url.pathname === "/healthz") {
+        sendJson(res, 200, { ok: true, service: "naksa-mcp-http", version: "2.2.1" });
+        return;
+      }
+      if (req.method !== "POST" || url.pathname !== "/rpc") {
+        sendJson(res, 404, { error: "Not found" });
+        return;
+      }
+      const providedSecret = extractInternalSecret(req);
+      if (!constantTimeSecretMatch(providedSecret, expectedSecret)) {
+        sendJson(res, 401, { error: "Unauthorized sidecar caller" });
+        return;
+      }
+      const chunks = [];
+      let totalBytes = 0;
+      for await (const chunk of req) {
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        totalBytes += buf.byteLength;
+        if (totalBytes > maxBodyBytes) {
+          sendJson(res, 413, {
+            jsonrpc: "2.0",
+            id: null,
+            error: { code: -32600, message: "Request payload exceeds sidecar limit" }
+          });
+          return;
+        }
+        chunks.push(buf);
+      }
+      let payload;
+      try {
+        payload = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      } catch {
+        sendJson(res, 200, {
+          jsonrpc: "2.0",
+          id: null,
+          error: { code: -32700, message: "Parse error" }
+        });
+        return;
+      }
+      const reqId = payload.id ?? null;
+      const method = typeof payload.method === "string" ? payload.method : "";
+      const params = payload.params && typeof payload.params === "object" && !Array.isArray(payload.params) ? payload.params : {};
+      if (method === "tools/list") {
+        const prof = params.profile === "core" ? "core" : defaultProfile;
+        sendJson(res, 200, {
+          jsonrpc: "2.0",
+          id: reqId,
+          result: { tools: getHostedDiagramTools(prof) }
+        });
+        return;
+      }
+      const rawTenant = typeof req.headers["x-naksa-tenant"] === "string" ? req.headers["x-naksa-tenant"] : "";
+      let sandbox;
+      try {
+        sandbox = resolveTenantSandbox(tenantsRoot, rawTenant);
+      } catch (err) {
+        sendJson(res, 200, {
+          jsonrpc: "2.0",
+          id: reqId,
+          error: { code: -32602, message: err.message }
+        });
+        return;
+      }
+      if (method === "internal/stage_board") {
+        const relPath = String(params.path ?? "");
+        const content = String(params.content ?? "");
+        const abs = sandbox.resolveWritePath(relPath);
+        import_node_fs6.default.writeFileSync(abs, content, "utf8");
+        sendJson(res, 200, { jsonrpc: "2.0", id: reqId, result: { staged: sandbox.toRelative(abs) } });
+        return;
+      }
+      if (method === "internal/read_board") {
+        const relPath = String(params.path ?? "");
+        const abs = sandbox.resolveReadPath(relPath);
+        const content = import_node_fs6.default.readFileSync(abs, "utf8");
+        sendJson(res, 200, { jsonrpc: "2.0", id: reqId, result: { content } });
+        return;
+      }
+      if (method !== "tools/call") {
+        sendJson(res, 200, {
+          jsonrpc: "2.0",
+          id: reqId,
+          error: { code: -32601, message: `Method not found: ${method}` }
+        });
+        return;
+      }
+      const toolName = typeof params.name === "string" ? params.name : "";
+      if (!HOSTED_DIAGRAM_TOOL_ALLOWLIST.has(toolName)) {
+        sendJson(res, 200, {
+          jsonrpc: "2.0",
+          id: reqId,
+          error: { code: -32601, message: `Tool not permitted in hosted sidecar: ${toolName}` }
+        });
+        return;
+      }
+      if (activeCalls >= maxConcurrent) {
+        sendJson(res, 200, {
+          jsonrpc: "2.0",
+          id: reqId,
+          error: { code: -32e3, message: "Sidecar busy; retry shortly" }
+        });
+        return;
+      }
+      const toolArgs = params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? { ...params.arguments } : {};
+      activeCalls++;
+      try {
+        const result = await executeTool(toolName, toolArgs, sandbox);
+        sendJson(res, 200, { jsonrpc: "2.0", id: reqId, result });
+      } finally {
+        activeCalls--;
+      }
+    } catch (err) {
+      sendJson(res, 500, {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32603, message: err.message || "Internal sidecar error" }
+      });
+    }
+  });
+}
+async function startNaksaMcpHttpSidecar(opts) {
+  const host = opts.host ?? "127.0.0.1";
+  const requestedPort = opts.port ?? 8089;
+  const server = createNaksaMcpHttpSidecar(opts);
+  await new Promise((resolve3, reject) => {
+    server.once("error", reject);
+    server.listen(requestedPort, host, () => resolve3());
+  });
+  const addr = server.address();
+  const actualPort = typeof addr === "object" && addr ? addr.port : requestedPort;
+  return { server, port: actualPort, host };
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   COLOR_PALETTE,
   DEFAULT_MCP_DEVICE_ID,
+  HOSTED_DIAGRAM_TOOL_ALLOWLIST,
   HybridLogicalClock,
   MAX_HLC_COUNTER,
   MAX_HLC_FUTURE_SKEW_MS,
@@ -156071,6 +156391,7 @@ function createNaksaMcpServer(opts = {}) {
   computeSmartSnap,
   createBoard,
   createEmptySnapshot,
+  createNaksaMcpHttpSidecar,
   createNaksaMcpServer,
   defaultTitleForWorkspace,
   detectBoardDrift,
@@ -156090,6 +156411,7 @@ function createNaksaMcpServer(opts = {}) {
   exportGraphToStructurizr,
   findNodeOverlaps,
   foldCrossCuttingBackplane,
+  getHostedDiagramTools,
   getIconById,
   getNodePorts,
   getShapeDef,
@@ -156147,6 +156469,7 @@ function createNaksaMcpServer(opts = {}) {
   serializeHlc,
   serializeNaksaFile,
   simulateNodeOutage,
+  startNaksaMcpHttpSidecar,
   summarizeBoard,
   summarizeBoardCompact,
   tickHlc,

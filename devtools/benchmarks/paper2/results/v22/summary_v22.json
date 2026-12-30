@@ -7,17 +7,17 @@
     "schemas": {
       "full": {
         "toolCount": 27,
-        "bytes": 19738,
-        "o200k_base": 4690,
-        "cl100k_base": 4593
+        "bytes": 19778,
+        "o200k_base": 4701,
+        "cl100k_base": 4604
       },
       "core": {
         "toolCount": 6,
-        "bytes": 2914,
-        "o200k_base": 776,
-        "cl100k_base": 762
+        "bytes": 3566,
+        "o200k_base": 975,
+        "cl100k_base": 953
       },
-      "core_vs_full_reduction_o200k": 0.8345
+      "core_vs_full_reduction_o200k": 0.7926
     },
     "editRequestTotals": {
       "patch": {
@@ -205,30 +205,30 @@
     },
     "toolResponseTotals": {
       "patch": {
-        "o200k_base": 873,
-        "cl100k_base": 873
+        "o200k_base": 867,
+        "cl100k_base": 867
       },
       "jsonOps": {
-        "o200k_base": 873,
-        "cl100k_base": 873
+        "o200k_base": 867,
+        "cl100k_base": 867
       }
     },
     "sessionTotals": {
       "patch_core_uncached": {
-        "o200k_base": 5775,
-        "cl100k_base": 5685
+        "o200k_base": 6963,
+        "cl100k_base": 6825
       },
       "jsonOps_core_uncached": {
-        "o200k_base": 6012,
-        "cl100k_base": 5919
+        "o200k_base": 7200,
+        "cl100k_base": 7059
       },
       "patch_full_uncached": {
-        "o200k_base": 29259,
-        "cl100k_base": 28671
+        "o200k_base": 29319,
+        "cl100k_base": 28731
       },
       "jsonOps_full_uncached": {
-        "o200k_base": 29496,
-        "cl100k_base": 28905
+        "o200k_base": 29556,
+        "cl100k_base": 28965
       },
       "mermaidDiff_no_schema_no_response": {
         "o200k_base": 559,
@@ -252,11 +252,11 @@
       "patch_vs_d2Diff_request": 0.363,
       "patch_vs_jsonOps_request": 0.509,
       "patch_vs_mermaidFull_request": 0.143,
-      "patch_core_session_vs_mermaidDiff_session": 10.331,
-      "patch_core_session_vs_mermaidFull_session": 3.358
+      "patch_core_session_vs_mermaidDiff_session": 12.456,
+      "patch_core_session_vs_mermaidFull_session": 4.048
     },
     "per_turn_uncached_mean_o200k": {
-      "patch_core": 962.5,
+      "patch_core": 1160.5,
       "mermaidDiff_no_schema": 93.2
     },
     "patch_core_ever_cheaper_than_mermaidDiff_uncached": false

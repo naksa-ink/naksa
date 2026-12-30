@@ -25,7 +25,7 @@ import {
   simulateNodeOutage,
 } from '../../../packages/engine/dist/index.js';
 import { exportDiagram } from '../../../packages/codecs/dist/index.js';
-import { executeTool, TOOL_DEFINITIONS } from '../../../packages/mcp/dist/index.js';
+import { executeTool, getToolDefinitions, TOOL_DEFINITIONS } from '../../../packages/mcp/dist/index.js';
 import { WorkspaceSandbox } from '../../../packages/mcp/dist/sandbox.js';
 
 import { buildInsertionStressSequence } from '../fixtures/topologies.mjs';
@@ -64,6 +64,10 @@ const RUN_TAG = parseCliFlag('tag', 'run');
 const GCS_PREFIX = parseCliFlag('gcs-prefix', process.env.GCS_CHECKPOINT_PREFIX || '');
 const RUN_DETERMINISTIC_EXTRAS = parseCliFlag('run-extras', 'true') === 'true';
 const HARD_CAP_USD = Number(parseCliFlag('max-usd', '36.0'));
+// v2.2.0 rerun flags (added after the frozen Phase 4 run; defaults reproduce the original behaviour).
+const CONDITIONS_ARG = parseCliFlag('conditions', '');
+const SKIP_VLM = parseCliFlag('skip-vlm', 'false') === 'true';
+const V22_CONDITIONS = new Set(['V22-Core6', 'V22-Full27', 'V22-Critique', 'V221-Core6', 'V221-Critique']);
 
 const CORE5_TOOL_NAMES = new Set([
   'naksa_diagram_create',
@@ -460,9 +464,15 @@ async function runSingleMultiTurnSession({
 
   try {
     // MCP-based conditions: M1-Full27, M1-Core5 (also produces B-c ELK Semi-Interactive!), M2-Critique
-    if (conditionId === 'M1-Full27' || conditionId === 'M1-Core5' || conditionId === 'M2-Critique') {
-      const tools = conditionId === 'M1-Full27' ? TOOL_DEFINITIONS : CORE5_TOOLS;
-      const responseMode = conditionId === 'M2-Critique' ? 'critique' : 'compact';
+    const isV22 = V22_CONDITIONS.has(conditionId);
+    if (conditionId === 'M1-Full27' || conditionId === 'M1-Core5' || conditionId === 'M2-Critique' || isV22) {
+      const tools = isV22
+        ? getToolDefinitions(conditionId === 'V22-Full27' ? 'full' : 'core')
+        : conditionId === 'M1-Full27'
+          ? TOOL_DEFINITIONS
+          : CORE5_TOOLS;
+      const isCritiqueCond = conditionId === 'M2-Critique' || conditionId === 'V22-Critique' || conditionId === 'V221-Critique';
+      const responseMode = isCritiqueCond ? 'critique' : 'compact';
       const boardRel = 'arch.naksa';
       const boardAbs = path.join(sessionDir, boardRel);
       fs.writeFileSync(boardAbs, serializeNaksaFile(topoSpec.initialDoc), 'utf8');
@@ -479,7 +489,9 @@ async function runSingleMultiTurnSession({
         {
           role: 'system',
           content:
-            'You are a software architecture diagramming agent connected to the naksa-mcp server. Modify "arch.naksa" strictly by calling the `naksa_diagram_edit` tool with minimal `ops` (`addNode`, `updateNode`, `removeNode`, `connect`, `disconnect`). Always preserve existing unrelated nodes and connections.',
+            isV22
+              ? 'You are a software architecture diagramming agent connected to the naksa-mcp server. Modify "arch.naksa" strictly by calling the `naksa_diagram_edit` tool, using either minimal `ops` or the compact `patch` string format described in the tool schema. Always preserve existing unrelated nodes and connections.'
+              : 'You are a software architecture diagramming agent connected to the naksa-mcp server. Modify "arch.naksa" strictly by calling the `naksa_diagram_edit` tool with minimal `ops` (`addNode`, `updateNode`, `removeNode`, `connect`, `disconnect`). Always preserve existing unrelated nodes and connections.',
         },
         {
           role: 'user',
@@ -522,7 +534,7 @@ async function runSingleMultiTurnSession({
         let critiqueRetries = 0;
         const executedOpsThisTurn = [];
 
-        const maxAttempts = conditionId === 'M2-Critique' ? 2 : 1;
+        const maxAttempts = isCritiqueCond ? 2 : 1;
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
           const llmRes = await invokeModelChat({
             modelId,
@@ -561,10 +573,19 @@ async function runSingleMultiTurnSession({
           let lastCritiqueIssues = [];
           for (const tc of editCalls) {
             const ops = Array.isArray(tc.arguments?.ops) ? tc.arguments.ops : [];
+            const patchStr =
+              isV22 && typeof tc.arguments?.patch === 'string' && tc.arguments.patch.trim().length > 0
+                ? tc.arguments.patch
+                : undefined;
             const tTool0 = performance.now();
             const tr = await executeTool(
               'naksa_diagram_edit',
-              { path: boardRel, ops, responseMode },
+              {
+                path: boardRel,
+                ...(patchStr !== undefined ? { patch: patchStr } : {}),
+                ...(ops.length > 0 || patchStr === undefined ? { ops } : {}),
+                responseMode,
+              },
               sandbox,
             );
             turnToolMs += performance.now() - tTool0;
@@ -573,19 +594,19 @@ async function runSingleMultiTurnSession({
             if (tr.isError) {
               toolErrorCount++;
             } else {
-              executedOpsThisTurn.push(...ops);
+              executedOpsThisTurn.push(...(patchStr !== undefined ? [{ op: 'patch' }] : []), ...ops);
               if (responseMode === 'critique') {
                 try {
                   const parsedResp = JSON.parse(respText);
-                  lastCritiqueIssues = (parsedResp.critique?.issues ?? []).filter(
-                    (iss) => iss.id !== 'LAYOUT_EDGE_CROSSINGS',
-                  );
+                  // v2.2.0 differential critique: only issues newly introduced by this edit trigger a retry.
+                  const srcIssues = isV22 ? (parsedResp.critique?.newIssues ?? []) : (parsedResp.critique?.issues ?? []);
+                  lastCritiqueIssues = srcIssues.filter((iss) => iss.id !== 'LAYOUT_EDGE_CROSSINGS');
                 } catch {}
               }
             }
           }
 
-          if (conditionId === 'M2-Critique' && attempt === 0 && lastCritiqueIssues.length > 0) {
+          if (isCritiqueCond && attempt === 0 && lastCritiqueIssues.length > 0) {
             critiqueRetries++;
             messages.push({
               role: 'user',
@@ -1485,7 +1506,7 @@ async function main() {
     await syncToGcs(outPath);
   }
 
-  const ACTIVE_CONDITIONS = [
+  const DEFAULT_CONDITIONS = [
     'M1-Full27',
     'M1-Core5', // also produces B-c
     'M2-Critique',
@@ -1495,6 +1516,9 @@ async function main() {
     'B-b-d2',
     'B-d',
   ];
+  const ACTIVE_CONDITIONS = CONDITIONS_ARG
+    ? CONDITIONS_ARG.split(',').map((c) => c.trim()).filter(Boolean)
+    : DEFAULT_CONDITIONS;
 
   for (let rawModelId of MODEL_IDS) {
     let modelId = rawModelId;
@@ -1576,6 +1600,7 @@ async function main() {
     // Run 120-case VLM PNG inspection for this model
     console.log(`[Phase 4] Running 120-case VLM PNG defect & near-miss audit on ${modelId}...`);
     try {
+      if (SKIP_VLM) throw new Error('SKIPPED (--skip-vlm true)');
       outputLog.vlmDefect120ByModel[modelId] = await runDefectSuite120ForModel(
         modelId,
         defectCases,

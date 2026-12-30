@@ -360,13 +360,36 @@ const CORE_LEAN_TOOL_DEFINITIONS: Tool[] = [
   {
     name: 'naksa_diagram_edit',
     description:
-      'Incrementally edit a .naksa diagram via `patch` DSL ("+ [db] r: Redis @core ~near(api,0,120)\\napi ~> r: Cache\\n~ api: API (Go)\\n- old") or `ops`, preserving positions.',
+      'Incrementally edit a .naksa diagram via `patch` DSL ("+ [db] r: Redis @core ~near(api,0,120)\\napi -> r: SQL\\napi ~> r: Async\\n~ api: API (Go)\\n~ api -> r: HTTPS / mTLS\\n- api -> r\\n- old_node") or `ops`, preserving positions.',
     inputSchema: {
       type: 'object',
       properties: {
         path: { type: 'string' },
-        patch: { type: 'string' },
-        ops: { type: 'array', items: { type: 'object' } },
+        patch: {
+          type: 'string',
+          description:
+            'Line DSL: "+ [shape] id: Label @parent", "a -> b: Label" (solid), "a ~> b: Label" (dashed), "~ id: New Label", "~ a -> b: New Label" (relabel edge), "- a -> b" (disconnect edge), "- id" (remove node).',
+        },
+        ops: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              op: {
+                type: 'string',
+                enum: ['addNode', 'updateNode', 'removeNode', 'connect', 'disconnect', 'updateEdge', 'relayout'],
+              },
+              id: { type: 'string' },
+              from: { type: 'string' },
+              to: { type: 'string' },
+              label: { type: 'string' },
+              shape: { type: 'string' },
+              parentId: { type: 'string' },
+              dash: { type: 'string', enum: ['solid', 'dashed', 'dotted'] },
+            },
+            required: ['op'],
+          },
+        },
         preserveExistingPositions: { type: 'boolean' },
         responseMode: { type: 'string', enum: ['compact', 'critique', 'summary'] },
       },
@@ -523,7 +546,7 @@ export const TOOL_DEFINITIONS: Tool[] = [
         patch: {
           type: 'string',
           description:
-            'Concise delta DSL: "+ [db] redis: Redis Cache @core ~near(api,0,120)\\napi ~> redis: Cache\\n~ api: Orders API (Go)\\n- old_svc\\napi -x-> old_svc".',
+            'Concise delta DSL: "+ [db] redis: Redis Cache @core ~near(api,0,120)\\napi ~> redis: Cache\\n~ api: Orders API (Go)\\n~ api -> redis: relabel existing edge\\n- old_svc\\napi -x-> old_svc".',
         },
         ops: {
           type: 'array',

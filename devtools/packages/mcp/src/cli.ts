@@ -5,6 +5,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { getAuthStatus, loginWithBrowserPkce, logout } from '@naksa/auth';
 import { mergeNaksaBoards, parseNaksaFile, serializeNaksaFile } from '@naksa/engine';
 import { createNaksaMcpServer } from './server.js';
+import { startNaksaMcpHttpSidecar } from './httpSidecar.js';
 import { WorkspaceSandbox } from './sandbox.js';
 import { executeTool } from './tools.js';
 
@@ -290,15 +291,37 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (cmd === 'serve-http') {
+    const { flags } = parseArgs(args.slice(1));
+    const host = typeof flags.host === 'string' ? flags.host : (process.env.NAKSA_MCP_HTTP_HOST || '127.0.0.1');
+    const port = typeof flags.port === 'string' ? Number(flags.port) : Number(process.env.NAKSA_MCP_HTTP_PORT || '8089');
+    const tenantsRoot =
+      typeof flags['tenants-root'] === 'string'
+        ? flags['tenants-root']
+        : (process.env.NAKSA_MCP_TENANTS_ROOT || path.join(process.cwd(), '.naksa-mcp-tenants'));
+    const internalSecret =
+      typeof flags.secret === 'string' ? flags.secret : (process.env.NAKSA_INTERNAL_SECRET || '');
+    const profileFlag = flags.profile === 'core' ? 'core' : 'full';
+    const started = await startNaksaMcpHttpSidecar({
+      host,
+      port,
+      tenantsRoot,
+      internalSecret,
+      profile: profileFlag,
+    });
+    process.stderr.write(`naksa-mcp-http listening on http://${started.host}:${started.port}/rpc\n`);
+    return;
+  }
+
   if (parsedTop.flags.version || parsedTop.flags.v || cmd === 'version') {
-    process.stdout.write('2.2.0\n');
+    process.stdout.write('2.2.1\n');
     return;
   }
 
   if (parsedTop.flags.help || parsedTop.flags.h || cmd === 'help') {
     process.stdout.write(
       [
-        'naksa-mcp v2.2.0 — Local-first MCP server & CLI for Naksa diagrams, architecture ingestion, notes, and offline PDF tools',
+        'naksa-mcp v2.2.1 — Local-first MCP server & CLI for Naksa diagrams, architecture ingestion, notes, and offline PDF tools',
         '',
         'Usage:',
         '  naksa-mcp                                                Start the MCP stdio server (default)',

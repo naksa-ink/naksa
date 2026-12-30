@@ -185,11 +185,11 @@ qwen3.5-9b & 42{,}778\,(12) & 68{,}314\,(12) & 24{,}825\,(12) & 25{,}684\,(12) &
 \newcommand{\SatBentoFinalViolations}{32}
 \newcommand{\SatBentoFirstViolStep}{5}
 \newcommand{\SatBentoElkViolations}{0}
-\newcommand{\VtwoSchemaFull}{4{,}690}
-\newcommand{\VtwoSchemaCore}{776}
+\newcommand{\VtwoSchemaFull}{4{,}701}
+\newcommand{\VtwoSchemaCore}{975}
 \newcommand{\VtwoToolsFull}{27}
 \newcommand{\VtwoToolsCore}{6}
-\newcommand{\VtwoSchemaReductionPct}{83.5}
+\newcommand{\VtwoSchemaReductionPct}{79.3}
 \newcommand{\VtwoPatch}{246}
 \newcommand{\VtwoJsonOps}{483}
 \newcommand{\VtwoMermaidDiff}{559}
@@ -199,11 +199,11 @@ qwen3.5-9b & 42{,}778\,(12) & 68{,}314\,(12) & 24{,}825\,(12) & 25{,}684\,(12) &
 \newcommand{\VtwoPatchVsMermaidDiffPct}{56.0}
 \newcommand{\VtwoPatchVsDTwoDiffPct}{63.7}
 \newcommand{\VtwoPatchVsJsonPct}{49.1}
-\newcommand{\VtwoSessionPatchCore}{5{,}775}
-\newcommand{\VtwoSessionPatchFull}{29{,}259}
+\newcommand{\VtwoSessionPatchCore}{6{,}963}
+\newcommand{\VtwoSessionPatchFull}{29{,}319}
 \newcommand{\VtwoSessionMermaidDiff}{559}
-\newcommand{\VtwoSessionRatio}{10.3}
-\newcommand{\VtwoRespPatch}{873}
+\newcommand{\VtwoSessionRatio}{12.5}
+\newcommand{\VtwoRespPatch}{867}
 \newcommand{\VtwoTurns}{6}
 \newcommand{\VtwoEditTable}{
 \begin{tabular}{lrr}\toprule Edit encoding (6 turns) & Request tokens & Per-turn median \\ \midrule
@@ -273,3 +273,66 @@ naksa\_engine & 100 & 23 & 23 & 23 \\
 \newcommand{\OtelDagreBox}{20}
 \newcommand{\OssSlowerCount}{5}
 \newcommand{\OssFasterCount}{1}
+\newcommand{\VtwoLiveCalls}{2{,}079}
+\newcommand{\VtwoLiveSpend}{4.64}
+\newcommand{\VtwoArmCalls}{1{,}222}
+\newcommand{\VtwoOneArmCalls}{857}
+\newcommand{\VtwoArmSpend}{2.77}
+\newcommand{\VtwoOneArmSpend}{1.87}
+\newcommand{\VtwoLiveTurnExactTable}{
+\begin{tabular}{lrrrrr}\toprule
+Model ($n=12$ all cells) & v2.2.0 full-27 & v2.2.0 core-6 & v2.2.0 diff-crit & v2.2.1 core-6$^{\ddagger}$ & v2.2.1 diff-crit$^{\ddagger}$ \\ \midrule
+gemini-3.1-pro & 100.0 & 37.5 & 66.7 & 100.0 & 100.0 \\
+gemini-3.8-flash & 100.0 & 65.3 & 65.3 & 87.5 & 77.8 \\
+muse-glimmer-30b & 100.0 & 91.7 & 87.5 & 100.0 & 100.0 \\
+gemma4-12b & 40.3 & 25.0 & 33.3 & 100.0 & 100.0 \\
+qwen3.5-9b & 26.4 & 16.7 & 16.7 & 8.3 & 48.6 \\
+\bottomrule\end{tabular}}
+\newcommand{\VtwoLiveSessionEndTable}{
+\begin{tabular}{lrrrrr}\toprule
+Model ($n=12$ all cells) & v2.2.0 full-27 & v2.2.0 core-6 & v2.2.0 diff-crit & v2.2.1 core-6$^{\ddagger}$ & v2.2.1 diff-crit$^{\ddagger}$ \\ \midrule
+gemini-3.1-pro & 100.0 & 8.3 & 50.0 & 100.0 & 100.0 \\
+gemini-3.8-flash & 100.0 & 33.3 & 33.3 & 100.0 & 91.7 \\
+muse-glimmer-30b & 100.0 & 83.3 & 75.0 & 100.0 & 100.0 \\
+gemma4-12b & 0.0 & 0.0 & 0.0 & 100.0 & 100.0 \\
+qwen3.5-9b & 0.0 & 0.0 & 0.0 & 8.3 & 8.3 \\
+\bottomrule\end{tabular}}
+\newcommand{\VtwoLiveTokensTable}{
+\begin{tabular}{lrrrrr}\toprule
+Model ($n=12$ all cells) & v2.2.0 full-27 & v2.2.0 core-6 & v2.2.0 diff-crit & v2.2.1 core-6$^{\ddagger}$ & v2.2.1 diff-crit$^{\ddagger}$ \\ \midrule
+gemini-3.1-pro & 52{,}760 & 34{,}535 & 53{,}228 & 34{,}779 & 62{,}302 \\
+gemini-3.8-flash & 51{,}820 & 33{,}116 & 67{,}306 & 34{,}070 & 58{,}480 \\
+muse-glimmer-30b & 66{,}689 & 38{,}180 & 80{,}766 & 39{,}332 & 73{,}910 \\
+gemma4-12b & 64{,}770 & 37{,}020 & 58{,}944 & 38{,}660 & 75{,}114 \\
+qwen3.5-9b & 69{,}016 & 39{,}130 & 68{,}516 & 41{,}066 & 71{,}562 \\
+\bottomrule\end{tabular}}
+\newcommand{\ProVtwoCoreExact}{37.5}
+\newcommand{\ProVtwoCoreSess}{8.3}
+\newcommand{\ProVtwoFullExact}{100.0}
+\newcommand{\ProVtwoCritExact}{66.7}
+\newcommand{\ProVtwoCritTok}{53{,}228}
+\newcommand{\ProOldCritTok}{121{,}015}
+\newcommand{\ProVtwoOneCoreExact}{100.0}
+\newcommand{\ProVtwoOneCoreSess}{100.0}
+\newcommand{\ProVtwoOneCoreTok}{34{,}779}
+\newcommand{\ProVtwoOneCritExact}{100.0}
+\newcommand{\ProVtwoOneCritTok}{62{,}302}
+\newcommand{\FlashVtwoCoreExact}{65.3}
+\newcommand{\FlashVtwoCoreSess}{33.3}
+\newcommand{\FlashVtwoOneCoreExact}{87.5}
+\newcommand{\FlashVtwoOneCoreSess}{100.0}
+\newcommand{\FlashVtwoOneCoreTok}{34{,}070}
+\newcommand{\FlashVtwoOneCoreEffTok}{18{,}940}
+\newcommand{\FlashVtwoOneCritSess}{91.7}
+\newcommand{\MuseVtwoOneCoreExact}{100.0}
+\newcommand{\MuseVtwoOneCoreTok}{39{,}332}
+\newcommand{\GemmaVtwoFullExact}{40.3}
+\newcommand{\GemmaVtwoCoreExact}{25.0}
+\newcommand{\GemmaVtwoOneCoreExact}{100.0}
+\newcommand{\GemmaVtwoOneCoreSess}{100.0}
+\newcommand{\GemmaVtwoOneCoreTok}{38{,}660}
+\newcommand{\GemmaMermaidDiffSess}{33.3}
+\newcommand{\QwenVtwoOneCritExact}{48.6}
+\newcommand{\QwenVtwoOneCritSess}{8.3}
+\newcommand{\QwenMermaidFullExact}{37.5}
+\newcommand{\QwenMermaidFullSess}{25.0}

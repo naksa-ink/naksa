@@ -1,6 +1,13 @@
 export { createNaksaMcpServer, type CreateServerOptions } from './server.js';
 export { WorkspaceSandbox } from './sandbox.js';
 export { TOOL_DEFINITIONS, getToolDefinitions, executeTool, type ToolProfile } from './tools.js';
+export {
+  HOSTED_DIAGRAM_TOOL_ALLOWLIST,
+  createNaksaMcpHttpSidecar,
+  getHostedDiagramTools,
+  startNaksaMcpHttpSidecar,
+  type HttpSidecarOptions,
+} from './httpSidecar.js';
 export * from '@naksa/engine';
 export {
   detectDiagramFormat,

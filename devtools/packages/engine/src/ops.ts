@@ -108,6 +108,7 @@ export type BoardOp =
   | { op: 'removeNode'; id: string }
   | ({ op: 'connect' } & EdgeInput)
   | { op: 'disconnect'; id?: string; from?: string; to?: string }
+  | { op: 'updateEdge'; id?: string; from?: string; to?: string; label?: string; dash?: 'solid' | 'dashed' | 'dotted' }
   | { op: 'relayout'; direction?: 'TB' | 'LR' }
   | { op: 'setTheme'; theme: ThemeMode }
   | { op: 'setTitle'; title: string };
@@ -589,6 +590,54 @@ export interface ApplyBoardOpsResult {
  * document's Hybrid Logical Clock and preserving existing positioned node coordinates
  * by default unless `{ op: 'relayout' }` or `preserveExistingPositions: false` is passed.
  */
+/** Normalize unambiguous LLM JSON tool-call dialect aliases (`fromId`/`source` -> `from`, `removeEdge` -> `disconnect`, etc.) before executing `BoardOp`. */
+function normalizeBoardOpInput(rawOp: BoardOp): BoardOp {
+  const rec = rawOp as unknown as Record<string, unknown>;
+  const rawKind = typeof rec.op === 'string' ? rec.op : typeof rec.type === 'string' ? rec.type : typeof rec.action === 'string' ? rec.action : undefined;
+  const OP_ALIASES: Record<string, BoardOp['op']> = {
+    addNode: 'addNode',
+    createNode: 'addNode',
+    updateNode: 'updateNode',
+    editNode: 'updateNode',
+    removeNode: 'removeNode',
+    deleteNode: 'removeNode',
+    connect: 'connect',
+    addEdge: 'connect',
+    createEdge: 'connect',
+    disconnect: 'disconnect',
+    removeEdge: 'disconnect',
+    deleteEdge: 'disconnect',
+    updateEdge: 'updateEdge',
+    editEdge: 'updateEdge',
+    relayout: 'relayout',
+    setTheme: 'setTheme',
+    setTitle: 'setTitle',
+  };
+  const canonicalOp = rawKind && rawKind in OP_ALIASES ? OP_ALIASES[rawKind] : (rawKind as BoardOp['op']);
+  const fromVal =
+    typeof rec.from === 'string'
+      ? rec.from
+      : typeof rec.fromId === 'string'
+        ? rec.fromId
+        : typeof rec.source === 'string'
+          ? rec.source
+          : undefined;
+  const toVal =
+    typeof rec.to === 'string'
+      ? rec.to
+      : typeof rec.toId === 'string'
+        ? rec.toId
+        : typeof rec.target === 'string'
+          ? rec.target
+          : undefined;
+  return {
+    ...rec,
+    ...(canonicalOp !== undefined ? { op: canonicalOp } : {}),
+    ...(fromVal !== undefined ? { from: fromVal } : {}),
+    ...(toVal !== undefined ? { to: toVal } : {}),
+  } as unknown as BoardOp;
+}
+
 export function applyBoardOpsWithDelta(
   doc: NaksaBoardFile,
   ops: BoardOp[],
@@ -640,7 +689,8 @@ export function applyBoardOpsWithDelta(
     meta.tombstones[key] = hlcStr;
   };
 
-  for (const op of ops) {
+  for (const rawOp of ops) {
+    const op = normalizeBoardOpInput(rawOp);
     switch (op.op) {
       case 'addNode': {
         const nd = buildDiagramNode(op, existingNodeIds, hlcStr);
@@ -769,6 +819,13 @@ export function applyBoardOpsWithDelta(
       case 'updateNode': {
         const targetId = resolveNodeId(op.id, nodes);
         if (!targetId) {
+          const edgeMatch = connectors.find((c) => c.id === op.id);
+          if (edgeMatch && op.label !== undefined) {
+            connectors = connectors.map((c) =>
+              c.id === edgeMatch.id ? { ...c, label: op.label, hlc: hlcStr } : c,
+            );
+            break;
+          }
           throw new Error(`updateNode: node not found "${op.id}"`);
         }
         let anchorPos: { x: number; y: number } | undefined;
@@ -836,6 +893,14 @@ export function applyBoardOpsWithDelta(
       case 'removeNode': {
         const targetId = resolveNodeId(op.id, nodes);
         if (!targetId) {
+          const edgeMatch = connectors.find((c) => c.id === op.id);
+          if (edgeMatch) {
+            connectors = connectors.filter((c) => c.id !== edgeMatch.id);
+            existingEdgeIds.delete(edgeMatch.id);
+            removedEdgeIds.push(edgeMatch.id);
+            recordTombstone(`edge:${edgeMatch.id}`);
+            break;
+          }
           throw new Error(`removeNode: node not found "${op.id}"`);
         }
         nodes = nodes.filter((n) => n.id !== targetId);
@@ -948,6 +1013,35 @@ export function applyBoardOpsWithDelta(
         break;
       }
 
+      case 'updateEdge': {
+        // Added in 2.2.1: relabel/restyle an existing edge in place (no duplicate edge, routing untouched).
+        let targets: typeof connectors;
+        if (op.id) {
+          targets = connectors.filter((c) => c.id === op.id);
+        } else if (op.from && op.to) {
+          const fromId = resolveNodeId(op.from, nodes) ?? op.from;
+          const toId = resolveNodeId(op.to, nodes) ?? op.to;
+          targets = connectors.filter((c) => c.fromId === fromId && c.toId === toId);
+        } else {
+          throw new Error('updateEdge requires either `id` or both `from` and `to`');
+        }
+        if (targets.length === 0) {
+          throw new Error(`updateEdge: no matching edge for ${op.id ?? `${op.from} -> ${op.to}`}`);
+        }
+        const ids = new Set(targets.map((c) => c.id));
+        connectors = connectors.map((c) =>
+          ids.has(c.id)
+            ? {
+                ...c,
+                ...(op.label !== undefined ? { label: op.label } : {}),
+                ...(op.dash !== undefined ? { dash: op.dash } : {}),
+                hlc: hlcStr,
+              }
+            : c,
+        );
+        break;
+      }
+
       case 'relayout': {
         explicitRelayout = true;
         const pinnedCoords = new Map<string, { x: number; y: number }>();
@@ -969,6 +1063,10 @@ export function applyBoardOpsWithDelta(
       case 'setTitle': {
         meta.title = op.title;
         break;
+      }
+
+      default: {
+        throw new Error(`Unknown op: ${JSON.stringify((op as { op?: unknown }).op)}`);
       }
     }
   }

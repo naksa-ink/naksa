@@ -332,6 +332,22 @@ export function parseBoardPatchToOps(patch: string): BoardOp[] {
       continue;
     }
 
+    // Update edge (2.2.1): `~ A -> B: new label` (or `~ A ~> B: new label` to make it dashed)
+    if (line.startsWith('~')) {
+      const edgeUpd = /^~\s*(.+?)\s*(-->|->|~>)\s*([^:]+?)\s*(?::\s*(.*))?$/.exec(line);
+      if (edgeUpd) {
+        const unq = (t: string) => t.trim().replace(/^["']|["']$/g, '');
+        ops.push({
+          op: 'updateEdge',
+          from: unq(edgeUpd[1]),
+          to: unq(edgeUpd[3]),
+          ...(edgeUpd[4] !== undefined && edgeUpd[4].trim() !== '' ? { label: edgeUpd[4].trim() } : {}),
+          ...(edgeUpd[2] === '~>' ? { dash: 'dashed' as const } : {}),
+        });
+        continue;
+      }
+    }
+
     // Update node: `~ id: ...`
     if (line.startsWith('~')) {
       const mods = parseNodeModifiers(line.slice(1));
