@@ -1,0 +1,20 @@
+{
+  "name": "@naksa/icons",
+  "version": "0.1.0",
+  "description": "Zero-dependency, MIT-licensed geometric vector SVG icon library and fuzzy tech matcher for Naksa diagrams.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

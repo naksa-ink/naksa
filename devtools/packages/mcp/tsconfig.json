@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "./src",
+    "outDir": "./dist"
+  },
+  "references": [
+    { "path": "../engine" },
+    { "path": "../icons" },
+    { "path": "../codecs" },
+    { "path": "../ingest" },
+    { "path": "../pdf-local" },
+    { "path": "../auth" }
+  ],
+  "include": ["src/**/*.ts"]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@naksa/ingest",
+  "version": "0.1.0",
+  "description": "100% local-first, zero-network reality ingestion (Docker Compose, Terraform/HCL, Kubernetes, OpenAPI/AsyncAPI, Multi-Language Codebase) and architecture drift detection for Naksa.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

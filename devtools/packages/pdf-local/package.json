@@ -1,0 +1,23 @@
+{
+  "name": "@naksa/pdf-local",
+  "version": "0.1.0",
+  "description": "100% offline local PDF operations (info, merge, split, rotate, signature stamp, watermark, board-to-PDF) powered by pdf-lib.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  }
+}

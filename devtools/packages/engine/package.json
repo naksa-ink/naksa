@@ -1,0 +1,24 @@
+{
+  "name": "@naksa/engine",
+  "version": "0.1.0",
+  "description": "Pure, DOM-free diagram engine, layout, routing, Mermaid/draw.io codecs, and SVG/PNG renderers for Naksa.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "elkjs": "^0.12.2"
+  }
+}

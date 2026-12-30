@@ -1,0 +1,25 @@
+{
+  "name": "naksa-devtools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@naksa/engine && npm run build --workspace=@naksa/icons && npm run build --workspace=@naksa/codecs && npm run build --workspace=@naksa/ingest && npm run build --workspace=@naksa/pdf-local && npm run build --workspace=@naksa/auth && npm run build --workspace=naksa-mcp",
+    "bundle:mcp": "node scripts/bundle-mcp.mjs",
+    "bench:paper2": "bash benchmarks/paper2/reproduce_all.sh",
+    "test": "vitest run",
+    "typecheck": "tsc -b packages/engine packages/icons packages/codecs packages/ingest packages/pdf-local packages/auth packages/mcp",
+    "clean": "rm -rf packages/*/dist"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.24.2",
+    "mermaid": "^11.17.2",
+    "playwright": "^1.65.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

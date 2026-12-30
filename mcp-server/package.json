@@ -1,13 +1,31 @@
 {
   "name": "naksa-mcp",
-  "version": "2.0.2",
-  "description": "Local-first MCP server & CLI for Naksa diagrams (ELK + Sugiyama layout, 8-format codecs, codebase architecture ingestion, drift detection, STRIDE linting), Markdown notes, offline PDF tools, and optional cloud sharing.",
+  "version": "2.1.0",
+  "description": "Local-first MCP server and diagram engine for software architecture: HLC-stamped .naksa state, incremental BoardOp editing, Sugiyama + ELK layout selection, A* obstacle routing, orthographic 3D SVG, geometric/STRIDE/outage linting, polyglot repo drift detection, 8-format codecs, notes, and offline PDFs.",
   "license": "MIT",
   "homepage": "https://naksa.ink/developer-api",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/naksa-ink/naksa.git"
   },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "bin": {
+    "naksa-mcp": "dist/cli.cjs"
+  },
+  "files": [
+    "dist/cli.cjs",
+    "dist/index.mjs",
+    "dist/index.cjs",
+    "README.md",
+    "LICENSE"
+  ],
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -16,19 +34,13 @@
     "antigravity",
     "diagrams",
     "mermaid",
+    "d2",
     "flowchart",
     "c4",
-    "pdf",
+    "hlc",
     "local-first",
+    "pdf",
     "naksa"
-  ],
-  "bin": {
-    "naksa-mcp": "dist/cli.cjs"
-  },
-  "files": [
-    "dist/cli.cjs",
-    "README.md",
-    "LICENSE"
   ],
   "engines": {
     "node": ">=18.0.0"

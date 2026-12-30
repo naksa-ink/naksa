@@ -28,7 +28,7 @@
 
 - **Cryptographic PDF Signing (PAdES / X.509) & eSign Envelopes** — Draw or store signatures in an AES-256-GCM encrypted Signature Vault, send multi-party signing links with tamper-evident SHA-256 audit certificates, permanently redact sensitive text, lock PDFs with ISO 32000-2 AES-256 encryption, or compress PDFs under 100 KB.
 - **Obstacle-Avoiding Vector Whiteboard & Diagram Studio** — Infinite SVG canvas with visibility-grid **A\* orthogonal connector routing**, bidirectional **Mermaid** & **`.drawio` import**, hand-drawn sketch mode, pressure-sensitive stylus ink, 40+ domain shapes, and [25+ 1-click editable C4, Kubernetes, RAG, MCP, OAuth PKCE & ERD templates](https://naksa.ink/templates).
-- **Local-First MCP Server & CLI (`naksa-mcp`)** — 26 MCP tools (23 zero-network offline tools) to ingest TS/Python/Go/Rust/Terraform/K8s codebases into ELK-laid-out C4 diagrams, run **STRIDE security & drift linting**, convert across 8 diagram formats (`mermaid`, `d2`, `plantuml`, `structurizr`, `dot`, `excalidraw`, `drawio`, `naksa`), manage Markdown notes, and stamp/merge/split local PDFs inside Claude Code, Cursor, Antigravity, or Windsurf.
+- **Local-First MCP Server & CLI (`naksa-mcp`)** — 27 MCP tools (24 zero-network offline tools) to ingest TS/Python/Go/Rust/Terraform/K8s codebases into ELK-laid-out C4 diagrams, run **outage reachability simulation & architecture linting**, merge concurrent `.naksa` boards via **Hybrid Logical Clocks**, convert across 8 diagram formats (`mermaid`, `d2`, `plantuml`, `structurizr`, `dot`, `excalidraw`, `drawio`, `naksa`), manage Markdown notes, and stamp/merge/split local PDFs inside Claude Code, Cursor, Antigravity, or Windsurf.
 - **Zero-Login Instant Web Tools & Self-Hostable Docker Edition** — Launch [Whiteboard](https://app.naksa.ink/whiteboard) or [PDF Studio](https://app.naksa.ink/media-studio) with zero signup, or run Naksa air-gapped on your own infrastructure with [local Ollama models](https://naksa.ink/ollama-workspace).
 
 <p align="center">
@@ -115,7 +115,8 @@ Self-hosted Naksa runs with **`NAKSA_AIR_GAP_MODE=true`** by default — **zero 
 
 ## Official Extensions & Packages (Included in This Repo)
 
-- **MCP Server & CLI (`./mcp-server` / [`naksa-mcp` on npm](https://www.npmjs.com/package/naksa-mcp))** — 26 MCP tools for local codebase architecture ingestion, ELK + Sugiyama layout, STRIDE security linting, 8-format diagram conversion, Markdown notes, and offline PDF tools.
+- **MCP Server & CLI (`./mcp-server` / [`naksa-mcp` on npm](https://www.npmjs.com/package/naksa-mcp))** — 27 MCP tools for local codebase architecture ingestion, ELK + Sugiyama layout, incremental coordinate-preserving edits, outage reachability simulation, HLC `.naksa` merge, 8-format diagram conversion, Markdown notes, and offline PDF tools.
+- **Engine, Codecs, Ingest & Reproducible Benchmarks (`./devtools`)** — Full TypeScript source for `@naksa/engine`, `@naksa/codecs`, `@naksa/ingest`, `@naksa/icons`, `@naksa/pdf-local`, `@naksa/auth`, and `naksa-mcp`, plus Vitest suites and single-command benchmark/figure reproduction (`bash devtools/benchmarks/paper2/reproduce_all.sh`).
 - **Chrome / Edge / Firefox Extension v2.0 (`./chrome-extension`)** — 100% local-first PDF signing, redaction & editing, in-page Mermaid/D2/PlantUML rendering on GitHub/ChatGPT/Claude/Gemini, screenshot annotation, and persistent side-panel canvas.
 - **VS Code & Cursor Extension (`./vscode-extension`)** — Install from [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=naksa.naksa-canvas) to get a native Naksa Studio sidebar, Mermaid scratchpad, and 1-click active `.mmd`/`.md` diagram launcher.
 
@@ -138,7 +139,7 @@ Self-hosted Naksa runs with **`NAKSA_AIR_GAP_MODE=true`** by default — **zero 
 ## License
 
 - **Docker Community Self-Host Edition:** Free for personal and internal organizational self-hosting under the Naksa Self-Host Community License (see [LICENSE](./LICENSE)). Commercial white-label/resale or managed SaaS redistribution requires a commercial license (`shreyas@naksa.ink`).
-- **MCP Server, Chrome & VS Code Extensions (`./mcp-server`, `./chrome-extension`, `./vscode-extension`):** MIT License.
+- **Devtools Monorepo, MCP Server, Chrome & VS Code Extensions (`./devtools`, `./mcp-server`, `./chrome-extension`, `./vscode-extension`):** MIT License.
 
 ---
 

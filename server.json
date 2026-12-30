@@ -1,25 +1,25 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
   "name": "io.github.naksa-ink/naksa-mcp",
-  "description": "Local-first MCP server for C4/Mermaid/D2 diagrams, codebase ingestion, ELK layout, STRIDE security linting, notes & offline PDFs.",
+  "description": "Local-first MCP server for C4/Mermaid/D2 architecture diagrams, HLC-stamped incremental editing, Sugiyama + ELK layout selection, geometric/STRIDE/outage checks, repo drift detection, notes, and offline PDFs.",
   "status": "active",
   "repository": {
     "url": "https://github.com/naksa-ink/naksa",
     "source": "github"
   },
-  "version": "2.0.2",
+  "version": "2.1.0",
   "packages": [
     {
       "registry_type": "npm",
       "identifier": "naksa-mcp",
-      "version": "2.0.2",
+      "version": "2.1.0",
       "transport": {
         "type": "stdio"
       },
       "environment_variables": [
         {
           "name": "NAKSA_API_KEY",
-          "description": "Optional API key only used for cloud snapshot sharing (all 23 local diagram, drift, STRIDE & PDF tools run 100% offline).",
+          "description": "Optional API key used only for cloud snapshot sharing (all 24 local diagram, simulation, drift, lint, note, and PDF tools run offline).",
           "is_required": false,
           "is_secret": true
         }
