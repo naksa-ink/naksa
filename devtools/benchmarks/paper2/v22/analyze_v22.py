@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["tiktoken>=0.8.0", "matplotlib>=3.9.0", "numpy>=2.0.0"]
+# dependencies = ["tiktoken>=0.8.0", "matplotlib>=3.9.0", "numpy>=2.0.0", "pillow>=10.3.0"]
 # ///
 """Exact-BPE post-processor for the v2.2.0 benchmarks.
 
@@ -191,4 +191,94 @@ ax.set_ylabel("Request tokens, 6 turns (o200k_base)")
 fig.tight_layout()
 fig.savefig(RES / "fig9_v22_edit_tokens.png")
 plt.close(fig)
+
+# ---------------- Side-by-side rendered diagram comparison figures ----------------
+from PIL import Image, ImageChops, ImageOps
+
+
+def load_cropped(png_path: Path, pad: int = 18) -> Image.Image:
+    im = Image.open(png_path).convert("RGB")
+    bg = Image.new("RGB", im.size, (255, 255, 255))
+    diff = ImageChops.difference(im, bg)
+    bbox = diff.getbbox()
+    if bbox:
+        x0 = max(0, bbox[0] - pad)
+        y0 = max(0, bbox[1] - pad)
+        x1 = min(im.width, bbox[2] + pad)
+        y1 = min(im.height, bbox[3] + pad)
+        im = im.crop((x0, y0, x1, y1))
+    return ImageOps.expand(im, border=2, fill=(220, 224, 232))
+
+
+RENDERS = RES / "renders"
+by_id = {t["repoId"]: t for t in tbl}
+ot = by_id["otel_demo"]
+
+panels_4way = [
+    (
+        "otel_demo_mermaid.png",
+        f"(a) Mermaid {geo['manifest']['mermaid']} (Dagre) — {ot['mermaid']['crossings']} crossings, {ot['mermaid']['boxHits']} box hits",
+    ),
+    (
+        "otel_demo_d2_dagre.png",
+        f"(b) D2 {geo['manifest']['d2']} (Dagre) — {ot['d2_dagre']['crossings']} crossings, {ot['d2_dagre']['boxHits']} box hits",
+    ),
+    (
+        "otel_demo_d2_elk.png",
+        f"(c) D2 {geo['manifest']['d2']} (ELK) — {ot['d2_elk']['crossings']} crossings, {ot['d2_elk']['boxHits']} box hits",
+    ),
+    (
+        "otel_demo_naksa_wires.png",
+        f"(d) Naksa 2.2 (all {ot['edges']} edges drawn) — {ot['naksa_wires']['crossings']} crossings, {ot['naksa_wires']['boxHits']} box hits",
+    ),
+]
+
+fig, axes = plt.subplots(2, 2, figsize=(12.4, 9.6), dpi=300)
+for ax, (fname, title) in zip(axes.flat, panels_4way):
+    ax.imshow(load_cropped(RENDERS / fname))
+    ax.set_title(title, fontsize=9.5, fontweight="bold", pad=6)
+    ax.axis("off")
+fig.tight_layout(pad=0.7)
+fig.savefig(RES / "fig11_v22_otel_4way.png")
+plt.close(fig)
+
+ne = by_id["naksa_engine"]
+ob = ot["naksa_badges"]
+fig = plt.figure(figsize=(12.4, 5.2), dpi=300)
+gs = fig.add_gridspec(1, 3, width_ratios=[2.15, 1.0, 1.0], wspace=0.06)
+
+ax0 = fig.add_subplot(gs[0, 0])
+ax0.imshow(load_cropped(RENDERS / "otel_demo_naksa_badges.png"))
+ax0.set_title(
+    f"(a) Naksa 2.2 folded badge view ({ob['edgesDrawn']}/{ob['edgesTotal']} edges drawn, {ob['crossings']} crossings; different drawn graph)",
+    fontsize=8.6,
+    fontweight="bold",
+    pad=5,
+)
+ax0.axis("off")
+
+ax1 = fig.add_subplot(gs[0, 1])
+ax1.imshow(load_cropped(RENDERS / "naksa_engine_d2_elk.png"))
+ax1.set_title(
+    f"(b) @naksa/engine: D2-ELK ({ne['d2_elk']['crossings']} crossing)",
+    fontsize=8.6,
+    fontweight="bold",
+    pad=5,
+)
+ax1.axis("off")
+
+ax2 = fig.add_subplot(gs[0, 2])
+ax2.imshow(load_cropped(RENDERS / "naksa_engine_naksa_wires.png"))
+ax2.set_title(
+    f"(c) @naksa/engine: Naksa ({ne['naksa_wires']['crossings']} crossings; loss)",
+    fontsize=8.6,
+    fontweight="bold",
+    pad=5,
+)
+ax2.axis("off")
+
+fig.subplots_adjust(left=0.01, right=0.99, top=0.93, bottom=0.02, wspace=0.05)
+fig.savefig(RES / "fig12_v22_badges_and_loss.png")
+plt.close(fig)
+
 print(json.dumps({"schemas": schemas, "totals": totals, "ratios": agent["ratios_o200k"], "outcomes": geom["outcomeCounts"]}, indent=2))

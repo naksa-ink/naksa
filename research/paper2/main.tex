@@ -243,7 +243,21 @@ Anchor-relative placement keeps nodes in place but degrades layout quality as in
 \label{fig:v22live}
 \end{figure*}
 
-\textbf{Repository diagrams.} Table~\ref{tab:oss} reports crossings on the same graph. Naksa used simultaneous ELK orthogonal routing; \WaypointsKept{} of \WaypointsTotal{} connectors kept their routed waypoints. Against the best of the other three engines, Naksa won \OssWins{}, tied \OssTies{} and lost \OssLosses{} of \OssGraphs{} graphs. The loss is on our own engine package, where D2-ELK had \EngineElkCross{} crossing versus \EngineNaksaCross{}. On the largest graph (OpenTelemetry Demo) Naksa has \OtelNaksaCross{} crossings versus \OtelMermaidCross{} (Mermaid), \OtelDagreCross{} (D2-Dagre) and \OtelElkCross{} (D2-ELK); Mermaid routes \OtelMermaidBox{} edges and D2-Dagre \OtelDagreBox{} edges through unrelated boxes, and Naksa routes none (Table~\ref{tab:ossbox}). In receiver-badge mode the OpenTelemetry Demo has \OtelBadgeCross{} crossings, but only \OtelBadgeDrawn{} of \OtelBadgeTotal{} edges are drawn, so that number must not be compared with the others. Naksa layout takes \OssNaksaMsMin{}--\OssNaksaMsMax{} ms; its median exceeds D2-ELK's on \OssSlowerCount{} of \OssGraphs{} graphs and is lower on \OssFasterCount{} (Table~\ref{tab:osstime}).
+\textbf{Repository diagrams.} Table~\ref{tab:oss} reports crossings on the same graph, and Figures~\ref{fig:otel4way}--\ref{fig:badgesloss} show the rendered outputs side by side. Naksa used simultaneous ELK orthogonal routing; \WaypointsKept{} of \WaypointsTotal{} connectors kept their routed waypoints. Against the best of the other three engines, Naksa won \OssWins{}, tied \OssTies{} and lost \OssLosses{} of \OssGraphs{} graphs. The loss is on our own engine package (Figure~\ref{fig:badgesloss}b--c), where D2-ELK had \EngineElkCross{} crossing versus \EngineNaksaCross{} (D2-ELK routes vertical segments across the container title text, whereas Naksa detours around frame header pills). On the largest graph (OpenTelemetry Demo, Figure~\ref{fig:otel4way}) Naksa has \OtelNaksaCross{} crossings versus \OtelMermaidCross{} (Mermaid), \OtelDagreCross{} (D2-Dagre) and \OtelElkCross{} (D2-ELK); Mermaid routes \OtelMermaidBox{} edges and D2-Dagre \OtelDagreBox{} edges through unrelated boxes, and Naksa routes none (Table~\ref{tab:ossbox}). In receiver-badge mode (Figure~\ref{fig:badgesloss}a) the OpenTelemetry Demo has \OtelBadgeCross{} crossings, but only \OtelBadgeDrawn{} of \OtelBadgeTotal{} edges are drawn, so that number must not be compared with the others. Naksa layout takes \OssNaksaMsMin{}--\OssNaksaMsMax{} ms; its median exceeds D2-ELK's on \OssSlowerCount{} of \OssGraphs{} graphs and is lower on \OssFasterCount{} (Table~\ref{tab:osstime}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig11_v22_otel_4way.png}
+\caption{Rendered outputs of all four engines on the identical 28-node, 59-edge OpenTelemetry Demo graph ingested at commit \texttt{a062719f847b}. (a)~Mermaid~\BenchMermaid{} (Dagre) and (b)~D2~\BenchDTwo{} (Dagre) route splines across unrelated service boxes (\texttt{prometheus}, \texttt{otel-collector}). (c)~D2~\BenchDTwo{} (ELK) eliminates box collisions via orthogonal channels while elongating high-degree nodes vertically. (d)~Naksa~2.2 draws all \OtelBadgeTotal{} edges with uniform card dimensions and dashed telemetry versus solid data-plane styling.}
+\label{fig:otel4way}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig12_v22_badges_and_loss.png}
+\caption{Folded view and unfavorable layout case. (a)~Naksa~2.2 receiver-badge view on OpenTelemetry Demo replaces cross-cutting \texttt{otel-collector} and \texttt{flagd} wires with count badges (\OtelBadgeDrawn{} of \OtelBadgeTotal{} edges drawn; not a same-graph comparison). (b--c)~The \texttt{@naksa/engine} module graph where D2-ELK (\EngineElkCross{} crossing) beat Naksa (\EngineNaksaCross{} crossings).}
+\label{fig:badgesloss}
+\end{figure*}
 
 \begin{table}[t]
 \centering
