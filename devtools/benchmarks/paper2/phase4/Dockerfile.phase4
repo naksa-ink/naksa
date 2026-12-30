@@ -1,0 +1,38 @@
+FROM ollama/ollama:latest
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+ENV OLLAMA_HOST=127.0.0.1:11434
+ENV OLLAMA_NUM_PARALLEL=2
+ENV OLLAMA_FLASH_ATTENTION=1
+
+# Install system dependencies, fonts for @resvg/resvg-js & Chromium, Node.js 22, and D2 CLI
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl xz-utils tar git patch make python3 \
+    fonts-dejavu-core fonts-liberation fontconfig \
+    && rm -rf /var/lib/apt/lists/*
+
+# Official Node.js v22 LTS binary
+RUN curl -fsSL https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.xz -o /tmp/node.tar.xz \
+    && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+    && rm -f /tmp/node.tar.xz \
+    && node --version && npm --version
+
+# Official D2 CLI (latest Linux amd64 binary)
+RUN curl -fsSL https://d2lang.com/install.sh | sh -s -- \
+    && d2 --version
+
+WORKDIR /app
+
+COPY package.json package-lock.json tsconfig.base.json vitest.config.ts ./
+COPY packages ./packages
+COPY scripts ./scripts
+
+RUN npm ci \
+    && npx playwright install --with-deps chromium \
+    && npm run build
+
+COPY benchmarks ./benchmarks
+RUN chmod +x /app/benchmarks/paper2/phase4/entrypoint_phase4.sh
+
+ENTRYPOINT ["/app/benchmarks/paper2/phase4/entrypoint_phase4.sh"]
