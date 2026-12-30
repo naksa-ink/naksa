@@ -1,0 +1,37 @@
+flowchart LR
+  subgraph layer_0_entrypoints["Entrypoints & Interfaces"]
+    mod_providers["Providers (23 files)"]
+    mod_banner["Banner (8 files)"]
+    mod_checkout_form["Checkout Form (5 files)"]
+    mod_cart_icon["Cart Icon (4 files)"]
+    mod_cart_items["Cart Items (3 files)"]
+    mod_footer["Footer (5 files)"]
+    mod_product_card["Product Card (9 files)"]
+    mod_pages["Pages (4 files)"]
+  end
+  subgraph layer_2_domain_core["Core Domain & Engines"]
+    mod_rpc["Rpc (15 files)"]
+  end
+  subgraph layer_3_adapters_io["Adapters, Codecs & Infrastructure"]
+    mod_telemetry["Telemetry (9 files)"]
+  end
+  mod_providers -->|"7 imports"| mod_product_card
+  mod_providers -->|"7 imports"| mod_rpc
+  mod_rpc -->|"7 imports"| mod_telemetry
+  mod_providers -->|"6 imports"| mod_telemetry
+  mod_cart_items -->|"6 imports"| mod_providers
+  mod_providers --> mod_banner
+  mod_providers --> mod_footer
+  mod_checkout_form --> mod_providers
+  mod_checkout_form --> mod_banner
+  mod_cart_icon --> mod_providers
+  mod_cart_items --> mod_rpc
+  mod_product_card --> mod_rpc
+  mod_banner --> mod_product_card
+  mod_checkout_form --> mod_cart_items
+  mod_checkout_form --> mod_product_card
+  mod_checkout_form --> mod_telemetry
+  mod_cart_icon --> mod_banner
+  mod_cart_icon --> mod_product_card
+  mod_footer --> mod_product_card
+  mod_footer --> mod_telemetry

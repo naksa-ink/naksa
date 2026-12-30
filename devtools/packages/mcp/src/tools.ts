@@ -8,9 +8,12 @@ import {
   computeArchitecturalStrata,
   createBoard,
   discoverArchitectureTraces,
+  foldCrossCuttingBackplane,
+  layoutWithElk,
   lintArchitecture,
   mergeNaksaBoards,
   optimizeLayout,
+  parseBoardPatchToOps,
   parseNaksaFile,
   projectSnapshotAtLod,
   renderBoardToInteractiveHtml,
@@ -22,11 +25,14 @@ import {
   simulateNodeOutage,
   summarizeBoard,
   tickHlc,
+  type BackplaneMode,
   type BoardOp,
   type BoardSnapshot,
   type EdgeInput,
+  type GroupInput,
   type LayoutAlgorithm,
   type LayoutConstraint,
+  type LintIssue,
   type NaksaBoardFile,
   type NodeInput,
   type SemanticLodLevel,
@@ -50,6 +56,8 @@ import {
   ingestedToNaksaFile,
   ingestWorkspace,
   type ArchitectureViewKind,
+  type CodeGranularity,
+  type IngestionResult,
 } from '@naksa/ingest';
 import {
   addWatermark,
@@ -254,26 +262,205 @@ function enrichSnapshotWithIcons(snapshot: BoardSnapshot): BoardSnapshot {
   return { ...snapshot, diagramNodes };
 }
 
+function lintIssueFingerprint(issue: LintIssue): string {
+  const nIds = (issue.nodeIds ?? []).slice().sort().join(',');
+  const eIds = (issue.edgeIds ?? []).slice().sort().join(',');
+  return `${issue.id}::${issue.category}::${nIds}::${eIds}::${issue.message}`;
+}
+
+function buildArchitectureDigest(ingested: IngestionResult, doc: NaksaBoardFile) {
+  const hasRecoveredModules = doc.snapshot.diagramNodes.some(
+    (n) => n.id.startsWith('mod_') || n.id.startsWith('layer_'),
+  );
+  const nodeById = new Map(doc.snapshot.diagramNodes.map((n) => [n.id, n]));
+  const elemById = new Map(ingested.elements.map((e) => [e.id, e]));
+
+  const boundaries = doc.snapshot.diagramNodes
+    .filter((n) => n.shape === 'frame' || n.shape === 'swimlane')
+    .map((b) => {
+      const members = doc.snapshot.diagramNodes
+        .filter((c) => c.parentId === b.id && c.shape !== 'frame' && c.shape !== 'swimlane')
+        .map((c) => c.label);
+      return {
+        id: b.id,
+        label: b.label,
+        subtitle: b.subtitle ?? null,
+        memberCount: members.length,
+        members,
+      };
+    });
+
+  const highlights = ingested.elements
+    .filter((e) => e.kind !== 'boundary')
+    .slice(0, 18)
+    .map((e) => ({
+      id: e.id,
+      name: e.name,
+      kind: e.kind,
+      technology: e.technology ?? null,
+      source: e.source.line ? `${e.source.file}:${e.source.line}` : e.source.file,
+      ...(typeof e.metadata?.fileCount === 'number' ? { fileCount: e.metadata.fileCount } : {}),
+    }));
+
+  const evidenceEdges = ingested.relationships.slice(0, 20).map((r) => ({
+    from: elemById.get(r.fromId)?.name ?? nodeById.get(r.fromId)?.label ?? r.fromId,
+    to: elemById.get(r.toId)?.name ?? nodeById.get(r.toId)?.label ?? r.toId,
+    kind: r.kind,
+    label: r.label ?? r.protocol ?? null,
+    evidence: r.source.line ? `${r.source.file}:${r.source.line}` : r.source.file,
+  }));
+
+  return {
+    recoveryMode: hasRecoveredModules ? 'module-ast-lar' : 'polyglot-service-topology',
+    boundaries,
+    highlights,
+    evidenceEdges,
+  };
+}
+
+export type ToolProfile = 'full' | 'core';
+
+const CORE_LEAN_TOOL_DEFINITIONS: Tool[] = [
+  {
+    name: 'naksa_diagram_create',
+    description:
+      'Create a .naksa diagram from `mermaid`, `patch` DSL, or `groups`/`nodes`/`edges` with auto-icons and ELK/Sugiyama layout.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string' },
+        title: { type: 'string' },
+        mermaid: { type: 'string' },
+        patch: {
+          type: 'string',
+          description: 'Concise DSL: "+ [group] core: Core\\n+ [gateway] gw: Gateway\\n+ [db] db: Postgres @core\\ngw -> db: SQL".',
+        },
+        groups: { type: 'array', items: { type: 'object' } },
+        nodes: { type: 'array', items: { type: 'object' } },
+        edges: { type: 'array', items: { type: 'object' } },
+        direction: { type: 'string', enum: ['auto', 'LR', 'TB'] },
+        theme: { type: 'string', enum: ['light', 'dark'] },
+        renderPng: { type: 'boolean' },
+      },
+      required: ['path', 'title'],
+    },
+  },
+  {
+    name: 'naksa_diagram_read',
+    description: 'Read a .naksa diagram summary (use mode="compact" to omit Mermaid text).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string' },
+        mode: { type: 'string', enum: ['summary', 'compact'] },
+      },
+      required: ['path'],
+    },
+  },
+  {
+    name: 'naksa_diagram_edit',
+    description:
+      'Incrementally edit a .naksa diagram via `patch` DSL ("+ [db] r: Redis @core ~near(api,0,120)\\napi ~> r: Cache\\n~ api: API (Go)\\n- old") or `ops`, preserving positions.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string' },
+        patch: { type: 'string' },
+        ops: { type: 'array', items: { type: 'object' } },
+        preserveExistingPositions: { type: 'boolean' },
+        responseMode: { type: 'string', enum: ['compact', 'critique', 'summary'] },
+      },
+      required: ['path'],
+    },
+  },
+  {
+    name: 'naksa_diagram_render',
+    description: 'Render .naksa to svg, @2x inline png, pdf, or interactive html (optional L1/L2/L3 lod and backplane="badges").',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string' },
+        format: { type: 'string', enum: ['svg', 'png', 'pdf', 'html'] },
+        outputPath: { type: 'string' },
+        lod: { type: 'string', enum: ['L1', 'L2', 'L3'] },
+        backplane: { type: 'string', enum: ['wires', 'badges', 'auto'] },
+        theme: { type: 'string', enum: ['light', 'dark'] },
+      },
+      required: ['path'],
+    },
+  },
+  {
+    name: 'naksa_model_ingest',
+    description:
+      'Recover architecture from a codebase or infra directory (AST+modularity+LAR modules or Compose/K8s/Terraform topology) into .naksa + optional inline PNG.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string' },
+        granularity: { type: 'string', enum: ['auto', 'module', 'service'] },
+        view: { type: 'string', enum: ['container', 'deployment', 'context'] },
+        outputPath: { type: 'string' },
+        direction: { type: 'string', enum: ['auto', 'LR', 'TB'] },
+        backplane: { type: 'string', enum: ['wires', 'badges'] },
+        renderPng: { type: 'boolean' },
+      },
+    },
+  },
+  {
+    name: 'naksa_diagram_simulate',
+    description: 'Simulate node outage blast-radius (sync hard-fail vs async queue degradation), rank SPOFs, and extract traces.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string' },
+        failedNodeId: { type: 'string' },
+      },
+      required: ['path'],
+    },
+  },
+];
+
+export function getToolDefinitions(profile: ToolProfile = 'full'): Tool[] {
+  if (profile === 'core') {
+    return CORE_LEAN_TOOL_DEFINITIONS;
+  }
+  return TOOL_DEFINITIONS;
+}
+
 export const TOOL_DEFINITIONS: Tool[] = [
   {
     name: 'naksa_diagram_create',
     description:
-      'Create a new local .naksa diagram file from Mermaid syntax (flowchart, sequence, ER, C4, class, state, subgraphs) OR a structured list of nodes and edges. Automatically assigns vector icons from @naksa/icons and runs dual ELK/Sugiyama layout optimization. 100% local, no auth or network required.',
+      'Create a local .naksa diagram from Mermaid, Naksa Patch DSL, or structured groups/nodes/edges with icons and ELK/Sugiyama layout.',
     inputSchema: {
       type: 'object',
       properties: {
-        path: {
+        path: { type: 'string', description: 'Output .naksa path.' },
+        title: { type: 'string', description: 'Diagram title.' },
+        mermaid: { type: 'string', description: 'Optional Mermaid definition.' },
+        patch: {
           type: 'string',
-          description: 'Workspace-relative path for the new .naksa file (e.g. "diagrams/architecture.naksa").',
+          description:
+            'Optional concise Naksa Patch DSL lines, e.g. "+ [group] core: Core\\n+ [gateway] gw: API Gateway\\n+ [db] db: Postgres @core\\ngw -> db: SQL".',
         },
-        title: { type: 'string', description: 'Human-readable diagram title.' },
-        mermaid: {
-          type: 'string',
-          description: 'Optional Mermaid diagram definition (e.g. "flowchart LR\\n  A[Client] --> B[API]").',
+        groups: {
+          type: 'array',
+          description: 'Optional boundary frames referenced via parentId.',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              label: { type: 'string' },
+              subtitle: { type: 'string' },
+              parentId: { type: 'string' },
+              color: { type: 'string' },
+            },
+            required: ['id', 'label'],
+          },
         },
         nodes: {
           type: 'array',
-          description: 'Optional array of nodes when not using Mermaid.',
+          description: 'Optional nodes when not using Mermaid/patch.',
           items: {
             type: 'object',
             properties: {
@@ -282,20 +469,17 @@ export const TOOL_DEFINITIONS: Tool[] = [
               shape: {
                 type: 'string',
                 description:
-                  'e.g. process, decision, database, terminator, c4_container, sw_gateway, sw_queue, c4_person',
+                  'c4_container, sw_gateway, sw_queue, sw_cloud, database, c4_person, process, decision, terminator, frame, swimlane',
               },
               subtitle: { type: 'string' },
-              color: {
-                type: 'string',
-                description: 'neutral, indigo, blue, emerald, amber, rose, violet, teal, or hex',
-              },
+              parentId: { type: 'string', description: 'Parent group/frame ID.' },
+              color: { type: 'string' },
             },
             required: ['label'],
           },
         },
         edges: {
           type: 'array',
-          description: 'Optional array of edges connecting nodes by id or label.',
           items: {
             type: 'object',
             properties: {
@@ -308,8 +492,9 @@ export const TOOL_DEFINITIONS: Tool[] = [
             required: ['from', 'to'],
           },
         },
-        direction: { type: 'string', enum: ['LR', 'TB'], description: 'Layout direction (default LR).' },
-        theme: { type: 'string', enum: ['light', 'dark'], description: 'Board theme (default light).' },
+        direction: { type: 'string', enum: ['auto', 'LR', 'TB'], description: 'Flow orientation (default auto/LR).' },
+        theme: { type: 'string', enum: ['light', 'dark'] },
+        renderPng: { type: 'boolean', description: 'Also render sibling @2x PNG and return image inline.' },
       },
       required: ['path', 'title'],
     },
@@ -317,11 +502,12 @@ export const TOOL_DEFINITIONS: Tool[] = [
   {
     name: 'naksa_diagram_read',
     description:
-      'Read a local .naksa diagram file and return a compact, token-efficient summary containing its title, theme, Mermaid representation, nodes, and edges. 100% local.',
+      'Read a .naksa diagram summary (nodes with parentId, edges, and optional Mermaid; use mode="compact" to omit Mermaid).',
     inputSchema: {
       type: 'object',
       properties: {
-        path: { type: 'string', description: 'Workspace-relative path to the .naksa file.' },
+        path: { type: 'string' },
+        mode: { type: 'string', enum: ['summary', 'compact'] },
       },
       required: ['path'],
     },
@@ -329,14 +515,19 @@ export const TOOL_DEFINITIONS: Tool[] = [
   {
     name: 'naksa_diagram_edit',
     description:
-      'Edit an existing local .naksa diagram file using batch operations: addNode, updateNode, removeNode, connect, disconnect, relayout, setTheme, setTitle. Preserves existing node coordinates by default and stamps mutations with a Hybrid Logical Clock (HLC). 100% local.',
+      'Incrementally edit a .naksa diagram via concise `patch` DSL lines (4-5x fewer tokens) OR typed `ops`, preserving surviving coordinates with HLC stamping.',
     inputSchema: {
       type: 'object',
       properties: {
-        path: { type: 'string', description: 'Workspace-relative path to the .naksa file.' },
+        path: { type: 'string' },
+        patch: {
+          type: 'string',
+          description:
+            'Concise delta DSL: "+ [db] redis: Redis Cache @core ~near(api,0,120)\\napi ~> redis: Cache\\n~ api: Orders API (Go)\\n- old_svc\\napi -x-> old_svc".',
+        },
         ops: {
           type: 'array',
-          description: 'Ordered list of graph operations to apply.',
+          description: 'Optional structured BoardOp list (provide `patch` or `ops`).',
           items: {
             type: 'object',
             properties: {
@@ -357,16 +548,15 @@ export const TOOL_DEFINITIONS: Tool[] = [
               label: { type: 'string' },
               shape: { type: 'string' },
               subtitle: { type: 'string' },
-              parentId: { type: 'string', description: 'Optional parent container/frame node ID.' },
+              parentId: { type: 'string' },
               color: { type: 'string' },
-              x: { type: 'number', description: 'Optional explicit X coordinate (pins node).' },
-              y: { type: 'number', description: 'Optional explicit Y coordinate (pins node).' },
-              w: { type: 'number', description: 'Optional explicit width.' },
-              h: { type: 'number', description: 'Optional explicit height.' },
-              pinned: { type: 'boolean', description: 'Pin node position against automatic relayout.' },
+              x: { type: 'number' },
+              y: { type: 'number' },
+              w: { type: 'number' },
+              h: { type: 'number' },
+              pinned: { type: 'boolean' },
               anchorNear: {
                 type: 'object',
-                description: 'Place node relative to an existing neighbor while avoiding AABB overlaps.',
                 properties: {
                   nodeId: { type: 'string' },
                   dx: { type: 'number' },
@@ -385,49 +575,36 @@ export const TOOL_DEFINITIONS: Tool[] = [
             required: ['op'],
           },
         },
-        preserveExistingPositions: {
-          type: 'boolean',
-          description: 'Keep surviving node coordinates invariant during incremental edits (default true).',
-        },
+        preserveExistingPositions: { type: 'boolean' },
+        autoCreateMissingNodes: { type: 'boolean' },
         responseMode: {
           type: 'string',
           enum: ['compact', 'critique', 'summary'],
-          description:
-            'Output verbosity: "compact" returns bounded delta receipt; "critique" adds layout/STRIDE lint; "summary" returns full node/edge list + Mermaid (default "compact").',
+          description: '"compact" (default delta receipt), "critique" (differential lint), or "summary".',
         },
       },
-      required: ['path', 'ops'],
+      required: ['path'],
     },
   },
   {
     name: 'naksa_diagram_render',
     description:
-      'Render a local .naksa diagram to SVG, PNG, PDF, or an interactive Executable Living Blueprint HTML ("html" — includes L1/L2/L3 semantic zoom, Metro bus bundling, animated trace player, outage blast-radius simulator, and orthographic 3D view). When format is "png", also returns the rendered PNG inline. 100% local.',
+      'Render a .naksa diagram to SVG, @2x PNG (returned inline), PDF, or interactive 2D/3D HTML, with optional L1/L2/L3 LOD and backplane badge compression.',
     inputSchema: {
       type: 'object',
       properties: {
-        path: { type: 'string', description: 'Workspace-relative path to the .naksa file.' },
-        format: {
+        path: { type: 'string' },
+        format: { type: 'string', enum: ['svg', 'png', 'pdf', 'html'] },
+        outputPath: { type: 'string' },
+        lod: { type: 'string', enum: ['L1', 'L2', 'L3'] },
+        collapsedBoundaryIds: { type: 'array', items: { type: 'string' } },
+        backplane: {
           type: 'string',
-          enum: ['svg', 'png', 'pdf', 'html'],
-          description: 'Output format (default svg; use "html" for interactive Living Blueprint).',
+          enum: ['wires', 'badges', 'auto'],
+          description: '"wires" (default) draws every edge; "badges"/"auto" folds >=6-caller telemetry/flag/log sinks into receiver badges.',
         },
-        outputPath: {
-          type: 'string',
-          description: 'Optional output path; defaults to sibling file next to the .naksa board.',
-        },
-        lod: {
-          type: 'string',
-          enum: ['L1', 'L2', 'L3'],
-          description: 'Optional quotient-graph semantic zoom level (L1 macro domains, L2 selective fold, L3 full leaves).',
-        },
-        collapsedBoundaryIds: {
-          type: 'array',
-          items: { type: 'string' },
-          description: 'Boundary IDs to collapse when lod="L2".',
-        },
-        theme: { type: 'string', enum: ['light', 'dark'], description: 'Override theme (defaults to board theme).' },
-        scale: { type: 'number', description: 'PNG raster scale (default 2).' },
+        theme: { type: 'string', enum: ['light', 'dark'] },
+        scale: { type: 'number' },
       },
       required: ['path'],
     },
@@ -472,48 +649,71 @@ export const TOOL_DEFINITIONS: Tool[] = [
   {
     name: 'naksa_model_ingest',
     description:
-      'Scan a local codebase/infrastructure directory (Docker Compose, Terraform, Kubernetes YAML, OpenAPI/AsyncAPI, TypeScript/Python/Go/Rust/Java) with @naksa/ingest, project to a C4/deployment board, assign @naksa/icons vector icons, run dual ELK/Sugiyama layout optimization, and write a .naksa file. 100% local, zero network.',
+      'Scan a local codebase or infrastructure directory (TypeScript/JS + tsconfig aliases, Python, Go, Rust, Docker Compose + .env, Kubernetes YAML, Terraform, OpenAPI/AsyncAPI), recover either internal layered module architecture (AST imports + Louvain modularity + Combinatorial LAR strata) or multi-service topology with file:line evidence, auto-zone flat service graphs, run layout + power-confluent routing, and write a .naksa file (optionally returning an inline @2x PNG). 100% local, zero network.',
     inputSchema: {
       type: 'object',
       properties: {
+        path: {
+          type: 'string',
+          description: 'Directory to scan (default "."). Alias of subpath / directory.',
+        },
         subpath: {
           type: 'string',
-          description: 'Workspace-relative directory to scan (default ".").',
+          description: 'Directory to scan (default ".").',
+        },
+        directory: {
+          type: 'string',
+          description: 'Directory to scan (alias of path / subpath).',
+        },
+        granularity: {
+          type: 'string',
+          enum: ['auto', 'module', 'service'],
+          description:
+            'Recovery depth: "auto" (default) recovers internal code modules on single-package repos and service topology on multi-service repos; "module" forces file-import AST + modularity + LAR layer recovery; "service" keeps manifest/container scanning.',
         },
         view: {
           type: 'string',
           enum: ['container', 'deployment', 'context'],
           description: 'Architectural view projection (default "container").',
         },
+        autoZone: {
+          type: 'boolean',
+          description: 'Optionally wrap flat service graphs into synthetic Edge, Core, Data, and Observability zone frames (default false).',
+        },
         outputPath: {
           type: 'string',
-          description: 'Workspace-relative output .naksa file path (default "architecture.naksa").',
+          description: 'Output .naksa file path (default "architecture.naksa").',
         },
         title: { type: 'string', description: 'Optional board title override.' },
-        direction: { type: 'string', enum: ['LR', 'TB'], description: 'Layout direction (default "LR").' },
+        direction: {
+          type: 'string',
+          enum: ['auto', 'LR', 'TB'],
+          description: 'Layout orientation ("auto" default selects LR or TB for optimal aspect ratio).',
+        },
+        backplane: {
+          type: 'string',
+          enum: ['wires', 'badges'],
+          description: 'Use "badges" in PNG preview to fold >=6-caller telemetry/flag sinks into receiver badges (default "wires").',
+        },
         theme: { type: 'string', enum: ['light', 'dark'], description: 'Board theme (default "light").' },
+        renderPng: {
+          type: 'boolean',
+          description: 'When true, also renders a sibling @2x PNG and returns the rendered image inline (default false).',
+        },
       },
     },
   },
   {
     name: 'naksa_layout_optimize',
     description:
-      'Run the dual ELK + Sugiyama (or radial/grid/sequence) layout optimizer on an existing .naksa diagram, compare geometric quality scores, and save the highest-scoring layout. 100% local.',
+      'Run the ELK + Sugiyama layout optimizer (with auto LR/TB orientation selection) on a .naksa diagram and save the highest-scoring layout.',
     inputSchema: {
       type: 'object',
       properties: {
-        path: { type: 'string', description: 'Workspace-relative path to the .naksa file.' },
-        algorithm: {
-          type: 'string',
-          enum: LAYOUT_ALGORITHMS,
-          description: 'Layout engine ("auto" runs both ELK and Sugiyama and picks the winner).',
-        },
-        direction: { type: 'string', enum: ['LR', 'TB'], description: 'Layout direction (default "LR").' },
-        constraints: {
-          type: 'array',
-          description: 'Optional layout constraints (sameRank, align, group, pin, order).',
-          items: { type: 'object' },
-        },
+        path: { type: 'string' },
+        algorithm: { type: 'string', enum: LAYOUT_ALGORITHMS },
+        direction: { type: 'string', enum: ['auto', 'LR', 'TB'] },
+        constraints: { type: 'array', items: { type: 'object' } },
       },
       required: ['path'],
     },
@@ -521,11 +721,12 @@ export const TOOL_DEFINITIONS: Tool[] = [
   {
     name: 'naksa_diagram_critique',
     description:
-      'Audit a .naksa diagram for layout quality (overlaps, edge crossings, bends, aspect ratio) and architectural/STRIDE security issues (direct external-to-DB access, unencrypted HTTP, circular dependencies, orphan nodes). 100% local.',
+      'Audit a .naksa diagram for geometric quality and STRIDE/structural lint issues; set autoHeal=true to fix overlaps and layout issues in-place.',
     inputSchema: {
       type: 'object',
       properties: {
-        path: { type: 'string', description: 'Workspace-relative path to the .naksa file.' },
+        path: { type: 'string' },
+        autoHeal: { type: 'boolean', description: 'Automatically optimize layout if overlaps/containment/crossings fail.' },
       },
       required: ['path'],
     },
@@ -831,11 +1032,19 @@ export async function executeTool(
       case 'naksa_diagram_create': {
         const targetRel = ensureExt(String(args.path), '.naksa');
         const absPath = sandbox.resolveWritePath(targetRel);
-        const explicitDir =
-          args.direction === 'TB' ? 'TB' : args.direction === 'LR' ? 'LR' : undefined;
+        const explicitDir: 'LR' | 'TB' | 'auto' | undefined =
+          args.direction === 'TB'
+            ? 'TB'
+            : args.direction === 'LR'
+              ? 'LR'
+              : args.direction === 'auto'
+                ? 'auto'
+                : undefined;
         const mermaidSrc = typeof args.mermaid === 'string' ? args.mermaid.trim() : '';
-        const direction: 'LR' | 'TB' =
-          explicitDir ?? (mermaidSrc ? inferSourceDirection(mermaidSrc, 'LR') : 'LR');
+        const patchSrc = typeof args.patch === 'string' ? args.patch.trim() : '';
+        const optDirection: 'LR' | 'TB' | 'auto' =
+          explicitDir ?? (mermaidSrc ? inferSourceDirection(mermaidSrc, 'LR') : 'auto');
+        const initDir: 'LR' | 'TB' = optDirection === 'TB' ? 'TB' : 'LR';
         const theme: ThemeMode = args.theme === 'dark' ? 'dark' : 'light';
         const title = String(args.title || 'Untitled Diagram');
 
@@ -847,18 +1056,26 @@ export async function executeTool(
         } else {
           doc = createBoard({
             title,
+            groups: Array.isArray(args.groups) ? (args.groups as GroupInput[]) : undefined,
             nodes: Array.isArray(args.nodes) ? (args.nodes as NodeInput[]) : undefined,
             edges: Array.isArray(args.edges) ? (args.edges as EdgeInput[]) : undefined,
-            direction,
+            direction: initDir,
             theme,
           });
+          if (patchSrc) {
+            const patchOps = parseBoardPatchToOps(patchSrc);
+            doc = applyBoardOps(doc, patchOps, {
+              preserveExistingPositions: false,
+              autoCreateMissingNodes: true,
+            });
+          }
         }
 
         doc.snapshot = enrichSnapshotWithIcons(doc.snapshot);
         const isSequence = doc.snapshot.diagramNodes.some((n) => n.shape === 'sw_lifeline');
         const opt = await optimizeLayout(doc.snapshot, {
           algorithm: isSequence ? 'sequence' : 'auto',
-          direction,
+          direction: optDirection,
         });
         doc.snapshot = opt.snapshot;
         const hlcCreate = tickHlc(doc.meta.hlc);
@@ -866,43 +1083,99 @@ export async function executeTool(
         doc.meta.updatedAt = new Date(hlcCreate.wallTimeMs).toISOString();
 
         fs.writeFileSync(absPath, serializeNaksaFile(doc), 'utf8');
-        return jsonResult({
+        const createPayload: Record<string, unknown> = {
           path: sandbox.toRelative(absPath),
           hlc: doc.meta.hlc,
           engineUsed: opt.engineUsed,
           score: opt.score,
           summary: summarizeBoard(doc),
-        });
+        };
+
+        if (args.renderPng === true) {
+          const pngAbs = sandbox.resolveWritePath(defaultOutputPath(sandbox.toRelative(absPath), '.png'));
+          const pngBytes = await renderBoardToPng(doc.snapshot, { theme, scale: 2 });
+          fs.writeFileSync(pngAbs, pngBytes);
+          createPayload.pngPath = sandbox.toRelative(pngAbs);
+          createPayload.pngBytes = pngBytes.byteLength;
+          return {
+            content: [
+              { type: 'text', text: JSON.stringify(createPayload, null, 2) },
+              { type: 'image', data: Buffer.from(pngBytes).toString('base64'), mimeType: 'image/png' },
+            ],
+          };
+        }
+
+        return jsonResult(createPayload);
       }
 
       case 'naksa_diagram_read': {
         const absPath = sandbox.resolveReadPath(String(args.path));
         const doc = parseNaksaFile(fs.readFileSync(absPath, 'utf8'));
+        const fullSummary = summarizeBoard(doc);
+        if (args.mode === 'compact') {
+          const { mermaid: _omitMermaid, ...compactSummary } = fullSummary;
+          return jsonResult({
+            path: sandbox.toRelative(absPath),
+            hlc: doc.meta.hlc ?? null,
+            share: doc.meta.share ?? null,
+            summary: compactSummary,
+          });
+        }
         return jsonResult({
           path: sandbox.toRelative(absPath),
           hlc: doc.meta.hlc ?? null,
           share: doc.meta.share ?? null,
-          summary: summarizeBoard(doc),
+          summary: fullSummary,
         });
       }
 
       case 'naksa_diagram_edit': {
         const absPath = sandbox.resolveReadPath(String(args.path));
         const doc = parseNaksaFile(fs.readFileSync(absPath, 'utf8'));
-        const ops = Array.isArray(args.ops) ? (args.ops as BoardOp[]) : [];
+        const patchText = typeof args.patch === 'string' ? args.patch.trim() : '';
+        const patchOps = patchText ? parseBoardPatchToOps(patchText) : [];
+        const explicitOps = Array.isArray(args.ops) ? (args.ops as BoardOp[]) : [];
+        const ops: BoardOp[] = [...patchOps, ...explicitOps];
+        if (ops.length === 0) {
+          throw new Error('Provide either `patch` (declarative delta string) or `ops` (array of BoardOp).');
+        }
         const preserveExistingPositions =
           typeof args.preserveExistingPositions === 'boolean'
             ? args.preserveExistingPositions
             : undefined;
+        const autoCreateMissingNodes =
+          typeof args.autoCreateMissingNodes === 'boolean'
+            ? args.autoCreateMissingNodes
+            : Boolean(patchText);
         const responseMode =
           args.responseMode === 'summary' || args.responseMode === 'critique'
             ? args.responseMode
             : 'compact';
 
+        const beforeIssueKeys =
+          responseMode === 'critique'
+            ? new Set(
+                lintArchitecture({ model: doc.model, snapshot: doc.snapshot }).issues.map(
+                  lintIssueFingerprint,
+                ),
+              )
+            : null;
+
         const { doc: updated, delta } = applyBoardOpsWithDelta(doc, ops, {
           ...(preserveExistingPositions !== undefined ? { preserveExistingPositions } : {}),
+          autoCreateMissingNodes,
         });
         updated.snapshot = enrichSnapshotWithIcons(updated.snapshot);
+
+        // Automatic Semi-Interactive ELK handoff if incremental insertion saturated a parent container frame
+        const initialCheck = scoreDiagramLayout(updated.snapshot);
+        if ((initialCheck.containmentViolations ?? 0) > 0) {
+          updated.snapshot = await layoutWithElk(updated.snapshot, {
+            interactive: true,
+            direction: 'LR',
+          });
+        }
+
         fs.writeFileSync(absPath, serializeNaksaFile(updated), 'utf8');
 
         if (responseMode === 'summary') {
@@ -918,6 +1191,16 @@ export async function executeTool(
         if (responseMode === 'critique') {
           const layoutMetrics = scoreDiagramLayout(updated.snapshot);
           const lint = lintArchitecture({ model: updated.model, snapshot: updated.snapshot });
+          const afterKeys = new Set(lint.issues.map(lintIssueFingerprint));
+          const newIssues = beforeIssueKeys
+            ? lint.issues.filter((iss) => !beforeIssueKeys.has(lintIssueFingerprint(iss)))
+            : lint.issues;
+          let resolvedIssueCount = 0;
+          if (beforeIssueKeys) {
+            for (const bk of beforeIssueKeys) {
+              if (!afterKeys.has(bk)) resolvedIssueCount++;
+            }
+          }
           return jsonResult({
             path: sandbox.toRelative(absPath),
             hlc: updated.meta.hlc,
@@ -925,8 +1208,12 @@ export async function executeTool(
             delta,
             critique: {
               passed: lint.passed,
+              deltaPassed: newIssues.length === 0,
               score: lint.score,
               layoutMetrics,
+              newIssues,
+              preExistingIssueCount: lint.issues.length - newIssues.length,
+              resolvedIssueCount,
               issues: lint.issues,
             },
           });
@@ -948,9 +1235,24 @@ export async function executeTool(
         const collapsedBoundaryIds = Array.isArray(args.collapsedBoundaryIds)
           ? args.collapsedBoundaryIds.map(String)
           : undefined;
-        const activeSnapshot = lod
+        const activeSnapshotBase = lod
           ? projectSnapshotAtLod(doc.snapshot, { level: lod, collapsedBoundaryIds })
           : doc.snapshot;
+        const backplaneMode: BackplaneMode =
+          args.backplane === 'badges' || args.backplane === 'auto' ? args.backplane : 'wires';
+        let activeSnapshot = activeSnapshotBase;
+        let foldedSinksInfo: ReturnType<typeof foldCrossCuttingBackplane>['foldedSinks'] = [];
+        if (backplaneMode !== 'wires') {
+          const folded = foldCrossCuttingBackplane(activeSnapshotBase);
+          if (folded.foldedSinks.length > 0) {
+            foldedSinksInfo = folded.foldedSinks;
+            const reopt = await optimizeLayout(folded.snapshot, {
+              algorithm: 'auto',
+              direction: 'auto',
+            });
+            activeSnapshot = reopt.snapshot;
+          }
+        }
         const format = (
           args.format === 'png' || args.format === 'pdf' || args.format === 'html'
             ? args.format
@@ -1005,6 +1307,7 @@ export async function executeTool(
                     path: sandbox.toRelative(absOutPath),
                     format: 'png',
                     bytes: pngBytes.byteLength,
+                    ...(foldedSinksInfo.length > 0 ? { foldedBackplaneSinks: foldedSinksInfo } : {}),
                   },
                   null,
                   2,
@@ -1109,10 +1412,18 @@ export async function executeTool(
       // --- 8 New v2.0 Local-First Agentic Tools ---
 
       case 'naksa_model_ingest': {
-        const subpath = typeof args.subpath === 'string' && args.subpath.trim() ? args.subpath.trim() : '.';
+        const rawDirArg = [args.path, args.directory, args.subpath].find(
+          (v): v is string => typeof v === 'string' && v.trim().length > 0,
+        );
+        const subpath = rawDirArg ? rawDirArg.trim() : '.';
         const targetDir = sandbox.resolveReadPath(subpath);
         const view: ArchitectureViewKind =
           args.view === 'deployment' || args.view === 'context' ? args.view : 'container';
+        const granularity: CodeGranularity =
+          args.granularity === 'module' || args.granularity === 'service'
+            ? args.granularity
+            : 'auto';
+        const autoZone = typeof args.autoZone === 'boolean' ? args.autoZone : false;
         const outputRel = ensureExt(
           typeof args.outputPath === 'string' && args.outputPath.trim()
             ? args.outputPath.trim()
@@ -1120,15 +1431,16 @@ export async function executeTool(
           '.naksa',
         );
         const absOut = sandbox.resolveWritePath(outputRel);
-        const direction = args.direction === 'TB' ? 'TB' : 'LR';
+        const direction: 'auto' | 'LR' | 'TB' =
+          args.direction === 'TB' ? 'TB' : args.direction === 'LR' ? 'LR' : 'auto';
         const theme: ThemeMode = args.theme === 'dark' ? 'dark' : 'light';
         const title =
           typeof args.title === 'string' && args.title.trim()
             ? args.title.trim()
             : defaultTitleForWorkspace(targetDir, view);
 
-        const ingested = ingestWorkspace(targetDir);
-        const doc = ingestedToNaksaFile(ingested, { view, title, theme }) as unknown as NaksaBoardFile;
+        const ingested = ingestWorkspace(targetDir, { granularity });
+        const doc = ingestedToNaksaFile(ingested, { view, title, theme, autoZone }) as unknown as NaksaBoardFile;
         doc.snapshot = enrichSnapshotWithIcons(doc.snapshot);
 
         const opt = await optimizeLayout(doc.snapshot, { algorithm: 'auto', direction });
@@ -1139,16 +1451,48 @@ export async function executeTool(
 
         fs.writeFileSync(absOut, serializeNaksaFile(doc), 'utf8');
 
-        return jsonResult({
+        const fullSummary = summarizeBoard(doc);
+        const { mermaid: _omitDupMermaid, ...compactBoardSummary } = fullSummary;
+        const payload: Record<string, unknown> = {
           path: sandbox.toRelative(absOut),
+          scannedDir: sandbox.toRelative(targetDir),
           view,
+          granularity,
           engineUsed: opt.engineUsed,
           score: opt.score,
           elementsCount: ingested.elements.length,
           relationshipsCount: ingested.relationships.length,
-          sourcesScanned: ingested.sourcesScanned,
-          summary: summarizeBoard(doc),
-        });
+          sourcesScannedCount: ingested.sourcesScanned.length,
+          sourcesScanned: ingested.sourcesScanned.slice(0, 60),
+          architectureDigest: buildArchitectureDigest(ingested, doc),
+          summary: compactBoardSummary,
+        };
+
+        if (args.renderPng === true) {
+          let previewSnapshot = doc.snapshot;
+          if (args.backplane === 'badges') {
+            const folded = foldCrossCuttingBackplane(doc.snapshot);
+            if (folded.foldedSinks.length > 0) {
+              const reopt = await optimizeLayout(folded.snapshot, { algorithm: 'auto', direction });
+              previewSnapshot = reopt.snapshot;
+              payload.foldedBackplaneSinks = folded.foldedSinks;
+              payload.previewScore = reopt.score;
+            }
+          }
+          const pngAbs = sandbox.resolveWritePath(defaultOutputPath(sandbox.toRelative(absOut), '.png'));
+          const pngBytes = await renderBoardToPng(previewSnapshot, { theme, scale: 2 });
+          fs.writeFileSync(pngAbs, pngBytes);
+          payload.pngPath = sandbox.toRelative(pngAbs);
+          payload.pngBytes = pngBytes.byteLength;
+          return {
+            content: [
+              { type: 'text', text: JSON.stringify(payload, null, 2) },
+              { type: 'image', data: Buffer.from(pngBytes).toString('base64'), mimeType: 'image/png' },
+            ],
+          };
+        }
+
+        return jsonResult(payload);
       }
 
       case 'naksa_layout_optimize': {
@@ -1159,7 +1503,8 @@ export async function executeTool(
           (LAYOUT_ALGORITHMS as string[]).includes(args.algorithm)
             ? (args.algorithm as LayoutAlgorithm)
             : 'auto';
-        const direction = args.direction === 'TB' ? 'TB' : 'LR';
+        const direction: 'auto' | 'LR' | 'TB' =
+          args.direction === 'TB' ? 'TB' : args.direction === 'LR' ? 'LR' : 'auto';
         const constraints = Array.isArray(args.constraints)
           ? (args.constraints as LayoutConstraint[])
           : undefined;
@@ -1183,6 +1528,24 @@ export async function executeTool(
       case 'naksa_diagram_critique': {
         const absPath = sandbox.resolveReadPath(String(args.path));
         const doc = parseNaksaFile(fs.readFileSync(absPath, 'utf8'));
+        let autoHealed = false;
+        if (args.autoHeal === true) {
+          const preMetrics = scoreDiagramLayout(doc.snapshot);
+          if (
+            preMetrics.nodeOverlaps > 0 ||
+            (preMetrics.containmentViolations ?? 0) > 0 ||
+            (preMetrics.edgeThroughNodeHits ?? 0) > 0 ||
+            preMetrics.overallScore < 85
+          ) {
+            const healed = await optimizeLayout(doc.snapshot, { algorithm: 'auto', direction: 'auto' });
+            doc.snapshot = healed.snapshot;
+            const hlcHeal = tickHlc(doc.meta.hlc);
+            doc.meta.hlc = serializeHlc(hlcHeal);
+            doc.meta.updatedAt = new Date(hlcHeal.wallTimeMs).toISOString();
+            fs.writeFileSync(absPath, serializeNaksaFile(doc), 'utf8');
+            autoHealed = true;
+          }
+        }
         const layoutMetrics = scoreDiagramLayout(doc.snapshot);
         const lint = lintArchitecture({ model: doc.model, snapshot: doc.snapshot });
 
@@ -1198,6 +1561,7 @@ export async function executeTool(
 
         return jsonResult({
           path: sandbox.toRelative(absPath),
+          ...(autoHealed ? { autoHealed: true, hlc: doc.meta.hlc } : {}),
           passed: lint.passed,
           score: lint.score,
           layoutMetrics,
@@ -1208,7 +1572,10 @@ export async function executeTool(
 
       case 'naksa_drift_check': {
         const absBoardPath = sandbox.resolveReadPath(String(args.path));
-        const subpath = typeof args.subpath === 'string' && args.subpath.trim() ? args.subpath.trim() : '.';
+        const rawDriftDir = [args.subpath, args.directory, args.repoPath].find(
+          (v): v is string => typeof v === 'string' && v.trim().length > 0,
+        );
+        const subpath = rawDriftDir ? rawDriftDir.trim() : '.';
         const targetDir = sandbox.resolveReadPath(subpath);
         const autoApply = Boolean(args.autoApply);
         const preserveLayout =

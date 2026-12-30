@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-281 -754 568 1508" width="568" height="1508">
+<defs>
+<pattern id="nx-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="0.95" fill="#CBD5E1" fill-opacity="0.52"/></pattern>
+</defs>
+<rect x="-281" y="-754" width="568" height="1508" fill="#FFFFFF"/>
+<rect x="-281" y="-754" width="568" height="1508" fill="url(#nx-dot-grid)"/>
+<g transform="translate(-182, -706)" data-node-id="layer_1_orchestration" data-boundary-id="layer_1_orchestration">
+<rect x="0" y="0" width="264" height="293" rx="20" fill="rgba(241, 245, 249, 0.55)" fill-opacity="0.88" stroke="#CBD5E1" stroke-width="1.35" />
+</g>
+<g transform="translate(-209, -339)" data-node-id="layer_2_domain_core" data-boundary-id="layer_2_domain_core">
+<rect x="0" y="0" width="429" height="616" rx="20" fill="rgba(241, 245, 249, 0.55)" fill-opacity="0.88" stroke="#CBD5E1" stroke-width="1.35" />
+</g>
+<g transform="translate(-220, 363)" data-node-id="layer_3_adapters_io" data-boundary-id="layer_3_adapters_io">
+<rect x="0" y="0" width="264" height="343" rx="20" fill="rgba(241, 245, 249, 0.55)" fill-opacity="0.88" stroke="#CBD5E1" stroke-width="1.35" />
+</g>
+<g data-edge-id="rel_mod_utils_render_html_calls_mod_geometry" data-plane="sync">
+<path d="M 66.0 247.0 L 66.0 391.0 Q 66.0 401.0 56.0 401.0 L -79.0 401.0 Q -88.0 401.0 -88.0 410.0 L -88.0 421.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -88.0 421.0 L -83.5 411.0 L -88.0 413.0 L -92.5 411.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_model_calls_mod_geometry" data-plane="sync">
+<circle cx="16.3" cy="144" r="4.2" fill="#FFFFFF"/>
+<path d="M 66.0 -197.0 L 66.0 134.0 Q 66.0 144.0 56.0 144.0 L -43.0 144.0 Q -53.0 144.0 -53.0 154.0 L -53.0 256.0 Q -53.0 266.0 -43.0 266.0 L 32.0 266.0 Q 42.0 266.0 42.0 276.0 L 42.0 391.0 Q 42.0 401.0 32.0 401.0 L -44.5 401.0 Q -53.0 401.0 -53.0 409.6 L -53.0 415.5 Q -53.0 420.0 -57.5 420.0 L -58.5 420.0 Q -63.0 420.0 -63.0 415.5 L -63.0 409.6 Q -63.0 401.0 -71.5 401.0 L -79.0 401.0 Q -88.0 401.0 -88.0 410.0 L -88.0 421.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -88.0 421.0 L -83.5 411.0 L -88.0 413.0 L -92.5 411.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_document_calls_mod_layout" data-plane="sync">
+<path d="M -50.0 -564.0 L -50.0 -553.0 Q -50.0 -544.0 -59.0 -544.0 L -196.0 -544.0 Q -206.0 -544.0 -206.0 -534.0 L -206.0 -323.7 Q -206.0 -321.0 -208.7 -321.0 L -209.3 -321.0 Q -212.0 -321.0 -212.0 -318.3 L -212.0 124.0 Q -212.0 134.0 -202.0 134.0 L -186.3 134.0 Q -184.0 134.0 -184.0 136.3 L -184.0 136.8 Q -184.0 139.0 -181.8 139.0 L -177.9 139.0 Q -173.0 139.0 -173.0 134.1 L -173.0 122.5 Q -173.0 118.0 -168.5 118.0 L -167.5 118.0 Q -163.0 118.0 -163.0 113.5 L -163.0 -4.0 Q -163.0 -14.0 -153.0 -14.0 L -87.0 -14.0 Q -77.0 -14.0 -77.0 -24.0 L -77.0 -133.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -77.0 -133.0 L -81.5 -123.0 L -77.0 -125.0 L -72.5 -123.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_document_calls_mod_geometry" data-plane="sync">
+<path d="M -50.0 -564.0 L -50.0 -364.0 Q -50.0 -354.0 -60.0 -354.0 L -179.5 -354.0 Q -184.0 -354.0 -184.0 -349.5 L -184.0 -348.5 Q -184.0 -344.0 -188.5 -344.0 L -202.0 -344.0 Q -212.0 -344.0 -212.0 -334.0 L -212.0 -325.5 Q -212.0 -321.0 -216.5 -321.0 L -217.5 -321.0 Q -222.0 -321.0 -222.0 -316.5 L -222.0 -300.0 L -223.0 -300.0 L -223.0 -182.5 Q -223.0 -178.0 -227.5 -178.0 L -228.5 -178.0 Q -233.0 -178.0 -233.0 -173.5 L -233.0 391.0 Q -233.0 401.0 -223.0 401.0 L -214.6 401.0 Q -206.0 401.0 -206.0 409.6 L -206.0 415.5 Q -206.0 420.0 -201.5 420.0 L -200.5 420.0 Q -196.0 420.0 -196.0 415.5 L -196.0 406.4 Q -196.0 401.0 -190.6 401.0 L -189.4 401.0 Q -184.0 401.0 -184.0 406.4 L -184.0 421.0 Q -184.0 431.0 -174.0 431.0 L -79.0 431.0 Q -69.0 431.0 -69.0 421.0 L -69.0 409.6 Q -69.0 401.0 -77.5 401.0 L -79.5 401.0 Q -88.0 401.0 -88.0 409.6 L -88.0 421.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -88.0 421.0 L -83.5 411.0 L -88.0 413.0 L -92.5 411.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_document_calls_mod_model" data-plane="sync">
+<path d="M -50.0 -564.0 L -50.0 -432.0 Q -50.0 -422.0 -40.0 -422.0 L 229.0 -422.0 Q 239.0 -422.0 239.0 -412.0 L 239.0 129.0 Q 239.0 139.0 229.0 139.0 L 84.5 139.0 Q 75.0 139.0 75.0 129.6 L 75.0 122.5 Q 75.0 118.0 79.5 118.0 L 80.5 118.0 Q 85.0 118.0 85.0 113.5 L 85.0 -296.5 Q 85.0 -301.0 80.5 -301.0 L 79.5 -301.0 Q 75.0 -301.0 75.0 -296.5 L 75.0 -275.1 Q 75.0 -271.0 71.0 -271.0 L 70.0 -271.0 Q 66.0 -271.0 66.0 -275.1 L 66.0 -281.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 66.0 -281.0 L 61.5 -271.0 L 66.0 -273.0 L 70.5 -271.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_score_lint_calls_mod_geometry" data-plane="sync">
+<path d="M -44.0 99.0 L -44.0 348.0 Q -44.0 358.0 -34.0 358.0 L 32.0 358.0 Q 42.0 358.0 42.0 368.0 L 42.0 391.0 Q 42.0 401.0 32.0 401.0 L -44.5 401.0 Q -53.0 401.0 -53.0 409.6 L -53.0 414.1 Q -53.0 420.0 -58.9 420.0 L -60.1 420.0 Q -66.0 420.0 -66.0 414.1 L -66.0 404.6 Q -66.0 401.0 -69.6 401.0 L -70.4 401.0 Q -74.0 401.0 -74.0 404.6 L -74.0 405.9 Q -74.0 410.0 -78.0 410.0 L -83.0 410.0 Q -88.0 410.0 -88.0 414.9 L -88.0 421.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -88.0 421.0 L -83.5 411.0 L -88.0 413.0 L -92.5 411.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_model_calls_mod_layout" data-plane="sync">
+<path d="M 16.3 -197.0 L 16.3 -191.5 Q 16.3 -187.0 11.8 -187.0 L -33.7 -187.0 Q -43.7 -187.0 -43.7 -177.0 L -43.7 -133.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -43.7 -133.0 L -39.2 -143.0 L -43.7 -141.0 L -48.2 -143.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_document_calls_mod_utils_render_html" data-plane="sync">
+<path d="M -50.0 -564.0 L -50.0 -553.0 Q -50.0 -544.0 -59.0 -544.0 L -196.0 -544.0 Q -206.0 -544.0 -206.0 -534.0 L -206.0 -304.5 Q -206.0 -300.0 -201.5 -300.0 L -199.6 -300.0 Q -196.0 -300.0 -196.0 -296.4 L -196.0 -292.0 L -195.0 -292.0 L -195.0 -296.4 Q -195.0 -300.0 -191.4 -300.0 L -187.6 -300.0 Q -184.0 -300.0 -184.0 -296.4 L -184.0 -295.6 Q -184.0 -292.0 -180.4 -292.0 L -166.6 -292.0 Q -163.0 -292.0 -163.0 -295.6 L -163.0 -296.4 Q -163.0 -300.0 -159.4 -300.0 L -60.0 -300.0 Q -50.0 -300.0 -50.0 -290.0 L -50.0 -162.0 Q -50.0 -152.0 -40.0 -152.0 L 21.0 -152.0 Q 31.0 -152.0 31.0 -142.0 L 31.0 -14.0 Q 31.0 -4.0 41.0 -4.0 L 56.0 -4.0 Q 66.0 -4.0 66.0 6.0 L 66.0 163.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 66.0 163.0 L 70.5 153.0 L 66.0 155.0 L 61.5 153.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_layout_calls_mod_geometry" data-plane="sync">
+<path d="M -77.0 -49.0 L -77.0 -38.0 Q -77.0 -29.0 -86.0 -29.0 L -213.0 -29.0 Q -223.0 -29.0 -223.0 -19.0 L -223.0 405.1 Q -223.0 410.0 -218.1 410.0 L -216.9 410.0 Q -212.0 410.0 -212.0 414.9 L -212.0 420.4 Q -212.0 429.0 -203.4 429.0 L -184.0 429.0 L -184.0 431.0 L -173.0 431.0 L -173.0 429.0 L -167.5 429.0 Q -163.0 429.0 -163.0 424.5 L -163.0 411.0 Q -163.0 401.0 -153.0 401.0 L -97.0 401.0 Q -88.0 401.0 -88.0 410.0 L -88.0 421.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -88.0 421.0 L -83.5 411.0 L -88.0 413.0 L -92.5 411.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_layout_calls_mod_score_lint" data-plane="sync">
+<path d="M -43.7 -49.0 L -43.7 15.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -43.7 15.0 L -39.2 5.0 L -43.7 7.0 L -48.2 5.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_score_lint_calls_mod_utils_render_html" data-plane="sync">
+<path d="M -10.3 99.0 L -10.3 104.5 Q -10.3 109.0 -5.8 109.0 L 6.3 109.0 Q 16.3 109.0 16.3 119.0 L 16.3 163.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 16.3 163.0 L 20.8 153.0 L 16.3 155.0 L 11.8 153.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_mod_utils_render_html_calls_mod_model" data-plane="sync">
+<path d="M 66.3 163.0 L 66.3 -197.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 66.3 -197.0 L 61.8 -187.0 L 66.3 -189.0 L 70.8 -187.0 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g transform="translate(-182, -706)" data-boundary-header="layer_1_orchestration"><rect x="14" y="12" width="236" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/><circle cx="25" cy="24" r="3.2" fill="#64748B"/><text x="34" y="27.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="#1E293B">Application &amp; Orchestration<tspan font-weight="600" fill="#64748B"> · 1</tspan></text></g>
+<g transform="translate(-209, -339)" data-boundary-header="layer_2_domain_core"><rect x="14" y="12" width="399" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/><circle cx="25" cy="24" r="3.2" fill="#64748B"/><text x="34" y="27.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="#1E293B">Core Domain &amp; Engines<tspan font-weight="400" fill="#64748B"> · Algorithms · Solvers · Rules</tspan><tspan font-weight="600" fill="#64748B"> · 4</tspan></text></g>
+<g transform="translate(-220, 363)" data-boundary-header="layer_3_adapters_io"><rect x="14" y="12" width="236" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/><circle cx="25" cy="24" r="3.2" fill="#64748B"/><text x="34" y="27.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="#1E293B">Adapters, Codecs &amp; Infrast…<tspan font-weight="600" fill="#64748B"> · 1</tspan></text></g>
+<g transform="translate(-150, -648)" data-node-id="mod_document">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19"/><path d="M9 13h6M9 16.5h4"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">Document (4 files)</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">ops, patchDsl, hlc</text>
+</g>
+<g transform="translate(-188, 421)" data-node-id="mod_geometry">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6.5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="18" cy="17.5" r="2"/><path d="M8.2 11.2 16 7.2M8.2 12H16M8.2 12.8l7.8 4"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">Geometry (7 files)</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">router, busBundler,…</text>
+</g>
+<g transform="translate(-177, -133)" data-node-id="mod_layout">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">Layout (4 files)</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">ELK Layered Solver (sugiya…</text>
+</g>
+<g transform="translate(-144, 15)" data-node-id="mod_score_lint">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">Score &amp; Lint (2 files)</text>
+<rect x="60" y="45" width="81" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">score, lint</text>
+</g>
+<g transform="translate(-34, -281)" data-node-id="mod_model">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.2 2.2M15.8 15.8 18 18M18 6l-2.2 2.2M8.2 15.8 6 18"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">Model (3 files)</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">project, lod, backpl…</text>
+</g>
+<g transform="translate(-34, 163)" data-node-id="mod_utils_render_html">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="29.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A"><tspan x="100" dy="0">Utils · Render</tspan><tspan x="100" dy="16">Html (7 files)</tspan></text>
+<rect x="11" y="52" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="64" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Resvg Rasterizer (renderHt…</text>
+</g>
+<g data-edge-label-for="rel_mod_utils_render_html_calls_mod_geometry">
+<rect x="22.5" y="313.5" width="87" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="66.0" y="327.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">11 imports</text>
+</g>
+<g data-edge-label-for="rel_mod_model_calls_mod_geometry">
+<rect x="26.0" y="-37.0" width="80" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="66.0" y="-22.7" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">4 imports</text>
+</g>
+<g data-edge-label-for="rel_mod_document_calls_mod_layout">
+<rect x="-252.0" y="-176.8" width="80" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="-212.0" y="-162.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">5 imports</text>
+</g>
+<g data-edge-label-for="rel_mod_document_calls_mod_model">
+<rect x="199.0" y="-152.0" width="80" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="239.0" y="-137.7" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">4 imports</text>
+</g>
+</svg>

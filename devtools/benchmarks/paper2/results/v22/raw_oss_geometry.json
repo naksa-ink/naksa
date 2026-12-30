@@ -1,0 +1,748 @@
+{
+  "manifest": {
+    "generatedBy": "benchmarks/paper2/v22/run_v22_oss_geometry.mjs",
+    "repeats": 5,
+    "warmupRunsPerEngine": 1,
+    "os": "Darwin 25.5.0 arm64",
+    "cpu": "Apple M3 Pro",
+    "ramGiB": 18,
+    "node": "v24.13.1",
+    "mermaid": "11.17.2",
+    "d2": "v0.12.1",
+    "playwrightChromium": "159.0.8154.6",
+    "naksaMcpVersion": "2.2.0",
+    "auditNote": "Identical Chromium getPointAtLength audit for all engines. Crossings exclude pairs sharing a terminal within 22/18 px. Mermaid/D2 input is generated from the Naksa ingest graph, not hand-authored."
+  },
+  "rows": [
+    {
+      "repoId": "otel_demo",
+      "repoName": "OpenTelemetry Astronomy Shop",
+      "pin": {
+        "url": "https://github.com/open-telemetry/opentelemetry-demo.git",
+        "sha": "a062719f847b8875b3ca0ce4fdf9b83f7ec5adbc"
+      },
+      "granularity": "auto",
+      "leafNodes": 28,
+      "boundaryFrames": 0,
+      "edges": 59,
+      "engines": {
+        "naksa_wires": {
+          "winner": "elk",
+          "layoutMs": {
+            "median": 241.5,
+            "min": 236.1,
+            "max": 250.9,
+            "n": 5
+          },
+          "internalScore": {
+            "edgeCrossings": 57,
+            "nodeOverlaps": 0,
+            "edgeThroughNodeHits": 0,
+            "containmentViolations": 0,
+            "labelOverlaps": 0,
+            "meanBends": 2.27,
+            "aspectRatio": 1.33,
+            "compactness": 0.389,
+            "overallScore": 75.3
+          },
+          "waypointCoverage": {
+            "kept": 59,
+            "total": 59
+          },
+          "edgesDrawn": 59,
+          "svgAudit": {
+            "width": 2336,
+            "height": 1781,
+            "aspectRatio": 1.31,
+            "detectedLeafBoxes": 28,
+            "detectedEdgePaths": 59,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 55
+          }
+        },
+        "naksa_badges": {
+          "note": "Folded graph: cross-cutting sink edges are replaced by receiver badges; NOT the same drawn graph as the other engines.",
+          "foldedSinks": [
+            {
+              "sinkId": "otel_collector",
+              "label": "otel-collector",
+              "callerCount": 14,
+              "protocol": "OTLP",
+              "callerIds": [
+                "accounting",
+                "fraud_detection",
+                "ad",
+                "cart",
+                "checkout",
+                "currency",
+                "email",
+                "frontend",
+                "image_provider",
+                "payment",
+                "product_catalog",
+                "quote",
+                "recommendation",
+                "shipping"
+              ]
+            },
+            {
+              "sinkId": "flagd",
+              "label": "flagd",
+              "callerCount": 9,
+              "protocol": "Flag",
+              "callerIds": [
+                "ad",
+                "cart",
+                "checkout",
+                "frontend",
+                "load_generator",
+                "payment",
+                "product_catalog",
+                "recommendation",
+                "shipping"
+              ]
+            }
+          ],
+          "layoutMs": {
+            "median": 128.1,
+            "min": 127.3,
+            "max": 128.4,
+            "n": 5
+          },
+          "internalScore": {
+            "edgeCrossings": 5,
+            "nodeOverlaps": 0,
+            "edgeThroughNodeHits": 0,
+            "containmentViolations": 0,
+            "labelOverlaps": 0,
+            "meanBends": 1.56,
+            "aspectRatio": 1.14,
+            "compactness": 0.6,
+            "overallScore": 96.5
+          },
+          "waypointCoverage": {
+            "kept": 36,
+            "total": 36
+          },
+          "edgesDrawn": 36,
+          "edgesTotal": 59,
+          "svgAudit": {
+            "width": 1786,
+            "height": 1574,
+            "aspectRatio": 1.13,
+            "detectedLeafBoxes": 28,
+            "detectedEdgePaths": 36,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 5
+          }
+        },
+        "mermaid": {
+          "layoutMs": {
+            "median": 67.8,
+            "min": 67.6,
+            "max": 72.3,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 1446,
+            "height": 1794,
+            "aspectRatio": 1.24,
+            "detectedLeafBoxes": 28,
+            "detectedEdgePaths": 59,
+            "edgeThroughNodeHits": 20,
+            "sampledEdgePairCrossings": 100
+          }
+        },
+        "d2_dagre": {
+          "layoutMs": {
+            "median": 25.4,
+            "min": 24.4,
+            "max": 26.2,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 1763,
+            "height": 1990,
+            "aspectRatio": 1.13,
+            "detectedLeafBoxes": 28,
+            "detectedEdgePaths": 59,
+            "edgeThroughNodeHits": 20,
+            "sampledEdgePairCrossings": 110
+          }
+        },
+        "d2_elk": {
+          "layoutMs": {
+            "median": 30.1,
+            "min": 27,
+            "max": 31.1,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 3181,
+            "height": 2439,
+            "aspectRatio": 1.3,
+            "detectedLeafBoxes": 28,
+            "detectedEdgePaths": 59,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 79
+          }
+        }
+      }
+    },
+    {
+      "repoId": "online_boutique",
+      "repoName": "Google Cloud Online Boutique",
+      "pin": {
+        "url": "https://github.com/GoogleCloudPlatform/microservices-demo.git",
+        "sha": "097f332bca595d1fa12c1550cf993467bbf5dab3"
+      },
+      "granularity": "auto",
+      "leafNodes": 13,
+      "boundaryFrames": 1,
+      "edges": 17,
+      "engines": {
+        "naksa_wires": {
+          "winner": "elk",
+          "layoutMs": {
+            "median": 24.4,
+            "min": 20.1,
+            "max": 27.1,
+            "n": 5
+          },
+          "internalScore": {
+            "edgeCrossings": 2,
+            "nodeOverlaps": 0,
+            "edgeThroughNodeHits": 0,
+            "containmentViolations": 0,
+            "labelOverlaps": 0,
+            "meanBends": 1.53,
+            "aspectRatio": 1.68,
+            "compactness": 0.644,
+            "overallScore": 96.2
+          },
+          "waypointCoverage": {
+            "kept": 17,
+            "total": 17
+          },
+          "edgesDrawn": 17,
+          "svgAudit": {
+            "width": 1432,
+            "height": 889,
+            "aspectRatio": 1.61,
+            "detectedLeafBoxes": 13,
+            "detectedEdgePaths": 17,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 2
+          }
+        },
+        "mermaid": {
+          "layoutMs": {
+            "median": 31,
+            "min": 30.6,
+            "max": 31.1,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 1564,
+            "height": 768,
+            "aspectRatio": 2.04,
+            "detectedLeafBoxes": 13,
+            "detectedEdgePaths": 17,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 5
+          }
+        },
+        "d2_dagre": {
+          "layoutMs": {
+            "median": 22.9,
+            "min": 22.8,
+            "max": 23.9,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 1611,
+            "height": 990,
+            "aspectRatio": 1.63,
+            "detectedLeafBoxes": 13,
+            "detectedEdgePaths": 17,
+            "edgeThroughNodeHits": 2,
+            "sampledEdgePairCrossings": 3
+          }
+        },
+        "d2_elk": {
+          "layoutMs": {
+            "median": 23.9,
+            "min": 23.5,
+            "max": 25.2,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 2091,
+            "height": 908,
+            "aspectRatio": 2.3,
+            "detectedLeafBoxes": 13,
+            "detectedEdgePaths": 17,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 2
+          }
+        }
+      }
+    },
+    {
+      "repoId": "supabase",
+      "repoName": "Supabase Self-Hosted Platform",
+      "pin": {
+        "url": "https://github.com/supabase/supabase.git",
+        "sha": "a36b6298c1199029d07e58adaaee52e5b85b0951"
+      },
+      "granularity": "auto",
+      "leafNodes": 11,
+      "boundaryFrames": 0,
+      "edges": 16,
+      "engines": {
+        "naksa_wires": {
+          "winner": "elk",
+          "layoutMs": {
+            "median": 12.7,
+            "min": 11.8,
+            "max": 13.5,
+            "n": 5
+          },
+          "internalScore": {
+            "edgeCrossings": 0,
+            "nodeOverlaps": 0,
+            "edgeThroughNodeHits": 0,
+            "containmentViolations": 0,
+            "labelOverlaps": 0,
+            "meanBends": 1.75,
+            "aspectRatio": 1.39,
+            "compactness": 0.748,
+            "overallScore": 100
+          },
+          "waypointCoverage": {
+            "kept": 16,
+            "total": 16
+          },
+          "edgesDrawn": 16,
+          "svgAudit": {
+            "width": 1132,
+            "height": 841,
+            "aspectRatio": 1.35,
+            "detectedLeafBoxes": 11,
+            "detectedEdgePaths": 16,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 0
+          }
+        },
+        "mermaid": {
+          "layoutMs": {
+            "median": 25.7,
+            "min": 25.5,
+            "max": 26.6,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 796,
+            "height": 725,
+            "aspectRatio": 1.1,
+            "detectedLeafBoxes": 11,
+            "detectedEdgePaths": 16,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 2
+          }
+        },
+        "d2_dagre": {
+          "layoutMs": {
+            "median": 21.9,
+            "min": 21.7,
+            "max": 24.1,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 1014,
+            "height": 944,
+            "aspectRatio": 1.07,
+            "detectedLeafBoxes": 11,
+            "detectedEdgePaths": 16,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 2
+          }
+        },
+        "d2_elk": {
+          "layoutMs": {
+            "median": 22,
+            "min": 21.8,
+            "max": 23.4,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 1252,
+            "height": 763,
+            "aspectRatio": 1.64,
+            "detectedLeafBoxes": 11,
+            "detectedEdgePaths": 16,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 0
+          }
+        }
+      }
+    },
+    {
+      "repoId": "sock_shop",
+      "repoName": "Weaveworks Sock Shop",
+      "pin": {
+        "url": "https://github.com/microservices-demo/microservices-demo.git",
+        "sha": "9dff06fae4981921caec6a62393a6ebfce4b3e3f"
+      },
+      "granularity": "auto",
+      "leafNodes": 37,
+      "boundaryFrames": 5,
+      "edges": 27,
+      "engines": {
+        "naksa_wires": {
+          "winner": "elk",
+          "layoutMs": {
+            "median": 114.4,
+            "min": 112,
+            "max": 115.3,
+            "n": 5
+          },
+          "internalScore": {
+            "edgeCrossings": 0,
+            "nodeOverlaps": 0,
+            "edgeThroughNodeHits": 0,
+            "containmentViolations": 0,
+            "labelOverlaps": 0,
+            "meanBends": 1.48,
+            "aspectRatio": 1.38,
+            "compactness": 0.31,
+            "overallScore": 100
+          },
+          "waypointCoverage": {
+            "kept": 27,
+            "total": 27
+          },
+          "edgesDrawn": 27,
+          "svgAudit": {
+            "width": 3036,
+            "height": 2229,
+            "aspectRatio": 1.36,
+            "detectedLeafBoxes": 37,
+            "detectedEdgePaths": 27,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 0
+          }
+        },
+        "naksa_badges": {
+          "note": "Folded graph: cross-cutting sink edges are replaced by receiver badges; NOT the same drawn graph as the other engines.",
+          "foldedSinks": [
+            {
+              "sinkId": "log_server",
+              "label": "log-server",
+              "callerCount": 15,
+              "protocol": "Log",
+              "callerIds": [
+                "front_end",
+                "edge_router",
+                "catalogue",
+                "catalogue_db",
+                "carts",
+                "carts_db",
+                "orders",
+                "orders_db",
+                "shipping",
+                "queue_master",
+                "rabbitmq",
+                "payment",
+                "user",
+                "user_db",
+                "user_sim"
+              ]
+            }
+          ],
+          "layoutMs": {
+            "median": 17.8,
+            "min": 17.5,
+            "max": 18.1,
+            "n": 5
+          },
+          "internalScore": {
+            "edgeCrossings": 0,
+            "nodeOverlaps": 0,
+            "edgeThroughNodeHits": 0,
+            "containmentViolations": 0,
+            "labelOverlaps": 0,
+            "meanBends": 0.83,
+            "aspectRatio": 1.92,
+            "compactness": 0.391,
+            "overallScore": 100
+          },
+          "waypointCoverage": {
+            "kept": 12,
+            "total": 12
+          },
+          "edgesDrawn": 12,
+          "edgesTotal": 27,
+          "svgAudit": {
+            "width": 1709,
+            "height": 3193,
+            "aspectRatio": 1.87,
+            "detectedLeafBoxes": 37,
+            "detectedEdgePaths": 12,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 0
+          }
+        },
+        "mermaid": {
+          "layoutMs": {
+            "median": 63.4,
+            "min": 62.2,
+            "max": 69,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 1733,
+            "height": 2855,
+            "aspectRatio": 1.65,
+            "detectedLeafBoxes": 37,
+            "detectedEdgePaths": 27,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 0
+          }
+        },
+        "d2_dagre": {
+          "layoutMs": {
+            "median": 24.4,
+            "min": 24.1,
+            "max": 24.6,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 3158,
+            "height": 3667,
+            "aspectRatio": 1.16,
+            "detectedLeafBoxes": 37,
+            "detectedEdgePaths": 27,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 1
+          }
+        },
+        "d2_elk": {
+          "layoutMs": {
+            "median": 25.5,
+            "min": 24.1,
+            "max": 28.4,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 3931,
+            "height": 2367,
+            "aspectRatio": 1.66,
+            "detectedLeafBoxes": 37,
+            "detectedEdgePaths": 27,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 0
+          }
+        }
+      }
+    },
+    {
+      "repoId": "otel_frontend",
+      "repoName": "OTel Demo Next.js Frontend (single package)",
+      "pin": {
+        "url": "https://github.com/open-telemetry/opentelemetry-demo.git",
+        "sha": "a062719f847b8875b3ca0ce4fdf9b83f7ec5adbc"
+      },
+      "granularity": "module",
+      "leafNodes": 10,
+      "boundaryFrames": 3,
+      "edges": 20,
+      "engines": {
+        "naksa_wires": {
+          "winner": "elk",
+          "layoutMs": {
+            "median": 226.4,
+            "min": 223.6,
+            "max": 263.9,
+            "n": 5
+          },
+          "internalScore": {
+            "edgeCrossings": 4,
+            "nodeOverlaps": 0,
+            "edgeThroughNodeHits": 0,
+            "containmentViolations": 0,
+            "labelOverlaps": 0,
+            "meanBends": 2.2,
+            "aspectRatio": 5.16,
+            "compactness": 0.689,
+            "overallScore": 83.9
+          },
+          "waypointCoverage": {
+            "kept": 20,
+            "total": 20
+          },
+          "edgesDrawn": 20,
+          "svgAudit": {
+            "width": 2079,
+            "height": 480,
+            "aspectRatio": 4.33,
+            "detectedLeafBoxes": 10,
+            "detectedEdgePaths": 20,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 4
+          }
+        },
+        "mermaid": {
+          "layoutMs": {
+            "median": 30.8,
+            "min": 30.7,
+            "max": 31.9,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 2033,
+            "height": 721,
+            "aspectRatio": 2.82,
+            "detectedLeafBoxes": 10,
+            "detectedEdgePaths": 20,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 12
+          }
+        },
+        "d2_dagre": {
+          "layoutMs": {
+            "median": 24,
+            "min": 22.9,
+            "max": 24.9,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 2420,
+            "height": 888,
+            "aspectRatio": 2.73,
+            "detectedLeafBoxes": 10,
+            "detectedEdgePaths": 20,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 12
+          }
+        },
+        "d2_elk": {
+          "layoutMs": {
+            "median": 28.2,
+            "min": 23.6,
+            "max": 28.8,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 3247,
+            "height": 1008,
+            "aspectRatio": 3.22,
+            "detectedLeafBoxes": 10,
+            "detectedEdgePaths": 20,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 7
+          }
+        }
+      }
+    },
+    {
+      "repoId": "naksa_engine",
+      "repoName": "@naksa/engine (single package, self)",
+      "pin": {
+        "url": "self",
+        "sha": "sha256:ddbfb1bd4f52589a"
+      },
+      "granularity": "module",
+      "leafNodes": 6,
+      "boundaryFrames": 3,
+      "edges": 12,
+      "engines": {
+        "naksa_wires": {
+          "winner": "elk",
+          "layoutMs": {
+            "median": 99.5,
+            "min": 98.7,
+            "max": 110,
+            "n": 5
+          },
+          "internalScore": {
+            "edgeCrossings": 2,
+            "nodeOverlaps": 0,
+            "edgeThroughNodeHits": 0,
+            "containmentViolations": 0,
+            "labelOverlaps": 0,
+            "meanBends": 8,
+            "aspectRatio": 3.21,
+            "compactness": 0.507,
+            "overallScore": 83.9
+          },
+          "waypointCoverage": {
+            "kept": 12,
+            "total": 12
+          },
+          "edgesDrawn": 12,
+          "svgAudit": {
+            "width": 568,
+            "height": 1508,
+            "aspectRatio": 2.65,
+            "detectedLeafBoxes": 6,
+            "detectedEdgePaths": 12,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 3
+          }
+        },
+        "mermaid": {
+          "layoutMs": {
+            "median": 23.3,
+            "min": 22.8,
+            "max": 24.1,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 1745,
+            "height": 448,
+            "aspectRatio": 3.9,
+            "detectedLeafBoxes": 6,
+            "detectedEdgePaths": 12,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 3
+          }
+        },
+        "d2_dagre": {
+          "layoutMs": {
+            "median": 22.7,
+            "min": 22.6,
+            "max": 24.7,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 950,
+            "height": 1300,
+            "aspectRatio": 1.37,
+            "detectedLeafBoxes": 6,
+            "detectedEdgePaths": 12,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 2
+          }
+        },
+        "d2_elk": {
+          "layoutMs": {
+            "median": 22.8,
+            "min": 22.5,
+            "max": 23.7,
+            "n": 5
+          },
+          "svgAudit": {
+            "width": 869,
+            "height": 1580,
+            "aspectRatio": 1.82,
+            "detectedLeafBoxes": 6,
+            "detectedEdgePaths": 12,
+            "edgeThroughNodeHits": 0,
+            "sampledEdgePairCrossings": 1
+          }
+        }
+      }
+    }
+  ]
+}

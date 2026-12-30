@@ -1,0 +1,38 @@
+{
+  "otel_demo": {
+    "name": "OpenTelemetry Astronomy Shop",
+    "url": "https://github.com/open-telemetry/opentelemetry-demo.git",
+    "sha": "a062719f847b8875b3ca0ce4fdf9b83f7ec5adbc",
+    "granularity": "auto",
+    "subdir": ""
+  },
+  "online_boutique": {
+    "name": "Google Cloud Online Boutique",
+    "url": "https://github.com/GoogleCloudPlatform/microservices-demo.git",
+    "sha": "097f332bca595d1fa12c1550cf993467bbf5dab3",
+    "granularity": "auto",
+    "subdir": ""
+  },
+  "supabase": {
+    "name": "Supabase Self-Hosted Platform",
+    "url": "https://github.com/supabase/supabase.git",
+    "sha": "a36b6298c1199029d07e58adaaee52e5b85b0951",
+    "granularity": "auto",
+    "subdir": ""
+  },
+  "sock_shop": {
+    "name": "Weaveworks Sock Shop",
+    "url": "https://github.com/microservices-demo/microservices-demo.git",
+    "sha": "9dff06fae4981921caec6a62393a6ebfce4b3e3f",
+    "granularity": "auto",
+    "subdir": ""
+  },
+  "otel_frontend": {
+    "name": "OTel Demo Next.js Frontend (single package)",
+    "url": "https://github.com/open-telemetry/opentelemetry-demo.git",
+    "sha": "a062719f847b8875b3ca0ce4fdf9b83f7ec5adbc",
+    "granularity": "module",
+    "subdir": "src/frontend",
+    "checkout": "otel_demo"
+  }
+}

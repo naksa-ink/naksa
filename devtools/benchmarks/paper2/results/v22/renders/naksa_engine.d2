@@ -1,0 +1,25 @@
+direction: down
+layer_1_orchestration: "Application & Orchestration" {
+  mod_document: "Document (4 files)"
+}
+layer_2_domain_core: "Core Domain & Engines" {
+  mod_layout: "Layout (4 files)"
+  mod_score_lint: "Score & Lint (2 files)"
+  mod_model: "Model (3 files)"
+  mod_utils_render_html: "Utils · Render Html (7 files)"
+}
+layer_3_adapters_io: "Adapters, Codecs & Infrastructure" {
+  mod_geometry: "Geometry (7 files)"
+}
+layer_2_domain_core.mod_utils_render_html -> layer_3_adapters_io.mod_geometry: "11 imports"
+layer_2_domain_core.mod_model -> layer_3_adapters_io.mod_geometry: "4 imports"
+layer_1_orchestration.mod_document -> layer_2_domain_core.mod_layout: "5 imports"
+layer_1_orchestration.mod_document -> layer_3_adapters_io.mod_geometry
+layer_1_orchestration.mod_document -> layer_2_domain_core.mod_model: "4 imports"
+layer_2_domain_core.mod_score_lint -> layer_3_adapters_io.mod_geometry
+layer_2_domain_core.mod_model -> layer_2_domain_core.mod_layout
+layer_1_orchestration.mod_document -> layer_2_domain_core.mod_utils_render_html
+layer_2_domain_core.mod_layout -> layer_3_adapters_io.mod_geometry
+layer_2_domain_core.mod_layout -> layer_2_domain_core.mod_score_lint
+layer_2_domain_core.mod_score_lint -> layer_2_domain_core.mod_utils_render_html
+layer_2_domain_core.mod_utils_render_html -> layer_2_domain_core.mod_model

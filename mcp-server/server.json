@@ -1,18 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
   "name": "io.github.naksa-ink/naksa-mcp",
-  "description": "Local-first MCP server for C4/Mermaid/D2 architecture diagrams, HLC-stamped incremental editing, Sugiyama + ELK layout selection, geometric/STRIDE/outage checks, repo drift detection, notes, and offline PDFs.",
+  "description": "Local-first MCP server for AST + Louvain modularity + LAR codebase architecture recovery, power-confluent orthogonal C4/Mermaid/D2 blueprints, HLC-stamped incremental editing, differential critique, repo drift detection, notes, and offline PDFs.",
   "status": "active",
   "repository": {
     "url": "https://github.com/naksa-ink/naksa",
     "source": "github"
   },
-  "version": "2.1.0",
+  "version": "2.2.0",
   "packages": [
     {
       "registry_type": "npm",
       "identifier": "naksa-mcp",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "transport": {
         "type": "stdio"
       },

@@ -1,0 +1,37 @@
+direction: right
+layer_0_entrypoints: "Entrypoints & Interfaces" {
+  mod_providers: "Providers (23 files)"
+  mod_banner: "Banner (8 files)"
+  mod_checkout_form: "Checkout Form (5 files)"
+  mod_cart_icon: "Cart Icon (4 files)"
+  mod_cart_items: "Cart Items (3 files)"
+  mod_footer: "Footer (5 files)"
+  mod_product_card: "Product Card (9 files)"
+  mod_pages: "Pages (4 files)"
+}
+layer_2_domain_core: "Core Domain & Engines" {
+  mod_rpc: "Rpc (15 files)"
+}
+layer_3_adapters_io: "Adapters, Codecs & Infrastructure" {
+  mod_telemetry: "Telemetry (9 files)"
+}
+layer_0_entrypoints.mod_providers <-> layer_0_entrypoints.mod_product_card: "7 imports"
+layer_0_entrypoints.mod_providers -> layer_2_domain_core.mod_rpc: "7 imports"
+layer_2_domain_core.mod_rpc -> layer_3_adapters_io.mod_telemetry: "7 imports"
+layer_0_entrypoints.mod_providers -> layer_3_adapters_io.mod_telemetry: "6 imports"
+layer_0_entrypoints.mod_cart_items -> layer_0_entrypoints.mod_providers: "6 imports"
+layer_0_entrypoints.mod_providers <-> layer_0_entrypoints.mod_banner
+layer_0_entrypoints.mod_providers -> layer_0_entrypoints.mod_footer
+layer_0_entrypoints.mod_checkout_form -> layer_0_entrypoints.mod_providers
+layer_0_entrypoints.mod_checkout_form -> layer_0_entrypoints.mod_banner
+layer_0_entrypoints.mod_cart_icon <-> layer_0_entrypoints.mod_providers
+layer_0_entrypoints.mod_cart_items -> layer_2_domain_core.mod_rpc
+layer_0_entrypoints.mod_product_card -> layer_2_domain_core.mod_rpc
+layer_0_entrypoints.mod_banner <-> layer_0_entrypoints.mod_product_card
+layer_0_entrypoints.mod_checkout_form -> layer_0_entrypoints.mod_cart_items
+layer_0_entrypoints.mod_checkout_form -> layer_0_entrypoints.mod_product_card
+layer_0_entrypoints.mod_checkout_form -> layer_3_adapters_io.mod_telemetry
+layer_0_entrypoints.mod_cart_icon -> layer_0_entrypoints.mod_banner
+layer_0_entrypoints.mod_cart_icon -> layer_0_entrypoints.mod_product_card
+layer_0_entrypoints.mod_footer -> layer_0_entrypoints.mod_product_card
+layer_0_entrypoints.mod_footer -> layer_3_adapters_io.mod_telemetry

@@ -40,3 +40,15 @@ Every statistic, table macro, and figure is computed strictly from `raw_determin
 - `summary_stats.json` — Exact `o200k_base` and `cl100k_base` token counts, medians, interquartile ranges (`IQR = p75 - p25`), `[p25, p75]`, `[min, max]`, precision/recall confusion counts, and unfavorable baseline comparisons.
 - `generated_tables.tex` — Auto-generated LaTeX macros traceable to `summary_stats.json`.
 - `fig2_multiturn_metrics.png`, `fig3_portfolio_tournament.png`, `fig4_insertion_stress.png` — 300-DPI figures regenerated directly from `raw_deterministic_runs.json`.
+
+## v2.2.0 additions (`v22/`)
+
+- `v22/repos.json`, `v22/fetch_repos.sh`: pinned commit SHAs of the four OSS repositories.
+- `v22/run_v22_oss_geometry.mjs`: Naksa vs Mermaid 11 vs D2 (Dagre, ELK) on the same ingested graph, one
+  Chromium geometry audit for all engines, 1 warm-up + 5 timed repeats, raw log in `results/v22/raw_oss_geometry.json`.
+  `naksa_badges` draws a folded graph and is reported separately, never as a head-to-head win.
+- `v22/run_v22_agent_protocol.mjs`: zero-model-call scenario; captures raw tool schemas (full and `--profile core`),
+  the text an agent must emit per turn under six edit encodings, and raw naksa-mcp responses.
+- `v22/analyze_v22.py`: exact `o200k_base` and `cl100k_base` token counts, tables, and figures. No hand-typed numbers.
+- Limitations: the scenario and every edit were written by the author; baseline diffs omit file headers; Mermaid/D2
+  have no standard edit tool so their envelope is hypothetical and carries zero schema cost (favours baselines).

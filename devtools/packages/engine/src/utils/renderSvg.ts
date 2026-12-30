@@ -388,8 +388,28 @@ export function buildExportSvgString(
     const pillBg = theme === 'light' ? '#FFFFFF' : '#181B24';
     const kidCount = childCountByParent.get(n.id) ?? 0;
     const countSuffix = kidCount > 0 ? ` · ${kidCount}` : '';
-    const titleText = n.subtitle ? `${n.label} · ${n.subtitle}${countSuffix}` : `${n.label}${countSuffix}`;
-    const pillW = Math.min(Math.max(108, Math.round(titleText.length * 6.7 + 36)), Math.max(108, n.w - 28));
+    const maxPillW = Math.max(120, n.w - 28);
+    const maxHeaderChars = Math.max(12, Math.floor((maxPillW - 34) / 6.35));
+    let displayLabel = n.label;
+    let displaySub = n.subtitle ?? '';
+    if (displayLabel.length + countSuffix.length > maxHeaderChars) {
+      displaySub = '';
+      const allowLbl = Math.max(8, maxHeaderChars - countSuffix.length);
+      if (displayLabel.length > allowLbl) {
+        displayLabel = `${displayLabel.slice(0, allowLbl - 1).trimEnd()}…`;
+      }
+    } else if (displaySub) {
+      const remainForSub = maxHeaderChars - displayLabel.length - countSuffix.length - 3;
+      if (remainForSub < 6) {
+        displaySub = '';
+      } else if (displaySub.length > remainForSub) {
+        displaySub = `${displaySub.slice(0, remainForSub - 1).trimEnd()}…`;
+      }
+    }
+    const titleText = displaySub
+      ? `${displayLabel} · ${displaySub}${countSuffix}`
+      : `${displayLabel}${countSuffix}`;
+    const pillW = Math.min(Math.max(108, Math.round(titleText.length * 6.45 + 38)), maxPillW);
 
     staticHeaderAndLabelObstacles.push({
       x: n.x + 12,
@@ -408,9 +428,9 @@ export function buildExportSvgString(
       `<g transform="translate(${n.x}, ${n.y})" data-boundary-header="${escapeXml(n.id)}">` +
         `<rect x="14" y="12" width="${pillW}" height="24" rx="7" fill="${pillBg}" fill-opacity="0.96" stroke="${frameStroke}" stroke-width="1"/>` +
         `<circle cx="25" cy="24" r="3.2" fill="${dotColor}"/>` +
-        `<text x="34" y="27.8" font-family="${fontFamily}" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="${colors.text}">${escapeXml(n.label)}${
-          n.subtitle
-            ? `<tspan font-weight="400" fill="${colors.mutedText}"> · ${escapeXml(n.subtitle)}</tspan>`
+        `<text x="34" y="27.8" font-family="${fontFamily}" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="${colors.text}">${escapeXml(displayLabel)}${
+          displaySub
+            ? `<tspan font-weight="400" fill="${colors.mutedText}"> · ${escapeXml(displaySub)}</tspan>`
             : ''
         }${
           kidCount > 0
@@ -533,13 +553,17 @@ export function buildExportSvgString(
     parts.push(
       `<path d="${geom.svgPath}" fill="none" stroke="${col}" stroke-opacity="${strokeOpacity}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${dash}/>`,
     );
-    const endM = buildMarkerPath(c.endMarker ?? 'arrow', geom.end, geom.endAngle);
+    const endM = geom.suppressEndMarker
+      ? null
+      : buildMarkerPath(c.endMarker ?? 'arrow', geom.end, geom.endAngle);
     if (endM) {
       parts.push(
         `<path d="${endM.d}" fill="${endM.filled ? col : bg}" fill-opacity="${strokeOpacity}" stroke="${col}" stroke-opacity="${strokeOpacity}" stroke-width="${Math.min(sw, 2)}" stroke-linejoin="round"/>`,
       );
     }
-    const startM = buildMarkerPath(c.startMarker, geom.start, geom.startAngle);
+    const startM = geom.suppressStartMarker
+      ? null
+      : buildMarkerPath(c.startMarker, geom.start, geom.startAngle);
     if (startM) {
       parts.push(
         `<path d="${startM.d}" fill="${startM.filled ? col : bg}" fill-opacity="${strokeOpacity}" stroke="${col}" stroke-opacity="${strokeOpacity}" stroke-width="${Math.min(sw, 2)}" stroke-linejoin="round"/>`,
@@ -547,10 +571,11 @@ export function buildExportSvgString(
     }
     parts.push('</g>');
 
-    if (planeDimmed) continue;
+    if (planeDimmed || metro.railSubsumedIndices.has(ci)) continue;
 
-    if (c.label && c.label.trim().length > 0) {
-      const cleanLabel = c.label.trim();
+    const effectiveEdgeLabel = metro.labelOverrides?.get(ci) ?? c.label;
+    if (effectiveEdgeLabel && effectiveEdgeLabel.trim().length > 0) {
+      const cleanLabel = effectiveEdgeLabel.trim();
       const singleW = Math.round(cleanLabel.length * 6.9 + 18);
       const singleH = 21;
       const wireCands: LabelAnchorCandidate[] =

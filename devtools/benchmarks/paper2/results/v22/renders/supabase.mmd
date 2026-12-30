@@ -1,0 +1,28 @@
+flowchart LR
+  api_gw["api-gw"]
+  studio["studio"]
+  auth["auth"]
+  rest["rest"]
+  realtime["realtime"]
+  storage["storage"]
+  imgproxy["imgproxy"]
+  functions["functions"]
+  supavisor["supavisor"]
+  meta[("meta")]
+  db[("db")]
+  studio -->|"HTTP"| meta
+  api_gw -->|"HTTP"| studio
+  api_gw -->|"HTTP"| auth
+  api_gw -->|"HTTP"| rest
+  api_gw -->|"HTTP"| realtime
+  api_gw -->|"HTTP"| storage
+  api_gw -->|"HTTP"| functions
+  api_gw -->|"HTTP"| meta
+  auth --> db
+  rest --> db
+  realtime --> db
+  storage --> db
+  storage -->|"HTTP"| imgproxy
+  meta --> db
+  functions -->|"PostgreSQL"| db
+  supavisor --> db

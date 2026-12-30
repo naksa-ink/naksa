@@ -1,0 +1,7 @@
+node_modules/
+publish/
+packages/*/dist/
+benchmarks/paper2/results/
+*.tsbuildinfo
+.DS_Store
+.git/

@@ -120,9 +120,13 @@ async function main(): Promise<void> {
           : 'architecture.naksa';
     const view =
       flags.view === 'deployment' || flags.view === 'context' ? flags.view : 'container';
+    const granularity =
+      flags.granularity === 'module' || flags.granularity === 'service'
+        ? flags.granularity
+        : 'auto';
     const res = await executeTool(
       'naksa_model_ingest',
-      { subpath, outputPath, view },
+      { subpath, outputPath, view, granularity },
       sandbox,
     );
     const payload = extractToolJson(res as { content: Array<{ type: string; text?: string }>; isError?: boolean });
@@ -287,14 +291,14 @@ async function main(): Promise<void> {
   }
 
   if (parsedTop.flags.version || parsedTop.flags.v || cmd === 'version') {
-    process.stdout.write('2.1.0\n');
+    process.stdout.write('2.2.0\n');
     return;
   }
 
   if (parsedTop.flags.help || parsedTop.flags.h || cmd === 'help') {
     process.stdout.write(
       [
-        'naksa-mcp v2.1.0 — Local-first MCP server & CLI for Naksa diagrams, architecture ingestion, notes, and offline PDF tools',
+        'naksa-mcp v2.2.0 — Local-first MCP server & CLI for Naksa diagrams, architecture ingestion, notes, and offline PDF tools',
         '',
         'Usage:',
         '  naksa-mcp                                                Start the MCP stdio server (default)',
@@ -323,7 +327,11 @@ async function main(): Promise<void> {
 
   // Ensure fs is referenced cleanly if needed; default: start MCP stdio server
   void fs;
-  const server = createNaksaMcpServer();
+  const profileFlag =
+    parsedTop.flags.profile === 'core' || process.env.NAKSA_TOOL_PROFILE === 'core'
+      ? 'core'
+      : 'full';
+  const server = createNaksaMcpServer({ profile: profileFlag });
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }

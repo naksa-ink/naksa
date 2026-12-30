@@ -1,0 +1,251 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% All measured numbers and generated tables come from this file, produced by
+% benchmarks/paper2/make_paper_numbers.py from committed logs.
+\input{paper_numbers.tex}
+
+\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+
+\begin{document}
+
+\title{Incremental Architecture-Diagram Editing over the Model Context Protocol: A Measured Comparison with Text-DSL and Screenshot-Critique Baselines}
+
+\author{\IEEEauthorblockN{Shreyas K. G.}
+\IEEEauthorblockA{\textit{Naksa Research}\\
+Bengaluru, India\\
+\texttt{shreyas@naksa.ink}}
+}
+
+\maketitle
+
+\begin{abstract}
+LLM coding agents usually draw architecture diagrams by emitting a text DSL such as Mermaid or D2 and letting a renderer place the nodes. We built \texttt{naksa-mcp}, an open-source MCP server that exposes a diagram as persistent state edited by small operations, with deterministic layout checks that an agent can call instead of inspecting a screenshot. We evaluate it against full-file regeneration, diff-based DSL editing, semi-interactive ELK layout, and a real screenshot-critique loop, using exact BPE token counts, five live models from three families, and four pinned open-source repositories. Results are mixed. On exact-match editing, diff-based Mermaid and D2 editing used fewer total session tokens than \texttt{naksa-mcp} 2.1.0 on every capable model we ran (for example \FlashMermaidDiffTok{} versus \FlashCoreTok{} median uncached tokens on gemini-3.8-flash), because tool schemas and a coordinate-rich initial read dominate short sessions. Naksa's persistent coordinates keep unmodified nodes in place by construction, whereas regenerating with Mermaid moved surviving nodes by a mean of \DriftMermaidMean{} px by turn 12 after global alignment. Our rule-based checker detected \DetTp{} of \DetPos{} implanted defects with \DetFp{} false positives and a median latency of \DetMedMs{} ms, compared with an F1 of \VlmFScore{}\% and \VlmMedMs{} ms for the best screenshot model, but its test cases were written by the author. Version 2.2.0 reduces the tool-schema payload from \VtwoSchemaFull{} to \VtwoSchemaCore{} tokens and a six-turn scripted edit from \VtwoMermaidDiff{} (Mermaid diff) to \VtwoPatch{} tokens, yet when the schema is resent uncached every turn the session total remains \VtwoSessionRatio{} times that of a schema-free diff baseline. On \OssGraphs{} graphs the layout engine won on crossings against the best of Mermaid and D2 in \OssWins{} cases, tied in \OssTies{}, and lost in \OssLosses{}. We report all negative results and limitations.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Agent-computer interfaces, Model Context Protocol, diagram editing, mental map, graph drawing, token accounting.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Agent-computer interfaces (ACIs) designed for language models, rather than for humans, improve agent performance on software tasks~\cite{yang2024sweagent}. Diagram editing has received less attention. The common practice is to ask a model to write a text DSL (Mermaid, D2, PlantUML, Graphviz) or vector code~\cite{shbita2025mermaidseqbench,belouadi2024automatikz,chen2025svgenius,gupta2026vectorbench}, so each edit either regenerates the whole file or patches it with a textual diff, and node placement is recomputed by a layout engine. Two consequences motivate this study. First, a model that never sees the rendered output cannot observe crossings, overlaps or collisions unless a screenshot is fed back to a vision-language model~\cite{yang2024chartmimic,si2024design2code}. Second, global re-layout after an edit can move nodes a user had arranged, which the graph-drawing literature calls mental-map disruption~\cite{misue1995mentalmap,archambault2013mentalmap}.
+
+\texttt{naksa-mcp} is our attempt at an alternative interface. It stores a diagram as a persistent document, applies small typed operations while keeping existing node coordinates, and offers deterministic checks (geometric overlap, cycles, two security lint rules, a reverse-reachability outage estimate) as tool calls. It is an engineering system built by the author; this paper measures what that design does and does not buy, including where plain Mermaid or D2 diffs beat it.
+
+\textbf{Contributions.} (1) A description of the interface and a token cost model that makes explicit when persistent-state tool calls can and cannot beat regeneration or diffs. (2) A reproducible measurement suite with exact token counts, pinned repositories, and committed raw logs. (3) Results from five live models, including negative outcomes. (4) Version 2.2.0 changes (a patch micro-DSL, a six-tool profile, simultaneous ELK orthogonal routing, and receiver-badge folding) with deterministic measurements only. We do \emph{not} claim optimality, a human-subjects benefit, or superiority over the baselines in general.
+
+\section{Related Work}
+\textbf{ACIs and MCP.} SWE-agent~\cite{yang2024sweagent} showed that compact actions, bounded feedback and an editor-time linter outperform raw shell access on SWE-bench Lite. ReAct~\cite{yao2023react} interleaves reasoning and tool actions. Liu et al.~\cite{liu2026mcp} classify 485 GitHub issues from four MCP SDKs into symptoms and root causes. Luo et al.~\cite{luo2026mcpauthority} report that 8 of 9 tested MCP hosts key stored user approvals to tool names, which leaves stale consent when a server widens a tool's accepted inputs. Neither paper studies diagram tools, and we rely on them only for background on MCP.
+
+\textbf{LLM-generated diagrams and visual critique.} AutomaTikZ~\cite{belouadi2024automatikz} and SVGenius~\cite{chen2025svgenius} evaluate TikZ and SVG generation, and Vector-Bench~\cite{gupta2026vectorbench} evaluates 34 model endpoints on 40 SVG repair tasks over illustrations (station, harbor, campsite, market and scenic scenes); it does not study architecture diagrams. MermaidSeqBench~\cite{shbita2025mermaidseqbench} scores natural-language-to-Mermaid sequence diagrams with an LLM judge. DiagrammerGPT~\cite{zala2023diagrammergpt} plans diagram layouts with an LLM. ChartMimic~\cite{yang2024chartmimic} and Design2Code~\cite{si2024design2code} include screenshot-based self-revision loops, and Plot2Code~\cite{wu2024plot2code} is a single-turn visual-to-code benchmark.
+
+\textbf{Human--AI steering and mental maps.} Tankelevitch et al.~\cite{tankelevitch2024metacognitive} and Lee et al.~\cite{lee2025critical} discuss metacognitive demands and critical-thinking shifts with generative AI, and Sarkar and Drosos~\cite{sarkar2025vibecoding} analyze conversational coding sessions. Graphologue~\cite{jiang2023graphologue}, Sensecape~\cite{suh2023sensecape}, WaitGPT~\cite{xie2024waitgpt} and Veriscope~\cite{meng2026veriscope} present LLM output as interactive structures. DirectGPT~\cite{masson2024directgpt} found that direct manipulation was 50\% faster and used 50\% fewer and 72\% shorter prompts than chat-based editing. The mental map was formalized by Misue et al.~\cite{misue1995mentalmap}, and Archambault and Purchase~\cite{archambault2013mentalmap} found in an experiment that preserving it improved response time and reduced errors on dynamic-graph orientation and revisitation tasks. Layered drawing goes back to Sugiyama et al.~\cite{sugiyama1981methods}, and the Eclipse Layout Kernel (ELK)~\cite{domroes2023elk} provides layered layout with semi-interactive ordering; we use ELK as a baseline for exactly this reason.
+
+\section{System and Cost Model}
+\subsection{Document and operations}
+A document at turn $k$ is $\mathcal{D}_k=(\mathcal{G}_k,\mathcal{M}_k)$, where $\mathcal{G}_k=(V_k,E_k,Z_k)$ holds positioned nodes, routed connectors and nested frames, and $\mathcal{M}_k$ is an optional typed model. Documents are plain JSON files on the user's disk~\cite{kleppmann2019localfirst}. Saved documents carry a hybrid logical clock stamp~\cite{kulkarni2014logical}; this paper does not evaluate multi-replica merging, so the stamp is only a version marker here. An edit is a list drawn from the eight operation types
+\begin{equation}
+\begin{aligned}\{&\texttt{addNode},\texttt{updateNode},\texttt{removeNode},\texttt{connect},\\&\texttt{disconnect},\texttt{relayout},\texttt{setTheme},\texttt{setTitle}\}.\end{aligned}
+\label{eq:boardop}
+\end{equation}
+By default an edit preserves the coordinates of existing nodes; new nodes are placed relative to an anchor neighbor, and only affected connectors are rerouted. Version 2.2.0 adds a line-oriented patch micro-DSL that compiles to the same operations (with fuzzy node-name resolution) and a \texttt{core} profile that exposes \VtwoToolsCore{} of the \VtwoToolsFull{} tools.
+
+\subsection{Token cost model}
+Let $T_{\mathrm{schema}}$ be the token size of the tool definitions that a host resends on each uncached model call, $T_0$ the tokens of the initial board read, $|\Delta_k|$ the tokens of the operation payload at turn $k$, and $|\mathcal{C}_k|$ the tokens of the tool response. For $K$ turns an uncached tool-calling session costs
+\begin{equation}
+T_{\mathrm{tool}}(K)=T_0+\sum_{k=1}^{K}\bigl(T_{\mathrm{schema}}+|\Delta_k|+|\mathcal{C}_k|\bigr).
+\label{eq:ttool}
+\end{equation}
+If every response is bounded, $|\mathcal{C}_k|\le C_{\max}$ (true for our compact response mode, false for the whole-board summary and critique modes, whose sizes grow with the graph), then $T_{\mathrm{tool}}(K)=T_0+K\,(T_{\mathrm{schema}}+C_{\max})+\sum_k|\Delta_k|$, which is affine in $K$. Regenerating the file each turn costs
+\begin{equation}
+T_{\mathrm{regen}}(K)=\sum_{k=1}^{K}|G_k|,\quad |G_k|=|G_0|+\sum_{j\le k}\delta_j ,
+\label{eq:tregen}
+\end{equation}
+and diff-based editing costs $T_{\mathrm{diff}}(K)=\sum_k|\epsilon_k|$ for diff payloads $\epsilon_k$ (excluding the cost of the model having the file in context). Equations~\eqref{eq:ttool}--\eqref{eq:tregen} are accounting identities, not a theorem: tool calling is cheaper than regeneration per turn only when $|G_k|>T_{\mathrm{schema}}+C_{\max}+|\Delta_k|$, and it is cheaper than diffing only if the schema overhead is amortized, for example by prompt caching. The measured sizes in Section~\ref{sec:results} show that the 27-tool schema ($T_{\mathrm{schema}}=\McpSchemaTokensFull{}$ tokens) already exceeds a 30-service Mermaid file (\MermaidSnapTok{} tokens, Table~\ref{tab:formats}).
+
+\subsection{Drift and order metrics}
+For the survivor set $S_k=V_0\cap V_k$ with centers $\mathbf{c}_i^{(k)}$, we first estimate the global translation $\mathbf{t}_k=\operatorname{mean}_{i\in S_k}(\mathbf{c}_i^{(k)}-\mathbf{c}_i^{(0)})$ and report the aligned mean drift
+\begin{equation}
+\bar\Delta_{0\to k}=\frac{1}{|S_k|}\sum_{i\in S_k}\bigl\|\mathbf{c}_i^{(k)}-\mathbf{c}_i^{(0)}-\mathbf{t}_k\bigr\|_2 ,
+\label{eq:drift}
+\end{equation}
+so that a pure canvas recentering counts as zero. Order survival $\Omega_k$ is the fraction of node pairs $(i,j)$ whose horizontal and vertical order relations, computed with a 24 px dead zone in which both are treated as ``aligned'', are the same at turn $k$ as at turn 0 (aligned matches aligned). Zero drift of unmodified nodes under Naksa is a \emph{design invariant}: coordinates are not rewritten. It is not an experimental finding and we do not count it as a win over methods that recompute layout.
+
+\subsection{Deterministic checks}
+\texttt{lintArchitecture} runs: node-box overlap (axis-aligned bounding boxes); directed cycle detection by three-color depth-first search, which finds back edges in $O(|V|+|E|)$ but does not enumerate all elementary cycles; orphan nodes; edge-crossing and label-overlap warnings; and two security lint rules, \texttt{STRIDE\_DIRECT\_DB\_ACCESS} (an external actor connected directly to a datastore) and \texttt{STRIDE\_UNENCRYPTED\_EXTERNAL} (an unencrypted protocol on an external edge). These are two pattern checks and not a threat model. A separate outage estimate removes a node and traverses reverse synchronous edges; it flags a single point of failure when the number of upstream synchronous dependents is at least $\max(3,\lceil 0.22\,|V_{\mathrm{leaf}}|\rceil)$ and weights degraded asynchronous peers by $0.55$. The constants $0.22$ and $0.55$ were chosen by the author and were not calibrated or validated.
+
+\subsection{Layout selection and views}
+\texttt{optimizeLayout(auto)} runs compound Sugiyama and ELK and scores each result, and selects the candidate that is smallest in the lexicographic order
+\begin{equation}
+\bigl(O_{\mathrm{node}},\,-S,\,C_{\mathrm{edge}},\,-K\bigr),
+\label{eq:lex}
+\end{equation}
+where $O_{\mathrm{node}}$ is the number of node overlaps, $S\in[0,100]$ is a weighted heuristic quality score built from crossings, bends, label overlaps and aspect ratio, $C_{\mathrm{edge}}$ is the crossing count, and $K$ is a compactness ratio. This is a lexicographic ordering, not Pareto dominance. Level-of-detail views fold frames into macro nodes with aggregated edges; version 2.2.0 can also fold receivers of cross-cutting telemetry into per-node count badges (the full edge set remains in the file but is not drawn).
+
+\section{Experimental Setup}
+\label{sec:setup}
+\textbf{Phase~A (deterministic, v\PhaseThreeVersion).} A 12-turn refactoring scenario grows a 30-service, 5-frame topology to \LeavesEnd{} services and \EdgesEnd{} flows. Token counts use \texttt{tiktoken} \texttt{o200k\_base}. Timings are medians over \BenchRepeats{} repeats after \BenchWarmup{} warm-ups (seed \BenchSeed{}) on \BenchChip{} (\BenchCores{} cores, \BenchRamGiB{}\,GiB), \BenchOs{}, Node \BenchNode{}, Mermaid \BenchMermaid{} in Chromium \BenchChromium{}, D2 \BenchDTwo{}, elkjs \BenchElk{}.
+
+\textbf{Phase~B (live models, v\PhaseThreeVersion).} Six-turn editing sessions with exact-match predicates were run for five models: gemini-3.1-pro-preview and gemini-3.8-flash (Vertex AI), and muse-glimmer-1.5:30b, gemma4:12b and qwen3.5:9b (open weights, Q4 quantization, one A100 40\,GB). Conditions: Naksa 27-tool and 5-tool profiles, Naksa with automatic whole-board critique, Mermaid and D2 full regeneration, Mermaid and D2 diff editing, ELK semi-interactive layout, and a real screenshot-critique loop. We made \PhaseFourCalls{} model calls at a Vertex API cost of \$\PhaseFourSpend{}. The models we initially planned to use were unavailable (billing and quota errors), so these substitutes were used. On gemini-3.1-pro-preview, rate limiting (HTTP 429) dropped \ProDroppedSessions{} of \ProAttemptedSessions{} attempted sessions; every cell reports the number of valid sessions $n$, and small $n$ should be read as weak evidence. Malformed tool calls from small models were counted as failures, not dropped.
+
+\textbf{Phase~C (v2.2.0, deterministic).} Pinned commits of four public repositories (OpenTelemetry Demo, Online Boutique, Supabase self-hosted, Sock Shop) plus two single-package targets are ingested into a graph, and the \emph{same graph} is laid out by Naksa, Mermaid (Dagre) and D2 (Dagre and ELK). All outputs are audited with one Chromium routine that samples SVG paths and counts crossing path pairs and edges passing through unrelated node boxes. Layout timings are medians of \VtwoRepeats{} repeats. No live model was run on v2.2.0.
+
+\textbf{Threats to validity.} The author designed the system, the scenarios, the task predicates and the defect cases. Mermaid and D2 inputs are machine-converted from Naksa's own ingest graph and are not idiomatic hand-written files. Scenarios are few and small, and sessions per cell are 12 or fewer. Results come from one machine. Exact-match predicates test structure, not diagram readability, and no human study was run.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Payload sizes and session cost (Phase A)}
+Table~\ref{tab:formats} gives single-snapshot token sizes. A 30-service snapshot is \MermaidSnapTok{} tokens in Mermaid and \DTwoSnapTok{} in D2, but \SvgSnapTok{} in raw SVG and \ExcalidrawSnapTok{} in Excalidraw JSON, so regenerating coordinate formats every turn is impractical; this is a statement about payload size only. Over the 12-turn scenario, Naksa operation payloads total \CumNaksaReq{} tokens versus \CumMermaidDiff{} for Mermaid diffs and \CumDTwoDiff{} for D2 diffs (median per turn \ReqNaksaMed{} versus \ReqMermaidDiffMed{}), and \CumMermaidFull{} and \CumDTwoFull{} for full regeneration. The Naksa payload advantage over diffs is therefore small. Counting tool responses, the compact round trip is \CumNaksaCompact{} tokens and a critique round trip \CumNaksaCritique{} (medians of \RespCompactMed{} and \RespCritiqueMed{} tokens per response; whole-board summaries reach \RespSummaryMed{}). Adding the \McpToolCountFull{}-tool schema (\McpSchemaTokensFull{} tokens) and the initial read (\TurnZeroReadTokens{} tokens) on all turns gives \CumNaksaSchema{} tokens, against \CumMermaidDiffInit{} for Mermaid diffs including their initial file. Under Equation~\eqref{eq:ttool}, schema and initial read dominate, so the 2.1.0 tool-calling interface is more expensive than diffs unless caching hides the schema.
+
+\begin{table}[t]
+\centering
+\caption{Single-snapshot size of the 30-service topology (exact o200k tokens).}
+\label{tab:formats}
+\footnotesize
+\FormatsTable
+\end{table}
+
+Local compute is cheap: a compact Naksa edit takes \MsNaksaEdit{} ms (IQR \MsNaksaEditIqr{}) and SVG rendering \MsNaksaSvg{} ms, versus \MsMermaid{} ms for Mermaid in Chromium and \MsDTwoDagre{} ms for the D2 CLI (a process launch). These timings are not comparable like for like, since Naksa edits an existing layout while Mermaid and D2 solve layout from scratch.
+
+\subsection{Live-model editing (Phase B)}
+Tables~\ref{tab:turnexact}--\ref{tab:tokens} show per-turn exact success, session-end exact success and median uncached session tokens (including schemas, initial read, history and outputs). Valid session counts are in parentheses.
+
+\begin{table*}[t]
+\centering
+\caption{Per-turn exact success (\%) over valid sessions $n$ (in parentheses), v\PhaseThreeVersion. ``Exact'' means the target predicate holds and no unrelated element changed.}
+\label{tab:turnexact}
+\footnotesize
+\resizebox{\textwidth}{!}{\TurnExactTable}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Session-end exact success (\%) after six turns.}
+\label{tab:sessionexact}
+\footnotesize
+\resizebox{\textwidth}{!}{\SessionEndTable}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Median uncached session tokens (input, output and reasoning, images where used).}
+\label{tab:tokens}
+\footnotesize
+\resizebox{\textwidth}{!}{\TokensTable}
+\end{table*}
+
+The main findings are unfavorable to our interface.
+\begin{itemize}
+\item \emph{Diffs beat tool calling on tokens.} On gemini-3.8-flash, Mermaid diff editing used \FlashMermaidDiffTok{} tokens and D2 diff editing \FlashDTwoDiffTok{}, versus \FlashCoreTok{} (5-tool) and \FlashFullTok{} (27-tool) for Naksa. On muse-glimmer-30b the Mermaid diff condition used \MuseMermaidDiffTok{} tokens against \MuseCoreTok{} and \MuseFullTok{}. The cause is the schema and initial read, as predicted by Equation~\eqref{eq:ttool}.
+\item \emph{Small models prefer full regeneration.} On gemma4:12b, Mermaid full regeneration reached \GemmaMermaidFullExact{}\% per-turn exact success, versus \GemmaCoreExact{}\% (5 tools) and \GemmaFullExact{}\% (27 tools) for Naksa; session-end success was \GemmaCoreSession{}\% and \GemmaFullSession{}\%. Exposing all 27 tools instead of five hurt this model.
+\item \emph{Whole-board critique after every edit hurt.} Automatic critique raised session tokens by a large factor and lowered exact success (\ProCritiqueExact{}\% on gemini-3.1-pro-preview and \FlashCritiqueExact{}\% on gemini-3.8-flash), because the critic flagged defects present in the initial board that later turns were meant to introduce, and models edited unrequested elements. Critique should be scoped to newly introduced issues, which v2.2.0 implements but has not been tested live.
+\item \emph{Where Naksa did well.} On the three most capable models both Naksa profiles matched the best baseline in exact success (Table~\ref{tab:turnexact}) without the compile and patch-application failures seen for D2 regeneration and D2 diffs. The screenshot loop gave no accuracy gain over the text-only Naksa condition and cost more tokens (Table~\ref{tab:tokens}).
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig5_phase4_llm_accuracy_and_tokens.png}
+\caption{Per-turn exact success and median uncached tokens by model and condition (Phase~B, v\PhaseThreeVersion).}
+\label{fig:llm}
+\end{figure*}
+
+\subsection{Mental-map stability (Phase A)}
+Table~\ref{tab:drift} gives translation-aligned drift of the 29 surviving nodes at turn 12. Regenerating moves survivors by a mean of \DriftMermaidMean{} px (Mermaid) and \DriftDTwoMean{} px (D2 Dagre), unpinned ELK by \DriftElkUnpinned{} px, and semi-interactive ELK by \DriftElkInteractive{} px. The largest single-turn Mermaid jump was at turn \PeakJumpTurn{} (\PeakJumpAligned{} px aligned, \PeakJumpUnaligned{} px unaligned). The Naksa row is zero because coordinates are not rewritten; the comparison therefore shows the cost of regeneration, not a better layout. The cost of pinning appears in Section~\ref{sec:saturation}.
+
+\begin{table}[t]
+\centering
+\caption{Survivor drift after global-translation alignment, turn 12.}
+\label{tab:drift}
+\footnotesize
+\resizebox{\columnwidth}{!}{\DriftTable}
+\end{table}
+
+\subsection{Layout solvers (Phase A)}
+Table~\ref{tab:solvers} compares crossing counts on five generated topologies. No single solver wins: ELK is better on the commerce and star graphs, Sugiyama on the cyclic and FinTech graphs, and the platform graph is a tie. Selecting the better of the two layered solvers per graph, the automatic selection matches the best layered solver on every graph by construction, so its gain over the better single layered solver is 0\%; the aggregate over the five graphs is \AggAuto{} crossings, against \AggSugiyama{} for Sugiyama only and \AggElk{} for ELK only (reductions of \AggAutoVsSugiyamaPct{}\% and \AggAutoVsElkPct{}\%), and \AggBestLayered{} for the per-graph best layered solver (\AggAutoVsBestLayeredPct{}\%). On the star graph a plain radial layout beat the automatic choice (\StarRadial{} versus \StarAuto{} crossings). Collapsing frames reduces the number of drawn nodes ($\LodThreeNodes{}\to\LodOneNodes{}$) and crossings ($\LodThreeCrossings{}\to\LodOneCrossings{}$) but these are different graphs and the figures are not an optimization gain; partially folding increased crossings to \LodTwoCrossings{}.
+
+\begin{table}[t]
+\centering
+\caption{Edge crossings by solver on five generated topologies.}
+\label{tab:solvers}
+\footnotesize
+\resizebox{\columnwidth}{!}{\SolverTable}
+\end{table}
+
+\subsection{Defect and outage detection}
+In Phase~A a 36-case suite with matched negatives gave \DsThirtySixTp{} true positives, \DsThirtySixFp{} false positives, \DsThirtySixTn{} true negatives and \DsThirtySixFn{} false negative (median \DsThirtySixMedMs{} ms). Phase~B extended this to \DefectCases{} boards (six categories, with implanted positives, clean negatives and hard near-miss negatives) rendered to identical images for five screenshot models. Table~\ref{tab:defects} reports the result. The rule-based checker produced \DetTp{} true positives, \DetFp{} false positives, \DetTn{} true negatives and \DetFn{} false negative: an ingress gateway with few direct callers was not flagged, because the reverse-reachability count undercounts nodes whose clients fan out to many services. It also raised an unrelated crossing warning on \DetAmbient{} negative boards. The best screenshot model had an F1 of \VlmFScore{}\% with \VlmImgTok{} image tokens (\VlmTotTok{} tokens per call) and a median of \VlmMedMs{} ms, about \VlmSlowdown{} times the rule-based median. One model (gemini-3.8-flash) returned valid JSON on only \FlashJsonValidPct{}\% of images because its output cap was consumed by reasoning; the run is reported as executed. The test cases were written by the author to match the rules, so high rule-based precision on them is expected and does not estimate performance on real diagrams.
+
+\begin{table*}[t]
+\centering
+\caption{Defect detection on \DefectCases{} author-written boards. $^{\dagger}$Output truncated by reasoning budget on most images.}
+\label{tab:defects}
+\footnotesize
+\resizebox{0.9\textwidth}{!}{\DefectTable}
+\end{table*}
+
+\subsection{Saturation of pinned placement}
+\label{sec:saturation}
+Anchor-relative placement keeps nodes in place but degrades layout quality as insertions accumulate. After \SatOpenSteps{} insertions into an open canvas, pinned placement reached \SatOpenPinnedCross{} crossings versus \SatOpenElkCross{} for semi-interactive ELK and \SatOpenAutoCross{} for full relayout. In a board of tightly boxed $2{\times}2$ frames, placement overflowed its parent frame from insertion \SatBentoFirstViolStep{} onward and reached \SatBentoFinalViolations{} containment violations by the end, while ELK-based methods had \SatBentoElkViolations{} violations at every step. Persistent coordinates are suitable for short edit horizons; after that a relayout is needed.
+
+\subsection{Version 2.2.0 (deterministic)}
+\textbf{Protocol payloads.} The \texttt{core} profile reduces tool-definition tokens from \VtwoSchemaFull{} to \VtwoSchemaCore{} (\VtwoSchemaReductionPct{}\% fewer). In a six-turn author-written scenario, the patch micro-DSL used \VtwoPatch{} request tokens versus \VtwoJsonOps{} for JSON operations, \VtwoMermaidDiff{} for Mermaid diffs and \VtwoDTwoDiff{} for D2 diffs (\VtwoPatchVsMermaidDiffPct{}\% and \VtwoPatchVsDTwoDiffPct{}\% fewer than the diffs), Table~\ref{tab:v22edit}. These baseline diffs are real \texttt{git diff -U1} hunks without file headers, which favors the baselines. However, adding the core schema on each of the \VtwoTurns{} turns plus tool responses (\VtwoRespPatch{} tokens) gives \VtwoSessionPatchCore{} tokens for Naksa, against \VtwoSessionMermaidDiff{} for a Mermaid diff that is charged no schema at all (a ratio of \VtwoSessionRatio{}). With the full schema the session cost is \VtwoSessionPatchFull{}. The payload saving is real, the session saving appears only if the schema is cached. No live model was run on v2.2.0, so we make no accuracy claim for the patch DSL or the core profile. \todo{rerun Phase~B conditions on v2.2.0 with live models}
+
+\begin{table}[t]
+\centering
+\caption{Request tokens an agent must emit over the six-turn scenario (exact o200k).}
+\label{tab:v22edit}
+\footnotesize
+\VtwoEditTable
+\end{table}
+
+\textbf{Repository diagrams.} Table~\ref{tab:oss} reports crossings on the same graph. Naksa used simultaneous ELK orthogonal routing; \WaypointsKept{} of \WaypointsTotal{} connectors kept their routed waypoints. Against the best of the other three engines, Naksa won \OssWins{}, tied \OssTies{} and lost \OssLosses{} of \OssGraphs{} graphs. The loss is on our own engine package, where D2-ELK had \EngineElkCross{} crossing versus \EngineNaksaCross{}. On the largest graph (OpenTelemetry Demo) Naksa has \OtelNaksaCross{} crossings versus \OtelMermaidCross{} (Mermaid), \OtelDagreCross{} (D2-Dagre) and \OtelElkCross{} (D2-ELK); Mermaid routes \OtelMermaidBox{} edges and D2-Dagre \OtelDagreBox{} edges through unrelated boxes, and Naksa routes none (Table~\ref{tab:ossbox}). In receiver-badge mode the OpenTelemetry Demo has \OtelBadgeCross{} crossings, but only \OtelBadgeDrawn{} of \OtelBadgeTotal{} edges are drawn, so that number must not be compared with the others. Naksa layout takes \OssNaksaMsMin{}--\OssNaksaMsMax{} ms; its median exceeds D2-ELK's on \OssSlowerCount{} of \OssGraphs{} graphs and is lower on \OssFasterCount{} (Table~\ref{tab:osstime}).
+
+\begin{table}[t]
+\centering
+\caption{Edge-pair crossings on the same ingested graph (pinned commits, Chromium path audit).}
+\label{tab:oss}
+\footnotesize
+\resizebox{\columnwidth}{!}{\OssTable}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Edges passing through unrelated node boxes.}
+\label{tab:ossbox}
+\footnotesize
+\resizebox{\columnwidth}{!}{\OssBoxTable}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Median layout time (ms), \VtwoRepeats{} repeats after one warm-up.}
+\label{tab:osstime}
+\footnotesize
+\resizebox{\columnwidth}{!}{\OssTimeTable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig8_v22_oss_crossings.png}
+\caption{Crossings on the same graph (symmetric log axis).}
+\label{fig:oss}
+\end{figure}
+
+\section{Limitations}
+(1) The author built the system and wrote every scenario, predicate and defect case; there is no independent replication and no human study. (2) Phase~B ran v\PhaseThreeVersion; v2.2.0 features (patch DSL, core profile, scoped critique, simultaneous routing, badge folding) have deterministic measurements only. (3) Sessions per cell are at most 12, and fewer where rate limiting dropped runs (see the $n$ in Tables~\ref{tab:turnexact}--\ref{tab:tokens}). (4) Competitor inputs are machine-converted from Naksa's graph; idiomatic hand-written Mermaid or D2 might lay out better or worse. (5) Crossing counts come from a sampled-path audit, not from the engines' internal counts. (6) The outage constants are uncalibrated and one ingress-gateway case was missed. (7) Pinned placement saturates after a handful of insertions in boxed frames. (8) One machine and one operating system were used. (9) Static ingestion reads manifests and imports, not runtime traces. (10) Prompt caching was not applied to the Naksa conditions in the uncached token totals; cached-effective totals are in the raw logs.
+
+\section{Conclusion}
+Persistent-state diagram editing preserves unmodified node positions by design, and a deterministic checker is faster and, on our author-written cases, more precise than screenshot models. But the 2.1.0 tool interface cost more tokens than diff-based Mermaid or D2 editing on every capable model we tested, small models did better with full regeneration, and the layout engine does not dominate Mermaid and D2 on all graphs. Version 2.2.0 reduces payload sizes, but its end-to-end benefit with live models is untested. Scripts, raw logs and frozen tags are in the public repository.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -355,7 +355,7 @@ export function parseD2ToGraph(input: string): CodecGraph {
 }
 
 function escapeD2Label(s: string): string {
-  return s.replace(/"/g, "'").replace(/\n/g, ' ');
+  return s.replace(/\\/g, '\\\\').replace(/\$/g, '\\$').replace(/"/g, "'").replace(/\n/g, ' ');
 }
 
 /**

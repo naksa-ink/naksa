@@ -86,9 +86,13 @@ export interface IngestionResult {
   warnings: string[];
 }
 
+export type CodeGranularity = 'auto' | 'service' | 'module';
+
 export interface IngestOptions {
-  /** Which scanners to run. Defaults to all 5 scanners. */
+  /** Which scanners to run. Defaults to all 5 scanners (or ['code'] when granularity === 'module'). */
   scanners?: ScannerKind[];
+  /** Codebase recovery depth: 'auto' (default) recovers internal modules on single-package repos; 'module' forces AST+modularity+LAR module recovery; 'service' keeps manifest-only scanning. */
+  granularity?: CodeGranularity;
   /** Skip files larger than this limit. Defaults to 512 KB (524288 bytes). */
   maxFileSizeBytes?: number;
   /** Maximum number of files to walk. Defaults to 5000. */
@@ -111,6 +115,7 @@ export interface DiagramNode {
   shape: string;
   label: string;
   subtitle?: string;
+  parentId?: string;
   color?: string;
   fill?: string;
   strokeStyle?: 'solid' | 'dashed' | 'dotted';
@@ -133,6 +138,7 @@ export interface Connector {
   color?: string;
   routing?: string;
   dash?: string;
+  startMarker?: string;
   endMarker?: string;
 }
 
@@ -165,6 +171,7 @@ export type BoardOp =
       label: string;
       shape?: string;
       subtitle?: string;
+      parentId?: string;
       color?: string;
       fill?: string;
       x?: number;

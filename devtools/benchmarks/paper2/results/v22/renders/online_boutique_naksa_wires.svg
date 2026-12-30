@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-716 -445 1432 889" width="1432" height="889">
+<defs>
+<pattern id="nx-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="0.95" fill="#CBD5E1" fill-opacity="0.52"/></pattern>
+</defs>
+<rect x="-716" y="-445" width="1432" height="889" fill="#FFFFFF"/>
+<rect x="-716" y="-445" width="1432" height="889" fill="url(#nx-dot-grid)"/>
+<g transform="translate(-668, -397)" data-node-id="k8s_ns_default" data-boundary-id="k8s_ns_default">
+<rect x="0" y="0" width="1336" height="793" rx="20" fill="rgba(241, 245, 249, 0.55)" fill-opacity="0.88" stroke="#CBD5E1" stroke-width="1.35" />
+</g>
+<g data-edge-id="rel_k8s_svc_default_frontend_external_routes_to_k8s_default_frontend" data-plane="sync">
+<path d="M -436.0 -44.0 L -368.0 -44.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -368.0 -44.0 L -378.0 -48.5 L -376.0 -44.0 L -378.0 -39.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_cartservice_reads_writes_k8s_default_redis_cart" data-plane="data">
+<path d="M 368.0 204.0 L 436.0 204.0" fill="none" stroke="#0F766E" stroke-opacity="0.78" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 436.0 204.0 L 426.0 199.5 L 428.0 204.0 L 426.0 208.5 Z" fill="#0F766E" fill-opacity="0.78" stroke="#0F766E" stroke-opacity="0.78" stroke-width="1.45" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_checkoutservice_calls_k8s_default_productcatalogservice" data-plane="sync">
+<path d="M 100.0 -60.0 L 111.0 -60.0 Q 120.0 -60.0 120.0 -69.0 L 120.0 -245.0 Q 120.0 -255.0 130.0 -255.0 L 168.0 -255.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 -255.0 L 158.0 -259.5 L 160.0 -255.0 L 158.0 -250.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_checkoutservice_calls_k8s_default_shippingservice" data-plane="sync">
+<path d="M 100.0 -48.0 L 120.0 -48.0 Q 130.0 -48.0 130.0 -58.0 L 130.0 -132.0 Q 130.0 -142.0 140.0 -142.0 L 168.0 -142.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 -142.0 L 158.0 -146.5 L 160.0 -142.0 L 158.0 -137.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_checkoutservice_calls_k8s_default_paymentservice" data-plane="sync">
+<path d="M 100.0 -24.0 L 120.0 -24.0 Q 130.0 -24.0 130.0 -14.0 L 130.0 74.0 Q 130.0 84.0 140.0 84.0 L 168.0 84.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 84.0 L 158.0 79.5 L 160.0 84.0 L 158.0 88.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_checkoutservice_calls_k8s_default_emailservice" data-plane="sync">
+<path d="M 100.0 -36.0 L 168.0 -36.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 -36.0 L 158.0 -40.5 L 160.0 -36.0 L 158.0 -31.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_checkoutservice_calls_k8s_default_currencyservice" data-plane="sync">
+<path d="M 100.0 0.0 L 105.5 0.0 Q 110.0 0.0 110.0 4.5 L 110.0 300.0 Q 110.0 310.0 120.0 310.0 L 168.0 310.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 310.0 L 158.0 305.5 L 160.0 310.0 L 158.0 314.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_checkoutservice_calls_k8s_default_cartservice" data-plane="sync">
+<path d="M 100.0 -12.0 L 111.0 -12.0 Q 120.0 -12.0 120.0 -3.0 L 120.0 180.0 Q 120.0 190.0 130.0 190.0 L 168.0 190.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 190.0 L 158.0 185.5 L 160.0 190.0 L 158.0 194.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_frontend_calls_k8s_default_productcatalogservice" data-plane="sync">
+<path d="M -168.0 -51.0 L -157.0 -51.0 Q -148.0 -51.0 -148.0 -60.0 L -148.0 -235.0 Q -148.0 -245.0 -138.0 -245.0 L 100.0 -245.0 Q 110.0 -245.0 110.0 -255.0 L 110.0 -266.0 Q 110.0 -276.0 120.0 -276.0 L 168.0 -276.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 -276.0 L 158.0 -280.5 L 160.0 -276.0 L 158.0 -271.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_frontend_calls_k8s_default_currencyservice" data-plane="sync">
+<path d="M -168.0 1.5 L -162.5 1.5 Q -158.0 1.5 -158.0 6.0 L -158.0 328.0 Q -158.0 338.0 -148.0 338.0 L 168.0 338.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 338.0 L 158.0 333.5 L 160.0 338.0 L 158.0 342.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_frontend_calls_k8s_default_cartservice" data-plane="sync">
+<circle cx="110" cy="218" r="4.2" fill="#FFFFFF"/>
+<path d="M -168.0 -9.0 L -157.0 -9.0 Q -148.0 -9.0 -148.0 0.0 L -148.0 208.0 Q -148.0 218.0 -138.0 218.0 L 168.0 218.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 218.0 L 158.0 213.5 L 160.0 218.0 L 158.0 222.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_frontend_calls_k8s_default_recommendationservice" data-plane="sync">
+<path d="M -168.0 -61.5 L -162.5 -61.5 Q -158.0 -61.5 -158.0 -66.0 L -158.0 -287.0 Q -158.0 -297.0 -148.0 -297.0 L -100.0 -297.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -100.0 -297.0 L -110.0 -301.5 L -108.0 -297.0 L -110.0 -292.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_frontend_calls_k8s_default_shippingservice" data-plane="sync">
+<circle cx="120" cy="-170" r="4.2" fill="#FFFFFF"/>
+<path d="M -168.0 -40.5 L -148.0 -40.5 Q -138.0 -40.5 -138.0 -50.5 L -138.0 -160.0 Q -138.0 -170.0 -128.0 -170.0 L 168.0 -170.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 -170.0 L 158.0 -174.5 L 160.0 -170.0 L 158.0 -165.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_frontend_calls_k8s_default_checkoutservice" data-plane="sync">
+<path d="M -168.0 -30.0 L -100.0 -30.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -100.0 -30.0 L -110.0 -34.5 L -108.0 -30.0 L -110.0 -25.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_frontend_calls_k8s_default_adservice" data-plane="sync">
+<path d="M -168.0 -19.5 L -148.0 -19.5 Q -138.0 -19.5 -138.0 -9.5 L -138.0 80.0 Q -138.0 90.0 -128.0 90.0 L -100.0 90.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -100.0 90.0 L -110.0 85.5 L -108.0 90.0 L -110.0 94.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_loadgenerator_calls_k8s_default_frontend" data-plane="sync">
+<path d="M -436.0 76.0 L -430.5 76.0 Q -426.0 76.0 -426.0 71.5 L -426.0 -6.0 Q -426.0 -16.0 -416.0 -16.0 L -368.0 -16.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -368.0 -16.0 L -378.0 -20.5 L -376.0 -16.0 L -378.0 -11.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_default_recommendationservice_calls_k8s_default_productcatalogservice" data-plane="sync">
+<path d="M 100.0 -297.0 L 168.0 -297.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 168.0 -297.0 L 158.0 -301.5 L 160.0 -297.0 L 158.0 -292.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g transform="translate(-668, -397)" data-boundary-header="k8s_ns_default"><rect x="14" y="12" width="264" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/><circle cx="25" cy="24" r="3.2" fill="#64748B"/><text x="34" y="27.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="#1E293B">default<tspan font-weight="400" fill="#64748B"> · Kubernetes Namespace</tspan><tspan font-weight="600" fill="#64748B"> · 13</tspan></text></g>
+<g transform="translate(-636, -86)" data-node-id="k8s_svc_default_frontend_external">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#7C3AED" fill-opacity="0.10" stroke="#7C3AED" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#7C3AED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.4"/><line x1="3.5" y1="9" x2="20.5" y2="9"/><circle cx="6.5" cy="6.8" r="0.8"/><circle cx="9" cy="6.8" r="0.8"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">frontend-external</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">K8s Service (LoadBal…</text>
+</g>
+<g transform="translate(-100, 48)" data-node-id="k8s_default_adservice">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">adservice</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (adservice) (K8s De…</text>
+</g>
+<g transform="translate(168, 162)" data-node-id="k8s_default_cartservice">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">cartservice</text>
+<rect x="14" y="45" width="173" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">C# / .NET (K8s Deployment)</text>
+</g>
+<g transform="translate(-100, -72)" data-node-id="k8s_default_checkoutservice">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3.5 19.5 7.8 19.5 16.2 12 20.5 4.5 16.2 4.5 7.8"/><circle cx="12" cy="12" r="2.6"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">checkoutservice</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Go (K8s Deployment)</text>
+</g>
+<g transform="translate(168, 282)" data-node-id="k8s_default_currencyservice">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">currencyservice</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (currencyservice) (…</text>
+</g>
+<g transform="translate(168, -78)" data-node-id="k8s_default_emailservice">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">emailservice</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (emailservice) (K8s…</text>
+</g>
+<g transform="translate(-368, -72)" data-node-id="k8s_default_frontend">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.4"/><line x1="3.5" y1="9" x2="20.5" y2="9"/><circle cx="6.5" cy="6.8" r="0.8"/><circle cx="9" cy="6.8" r="0.8"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">frontend</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Go (K8s Deployment)</text>
+</g>
+<g transform="translate(-636, 34)" data-node-id="k8s_default_loadgenerator">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">loadgenerator</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (loadgenerator) (K8…</text>
+</g>
+<g transform="translate(168, 42)" data-node-id="k8s_default_paymentservice">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">paymentservice</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (paymentservice) (K…</text>
+</g>
+<g transform="translate(168, -318)" data-node-id="k8s_default_productcatalogservice">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">productcatalogservice</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (productcatalogserv…</text>
+</g>
+<g transform="translate(-100, -339)" data-node-id="k8s_default_recommendationservice">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">recommendationservice</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (recommendationserv…</text>
+</g>
+<g transform="translate(168, -198)" data-node-id="k8s_default_shippingservice">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">shippingservice</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (shippingservice) (…</text>
+</g>
+<g transform="translate(436, 162)" data-node-id="tf_google_redis_instance_redis_cart">
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" transform="translate(0, 2.2)" fill="#0F172A" fill-opacity="0.055"/>
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" fill="#ECFDF5"/>
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" fill="none" stroke="#6EE7B7" stroke-width="1.35" />
+<path d="M 0 13 A 100 13 0 0 0 200 13" fill="none" stroke="#6EE7B7" stroke-width="1.1" stroke-opacity="0.65"/>
+<rect x="11" y="31" width="28" height="28" rx="8.5" fill="#059669" fill-opacity="0.10" stroke="#059669" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(13, 33)" fill="none" stroke="#059669" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3.5 20 8 12 12.5 4 8"/><path d="m4 12 8 4.5 8-4.5M4 16l8 4.5 8-4.5"/></g>
+<text x="121" y="41.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">redis-cart</text>
+<rect x="53" y="49" width="136" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="121" y="61" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">GCP Memorystore Red…</text>
+</g>
+<g data-edge-label-for="rel_k8s_svc_default_frontend_external_routes_to_k8s_default_frontend">
+<rect x="-435.0" y="-54.5" width="66" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="-402.0" y="-40.2" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">port 80</text>
+</g>
+<g data-edge-label-for="rel_k8s_default_cartservice_reads_writes_k8s_default_redis_cart">
+<rect x="375.5" y="193.5" width="53" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="402.0" y="207.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">Redis</text>
+</g>
+<g data-edge-label-for="rel_k8s_default_checkoutservice_calls_k8s_default_currencyservice">
+<rect x="70.0" y="144.5" width="80" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="110.0" y="158.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">gRPC · 6×</text>
+</g>
+<g data-edge-label-for="rel_k8s_default_frontend_calls_k8s_default_currencyservice">
+<rect x="-198.0" y="159.3" width="80" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="-158.0" y="173.6" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">gRPC · 7×</text>
+</g>
+<g data-edge-label-for="rel_k8s_default_loadgenerator_calls_k8s_default_frontend">
+<rect x="-428.1" y="-26.5" width="46" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="-405.1" y="-12.2" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">gRPC</text>
+</g>
+<g data-edge-label-for="rel_k8s_default_recommendationservice_calls_k8s_default_productcatalogservice">
+<rect x="111.0" y="-307.5" width="46" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="134.0" y="-293.2" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">gRPC</text>
+</g>
+</svg>

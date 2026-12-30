@@ -1,6 +1,6 @@
 export { createNaksaMcpServer, type CreateServerOptions } from './server.js';
 export { WorkspaceSandbox } from './sandbox.js';
-export { TOOL_DEFINITIONS, executeTool } from './tools.js';
+export { TOOL_DEFINITIONS, getToolDefinitions, executeTool, type ToolProfile } from './tools.js';
 export * from '@naksa/engine';
 export {
   detectDiagramFormat,

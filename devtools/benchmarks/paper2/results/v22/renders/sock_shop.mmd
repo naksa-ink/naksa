@@ -1,0 +1,75 @@
+flowchart LR
+  subgraph k8s_ns_sock_shop["sock-shop"]
+    front_end["front-end"]
+    catalogue["catalogue"]
+    catalogue_db["catalogue-db"]
+    carts["carts"]
+    orders["orders"]
+    shipping["shipping"]
+    queue_master["queue-master"]
+    payment["payment"]
+    user["user"]
+    user_db["user-db"]
+    rabbitmq[["rabbitmq"]]
+    carts_db[("carts-db")]
+    orders_db[("orders-db")]
+    k8s_sock_shop_session_db[("session-db")]
+  end
+  subgraph k8s_ns_kube_system["kube-system"]
+    kibana["kibana"]
+    k8s_kube_system_monitoring_grafana["monitoring-grafana"]
+    k8s_kube_system_heapster["heapster"]
+    k8s_kube_system_monitoring_influxdb["monitoring-influxdb"]
+    k8s_kube_system_fluentd["fluentd"]
+    elasticsearch[("elasticsearch")]
+  end
+  subgraph k8s_ns_default["default"]
+    alertmanager["alertmanager"]
+  end
+  subgraph k8s_ns_loadtest["loadtest"]
+    k8s_loadtest_load_test["load-test"]
+  end
+  subgraph k8s_ns_monitoring["monitoring"]
+    prometheus["prometheus"]
+    grafana["grafana"]
+    nodeexporter["nodeexporter"]
+    k8s_monitoring_prometheus_deployment["prometheus-deployment"]
+    k8s_monitoring_node_directory_size_metrics["node-directory-size-metrics"]
+    k8s_monitoring_kube_state_metrics["kube-state-metrics"]
+    k8s_monitoring_grafana_core["grafana-core"]
+  end
+  log_server["log-server"]
+  edge_router["edge-router"]
+  user_sim["user-sim"]
+  importer["importer"]
+  tf_aws_instance_ci_sockshop_k8s_master["ci-sockshop-k8s-master (aws_instance)"]
+  tf_aws_instance_ci_sockshop_k8s_node["ci-sockshop-k8s-node (aws_instance)"]
+  tf_aws_security_group_k8s_security_group["md-k8s-security-group"]
+  tf_aws_elb_ci_sockshop_k8s_elb["ci-sockshop-k8s-elb"]
+  kibana --> elasticsearch
+  log_server --> elasticsearch
+  front_end -.-> log_server
+  edge_router -.-> log_server
+  catalogue -.-> log_server
+  catalogue_db -.-> log_server
+  carts -.-> log_server
+  carts_db -.-> log_server
+  orders -.-> log_server
+  orders_db -.-> log_server
+  shipping -.-> log_server
+  queue_master -.-> log_server
+  rabbitmq -.-> log_server
+  payment -.-> log_server
+  user -.-> log_server
+  user_db -.-> log_server
+  user_sim -.-> log_server
+  grafana -.-> prometheus
+  importer -.-> grafana
+  user -->|"MongoDB"| user_db
+  tf_aws_instance_ci_sockshop_k8s_master -.->|"aws_security_group.k8s-security-group.name"| tf_aws_security_group_k8s_security_group
+  tf_aws_instance_ci_sockshop_k8s_node -.->|"aws_security_group.k8s-security-group.name"| tf_aws_security_group_k8s_security_group
+  tf_aws_elb_ci_sockshop_k8s_elb -.->|"aws_instance.ci-sockshop-k8s-node"| tf_aws_instance_ci_sockshop_k8s_node
+  tf_aws_elb_ci_sockshop_k8s_elb -.->|"aws_security_group.k8s-security-group.id"| tf_aws_security_group_k8s_security_group
+  prometheus -->|"port 9090"| k8s_monitoring_prometheus_deployment
+  grafana -->|"port 80"| k8s_monitoring_grafana_core
+  k8s_kube_system_monitoring_grafana -->|"HTTP"| k8s_kube_system_monitoring_influxdb

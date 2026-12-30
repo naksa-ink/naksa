@@ -1,0 +1,113 @@
+direction: right
+log_server: "log-server"
+edge_router: "edge-router"
+user_sim: "user-sim"
+importer: "importer"
+tf_aws_instance_ci_sockshop_k8s_master: "ci-sockshop-k8s-master (aws_instance)"
+tf_aws_instance_ci_sockshop_k8s_node: "ci-sockshop-k8s-node (aws_instance)"
+tf_aws_security_group_k8s_security_group: "md-k8s-security-group" {
+  shape: cloud
+}
+tf_aws_elb_ci_sockshop_k8s_elb: "ci-sockshop-k8s-elb" {
+  shape: cloud
+}
+k8s_ns_sock_shop: "sock-shop" {
+  front_end: "front-end" {
+    shape: hexagon
+  }
+  catalogue: "catalogue" {
+    shape: hexagon
+  }
+  catalogue_db: "catalogue-db" {
+    shape: hexagon
+  }
+  carts: "carts" {
+    shape: hexagon
+  }
+  orders: "orders" {
+    shape: hexagon
+  }
+  shipping: "shipping" {
+    shape: hexagon
+  }
+  queue_master: "queue-master" {
+    shape: hexagon
+  }
+  payment: "payment" {
+    shape: hexagon
+  }
+  user: "user" {
+    shape: hexagon
+  }
+  user_db: "user-db" {
+    shape: hexagon
+  }
+  rabbitmq: "rabbitmq" {
+    shape: queue
+  }
+  carts_db: "carts-db" {
+    shape: cylinder
+  }
+  orders_db: "orders-db" {
+    shape: cylinder
+  }
+  k8s_sock_shop_session_db: "session-db" {
+    shape: cylinder
+  }
+}
+k8s_ns_kube_system: "kube-system" {
+  kibana: "kibana"
+  k8s_kube_system_monitoring_grafana: "monitoring-grafana"
+  k8s_kube_system_heapster: "heapster"
+  k8s_kube_system_monitoring_influxdb: "monitoring-influxdb"
+  k8s_kube_system_fluentd: "fluentd"
+  elasticsearch: "elasticsearch" {
+    shape: cylinder
+  }
+}
+k8s_ns_default: "default" {
+  alertmanager: "alertmanager"
+}
+k8s_ns_loadtest: "loadtest" {
+  k8s_loadtest_load_test: "load-test"
+}
+k8s_ns_monitoring: "monitoring" {
+  prometheus: "prometheus" {
+    shape: hexagon
+  }
+  grafana: "grafana" {
+    shape: hexagon
+  }
+  nodeexporter: "nodeexporter"
+  k8s_monitoring_prometheus_deployment: "prometheus-deployment"
+  k8s_monitoring_node_directory_size_metrics: "node-directory-size-metrics"
+  k8s_monitoring_kube_state_metrics: "kube-state-metrics"
+  k8s_monitoring_grafana_core: "grafana-core"
+}
+k8s_ns_kube_system.kibana -> k8s_ns_kube_system.elasticsearch
+log_server -> k8s_ns_kube_system.elasticsearch
+k8s_ns_sock_shop.front_end -> log_server
+edge_router -> log_server
+k8s_ns_sock_shop.catalogue -> log_server
+k8s_ns_sock_shop.catalogue_db -> log_server
+k8s_ns_sock_shop.carts -> log_server
+k8s_ns_sock_shop.carts_db -> log_server
+k8s_ns_sock_shop.orders -> log_server
+k8s_ns_sock_shop.orders_db -> log_server
+k8s_ns_sock_shop.shipping -> log_server
+k8s_ns_sock_shop.queue_master -> log_server
+k8s_ns_sock_shop.rabbitmq -> log_server
+k8s_ns_sock_shop.payment -> log_server
+k8s_ns_sock_shop.user -> log_server
+k8s_ns_sock_shop.user_db -> log_server
+user_sim -> log_server
+k8s_ns_monitoring.grafana -> k8s_ns_monitoring.prometheus
+importer -> k8s_ns_monitoring.grafana
+k8s_ns_sock_shop.user -> k8s_ns_sock_shop.user_db: "MongoDB"
+tf_aws_instance_ci_sockshop_k8s_master -> tf_aws_security_group_k8s_security_group: "aws_security_group.k8s-security-group.name"
+tf_aws_instance_ci_sockshop_k8s_node -> tf_aws_security_group_k8s_security_group: "aws_security_group.k8s-security-group.name"
+tf_aws_elb_ci_sockshop_k8s_elb -> tf_aws_instance_ci_sockshop_k8s_node: "aws_instance.ci-sockshop-k8s-node"
+tf_aws_elb_ci_sockshop_k8s_elb -> tf_aws_security_group_k8s_security_group: "aws_security_group.k8s-security-group.id"
+k8s_ns_monitoring.prometheus -> k8s_ns_monitoring.k8s_monitoring_prometheus_deployment: "port 9090"
+k8s_ns_monitoring.grafana -> k8s_ns_monitoring.k8s_monitoring_grafana_core: "port 80"
+k8s_ns_kube_system.k8s_kube_system_monitoring_grafana -> k8s_ns_kube_system.k8s_kube_system_monitoring_influxdb: "HTTP"

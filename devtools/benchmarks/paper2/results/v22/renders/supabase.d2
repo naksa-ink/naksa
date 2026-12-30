@@ -1,0 +1,34 @@
+direction: right
+api_gw: "api-gw" {
+  shape: hexagon
+}
+studio: "studio"
+auth: "auth"
+rest: "rest"
+realtime: "realtime"
+storage: "storage"
+imgproxy: "imgproxy"
+functions: "functions"
+supavisor: "supavisor"
+meta: "meta" {
+  shape: cylinder
+}
+db: "db" {
+  shape: cylinder
+}
+studio -> meta: "HTTP"
+api_gw <-> studio: "HTTP"
+api_gw -> auth: "HTTP"
+api_gw -> rest: "HTTP"
+api_gw -> realtime: "HTTP"
+api_gw -> storage: "HTTP"
+api_gw <-> functions: "HTTP"
+api_gw -> meta: "HTTP"
+auth -> db
+rest -> db
+realtime -> db
+storage -> db
+storage -> imgproxy: "HTTP"
+meta -> db
+functions -> db: "PostgreSQL"
+supavisor -> db

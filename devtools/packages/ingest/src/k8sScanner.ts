@@ -6,10 +6,12 @@ import type {
 } from './types.js';
 import {
   canonicalId,
+  canonicalName,
   classifyImage,
   findLineNumber,
+  inferLanguageFromWorkspace,
   makeRelId,
-  parseConnectionUrl,
+  parseServiceEndpointTarget,
   safeReadText,
   type WalkedFile,
 } from './utils.js';
@@ -222,15 +224,32 @@ export function scanKubernetes(files: WalkedFile[]): ScannerOutput {
 
         const primaryImage = images[0] ?? '';
         const classified = classifyImage(primaryImage, name);
+        const inferredLang =
+          classified.kind === 'container' &&
+          (classified.technology === 'Docker Container' ||
+            classified.technology.startsWith('Docker ('))
+            ? inferLanguageFromWorkspace(files, '.', undefined, undefined, name)
+            : undefined;
         const id = `k8s_${canonicalId(`${namespace}_${name}`, 'workload')}`;
 
         const el: IngestedElement = {
           id,
           kind: classified.kind,
           name,
-          technology: primaryImage ? `${classified.technology} (K8s ${k8sKind})` : `K8s ${k8sKind}`,
+          technology: inferredLang
+            ? `${inferredLang} (K8s ${k8sKind})`
+            : primaryImage
+              ? `${classified.technology} (K8s ${k8sKind})`
+              : `K8s ${k8sKind}`,
           parentId: nsId,
-          tags: Array.from(new Set(['k8s', k8sKind.toLowerCase(), ...classified.tags])),
+          tags: Array.from(
+            new Set([
+              'k8s',
+              k8sKind.toLowerCase(),
+              ...classified.tags,
+              ...(k8sKind === 'Job' ? ['ephemeral-init'] : []),
+            ]),
+          ),
           confidence: 0.95,
           source: { scanner: 'k8s', file: file.relPath, ...(line ? { line } : {}) },
           metadata: {
@@ -349,19 +368,61 @@ export function scanKubernetes(files: WalkedFile[]): ScannerOutput {
     relationships.push(rel);
   };
 
-  // 1. Ingress -> Service
+  // Coalesce 1-to-1 ClusterIP/NodePort K8s Services that share the exact canonical name of their
+  // backing Workload (Deployment/StatefulSet) in the same namespace so `redis-cart` or `cartservice`
+  // is not rendered twice as twin boxes, while distinct external LoadBalancer services (e.g. `frontend-external`) remain separate.
+  const coalescedServiceToWorkload = new Map<string, string>();
+  for (const svc of services) {
+    const matchingWls = workloads.filter(
+      (wl) => wl.namespace === svc.namespace && selectorMatchesLabels(svc.selector, wl.labels),
+    );
+    if (
+      matchingWls.length === 1 &&
+      canonicalName(matchingWls[0].name) === canonicalName(svc.name)
+    ) {
+      const wl = matchingWls[0];
+      coalescedServiceToWorkload.set(svc.id, wl.id);
+      const wlEl = elementById.get(wl.id);
+      const svcEl = elementById.get(svc.id);
+      if (wlEl && svcEl) {
+        if (svc.ports.length > 0) {
+          wlEl.metadata = { ...(wlEl.metadata ?? {}), servicePorts: svc.ports };
+        }
+        const idx = elements.indexOf(svcEl);
+        if (idx >= 0) elements.splice(idx, 1);
+        elementById.delete(svc.id);
+      }
+    }
+  }
+
+  const resolveServiceTargetId = (svc: ParsedService | undefined): string | undefined => {
+    if (!svc) return undefined;
+    return coalescedServiceToWorkload.get(svc.id) ?? svc.id;
+  };
+
+  // 1. Ingress -> Service (or coalesced Workload)
   const svcByNsName = new Map<string, ParsedService>();
+  const svcByNsCanon = new Map<string, ParsedService>();
   for (const svc of services) {
     svcByNsName.set(`${svc.namespace}/${svc.name}`, svc);
+    svcByNsCanon.set(`${svc.namespace}/${canonicalName(svc.name)}`, svc);
   }
+  const wlByNsCanon = new Map<string, ParsedWorkload>();
+  for (const wl of workloads) {
+    wlByNsCanon.set(`${wl.namespace}/${canonicalName(wl.name)}`, wl);
+  }
+
   for (const ing of ingresses) {
     for (const backendSvc of ing.backendServices) {
-      const target = svcByNsName.get(`${ing.namespace}/${backendSvc}`);
-      if (!target) continue;
+      const targetSvc =
+        svcByNsName.get(`${ing.namespace}/${backendSvc}`) ??
+        svcByNsCanon.get(`${ing.namespace}/${canonicalName(backendSvc)}`);
+      const targetId = resolveServiceTargetId(targetSvc);
+      if (!targetId) continue;
       addRel({
-        id: makeRelId(ing.id, 'routes_to', target.id),
+        id: makeRelId(ing.id, 'routes_to', targetId),
         fromId: ing.id,
-        toId: target.id,
+        toId: targetId,
         kind: 'routes_to',
         label: ing.hosts[0] ? `HTTP (${ing.hosts[0]})` : 'HTTP',
         protocol: 'HTTP',
@@ -371,8 +432,9 @@ export function scanKubernetes(files: WalkedFile[]): ScannerOutput {
     }
   }
 
-  // 2. Service -> Deployment / StatefulSet via selector matching
+  // 2. Remaining non-coalesced Service -> Deployment / StatefulSet via selector matching
   for (const svc of services) {
+    if (coalescedServiceToWorkload.has(svc.id)) continue;
     for (const wl of workloads) {
       if (wl.namespace !== svc.namespace) continue;
       if (selectorMatchesLabels(svc.selector, wl.labels)) {
@@ -389,7 +451,7 @@ export function scanKubernetes(files: WalkedFile[]): ScannerOutput {
     }
   }
 
-  // 3. Workload -> PVC & env URLs to sibling K8s Services
+  // 3. Workload -> PVC & env URLs / host:port endpoints to sibling K8s Services or Workloads
   for (const wl of workloads) {
     for (const claim of wl.pvcClaims) {
       const pvcId = pvcsByNsName.get(`${wl.namespace}/${claim}`);
@@ -406,12 +468,19 @@ export function scanKubernetes(files: WalkedFile[]): ScannerOutput {
     }
 
     for (const { envKey, value } of wl.envUrls) {
-      const parsed = parseConnectionUrl(value);
+      const parsed = parseServiceEndpointTarget(value, envKey);
       if (!parsed || !parsed.host) continue;
-      const hostShort = parsed.host.split('.')[0];
-      const targetSvc = svcByNsName.get(`${wl.namespace}/${hostShort}`);
-      const targetWl = workloads.find((w) => w.namespace === wl.namespace && w.name === hostShort);
-      const targetId = targetSvc?.id ?? targetWl?.id;
+      const hostParts = parsed.host.split('.');
+      const hostShort = hostParts[0];
+      const targetNs = hostParts.length >= 2 && namespaceIds.has(hostParts[1]) ? hostParts[1] : wl.namespace;
+      const canonHost = canonicalName(hostShort);
+      const targetSvc =
+        svcByNsName.get(`${targetNs}/${hostShort}`) ??
+        svcByNsCanon.get(`${targetNs}/${canonHost}`);
+      const targetWl =
+        workloads.find((w) => w.namespace === targetNs && w.name === hostShort) ??
+        wlByNsCanon.get(`${targetNs}/${canonHost}`);
+      const targetId = resolveServiceTargetId(targetSvc) ?? targetWl?.id;
       if (!targetId) continue;
 
       const targetEl = elementById.get(targetId);
@@ -427,7 +496,7 @@ export function scanKubernetes(files: WalkedFile[]): ScannerOutput {
         fromId: wl.id,
         toId: targetId,
         kind: relKind,
-        label: envKey,
+        label: parsed.protocol ?? envKey,
         ...(parsed.protocol ? { protocol: parsed.protocol } : {}),
         confidence: 0.88,
         source: { scanner: 'k8s', file: wl.file, ...(wl.line ? { line: wl.line } : {}) },

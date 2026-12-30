@@ -30,7 +30,7 @@ export type ArchitectureViewKind =
   | 'data_flow'
   | 'custom';
 
-export type LayoutAlgorithm = 'auto' | 'elk' | 'sugiyama' | 'radial' | 'grid' | 'sequence';
+export type LayoutAlgorithm = 'auto' | 'stratified' | 'elk' | 'sugiyama' | 'radial' | 'grid' | 'sequence';
 
 export interface ModelElement {
   id: string;

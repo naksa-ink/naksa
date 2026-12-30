@@ -1,5 +1,6 @@
 import * as path from 'node:path';
 import type {
+  CodeGranularity,
   IngestedElement,
   IngestedElementKind,
   IngestedRelationship,
@@ -13,6 +14,7 @@ import {
   safeReadText,
   type WalkedFile,
 } from './utils.js';
+import { recoverInternalModuleArchitecture } from './moduleRecovery.js';
 
 interface ServicePackage {
   id: string;
@@ -182,7 +184,11 @@ function formatTechnology(pkg: ServicePackage): string {
   return langLabel;
 }
 
-export function scanCodebase(files: WalkedFile[]): ScannerOutput {
+export function scanCodebase(
+  files: WalkedFile[],
+  opts: { granularity?: CodeGranularity } = {},
+): ScannerOutput {
+  const granularity: CodeGranularity = opts.granularity ?? 'auto';
   const elements: IngestedElement[] = [];
   const relationships: IngestedRelationship[] = [];
   const filesScanned: string[] = [];
@@ -369,7 +375,29 @@ export function scanCodebase(files: WalkedFile[]): ScannerOutput {
     }
   }
 
-  // Sort package dirs deepest-first so nested files map to their nearest package
+  // When granularity === 'module', OR when granularity === 'auto' on a single-package / 2-package repository
+  // with >= 4 source files, package-manifest-only scanning produces a useless 1-box / 0-edge diagram.
+  // Activate Frontier File-Import AST + Louvain/Leiden Modularity + LAR Layered Architecture Recovery!
+  const nonDockerPackages = Array.from(packagesByDir.values()).filter((p) => p.language !== 'docker');
+  const codeFileCount = files.filter((f) => SOURCE_EXTS.has(path.extname(f.relPath).toLowerCase())).length;
+  const shouldRecoverModules =
+    granularity === 'module' ||
+    (granularity === 'auto' &&
+      packagesByDir.size <= 2 &&
+      nonDockerPackages.length <= 2 &&
+      codeFileCount >= 4);
+  if (shouldRecoverModules) {
+    const recovered = recoverInternalModuleArchitecture(files);
+    if (recovered.elements.length >= 2) {
+      return {
+        scanner: 'code',
+        elements: recovered.elements,
+        relationships: recovered.relationships,
+        filesScanned: Array.from(new Set([...filesScanned, ...recovered.filesScanned])),
+        warnings,
+      };
+    }
+  }
   const sortedPackages = Array.from(packagesByDir.values()).sort((a, b) => b.dir.length - a.dir.length);
 
   // Phase 2: Scan source files scoped to nearest service package

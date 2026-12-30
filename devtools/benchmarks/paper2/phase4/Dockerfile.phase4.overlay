@@ -1,0 +1,5 @@
+FROM us-central1-docker.pkg.dev/project-b696c0c8-7e97-4763-8bd/nexus-repo/naksa-paper2-phase4:v1
+WORKDIR /app
+COPY benchmarks /app/benchmarks
+RUN chmod +x /app/benchmarks/paper2/phase4/entrypoint_phase4.sh
+ENTRYPOINT ["/app/benchmarks/paper2/phase4/entrypoint_phase4.sh"]

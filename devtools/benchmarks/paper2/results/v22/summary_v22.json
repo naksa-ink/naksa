@@ -1,0 +1,611 @@
+{
+  "agentProtocol": {
+    "scenario": "6-turn enterprise commerce architecture evolution (author-written)",
+    "turns": 6,
+    "modelCalls": 0,
+    "finalNodeIdsMatch": true,
+    "schemas": {
+      "full": {
+        "toolCount": 27,
+        "bytes": 19738,
+        "o200k_base": 4690,
+        "cl100k_base": 4593
+      },
+      "core": {
+        "toolCount": 6,
+        "bytes": 2914,
+        "o200k_base": 776,
+        "cl100k_base": 762
+      },
+      "core_vs_full_reduction_o200k": 0.8345
+    },
+    "editRequestTotals": {
+      "patch": {
+        "o200k_base": 246,
+        "cl100k_base": 240
+      },
+      "jsonOps": {
+        "o200k_base": 483,
+        "cl100k_base": 474
+      },
+      "mermaidDiff": {
+        "o200k_base": 559,
+        "cl100k_base": 563
+      },
+      "d2Diff": {
+        "o200k_base": 678,
+        "cl100k_base": 682
+      },
+      "mermaidFull": {
+        "o200k_base": 1720,
+        "cl100k_base": 1737
+      },
+      "d2Full": {
+        "o200k_base": 1965,
+        "cl100k_base": 2028
+      }
+    },
+    "editRequestPerTurn": {
+      "patch": [
+        {
+          "o200k_base": 42,
+          "cl100k_base": 41
+        },
+        {
+          "o200k_base": 38,
+          "cl100k_base": 37
+        },
+        {
+          "o200k_base": 45,
+          "cl100k_base": 45
+        },
+        {
+          "o200k_base": 40,
+          "cl100k_base": 40
+        },
+        {
+          "o200k_base": 32,
+          "cl100k_base": 31
+        },
+        {
+          "o200k_base": 49,
+          "cl100k_base": 46
+        }
+      ],
+      "jsonOps": [
+        {
+          "o200k_base": 78,
+          "cl100k_base": 76
+        },
+        {
+          "o200k_base": 84,
+          "cl100k_base": 82
+        },
+        {
+          "o200k_base": 96,
+          "cl100k_base": 95
+        },
+        {
+          "o200k_base": 60,
+          "cl100k_base": 59
+        },
+        {
+          "o200k_base": 61,
+          "cl100k_base": 59
+        },
+        {
+          "o200k_base": 104,
+          "cl100k_base": 103
+        }
+      ],
+      "mermaidDiff": [
+        {
+          "o200k_base": 82,
+          "cl100k_base": 83
+        },
+        {
+          "o200k_base": 89,
+          "cl100k_base": 88
+        },
+        {
+          "o200k_base": 96,
+          "cl100k_base": 96
+        },
+        {
+          "o200k_base": 124,
+          "cl100k_base": 127
+        },
+        {
+          "o200k_base": 86,
+          "cl100k_base": 87
+        },
+        {
+          "o200k_base": 82,
+          "cl100k_base": 82
+        }
+      ],
+      "d2Diff": [
+        {
+          "o200k_base": 105,
+          "cl100k_base": 105
+        },
+        {
+          "o200k_base": 107,
+          "cl100k_base": 107
+        },
+        {
+          "o200k_base": 118,
+          "cl100k_base": 119
+        },
+        {
+          "o200k_base": 115,
+          "cl100k_base": 117
+        },
+        {
+          "o200k_base": 118,
+          "cl100k_base": 119
+        },
+        {
+          "o200k_base": 115,
+          "cl100k_base": 115
+        }
+      ],
+      "mermaidFull": [
+        {
+          "o200k_base": 216,
+          "cl100k_base": 219
+        },
+        {
+          "o200k_base": 246,
+          "cl100k_base": 248
+        },
+        {
+          "o200k_base": 279,
+          "cl100k_base": 282
+        },
+        {
+          "o200k_base": 297,
+          "cl100k_base": 300
+        },
+        {
+          "o200k_base": 318,
+          "cl100k_base": 321
+        },
+        {
+          "o200k_base": 364,
+          "cl100k_base": 367
+        }
+      ],
+      "d2Full": [
+        {
+          "o200k_base": 237,
+          "cl100k_base": 246
+        },
+        {
+          "o200k_base": 274,
+          "cl100k_base": 284
+        },
+        {
+          "o200k_base": 315,
+          "cl100k_base": 326
+        },
+        {
+          "o200k_base": 336,
+          "cl100k_base": 347
+        },
+        {
+          "o200k_base": 368,
+          "cl100k_base": 379
+        },
+        {
+          "o200k_base": 435,
+          "cl100k_base": 446
+        }
+      ]
+    },
+    "toolResponseTotals": {
+      "patch": {
+        "o200k_base": 873,
+        "cl100k_base": 873
+      },
+      "jsonOps": {
+        "o200k_base": 873,
+        "cl100k_base": 873
+      }
+    },
+    "sessionTotals": {
+      "patch_core_uncached": {
+        "o200k_base": 5775,
+        "cl100k_base": 5685
+      },
+      "jsonOps_core_uncached": {
+        "o200k_base": 6012,
+        "cl100k_base": 5919
+      },
+      "patch_full_uncached": {
+        "o200k_base": 29259,
+        "cl100k_base": 28671
+      },
+      "jsonOps_full_uncached": {
+        "o200k_base": 29496,
+        "cl100k_base": 28905
+      },
+      "mermaidDiff_no_schema_no_response": {
+        "o200k_base": 559,
+        "cl100k_base": 563
+      },
+      "d2Diff_no_schema_no_response": {
+        "o200k_base": 678,
+        "cl100k_base": 682
+      },
+      "mermaidFull_no_schema_no_response": {
+        "o200k_base": 1720,
+        "cl100k_base": 1737
+      },
+      "d2Full_no_schema_no_response": {
+        "o200k_base": 1965,
+        "cl100k_base": 2028
+      }
+    },
+    "ratios_o200k": {
+      "patch_vs_mermaidDiff_request": 0.44,
+      "patch_vs_d2Diff_request": 0.363,
+      "patch_vs_jsonOps_request": 0.509,
+      "patch_vs_mermaidFull_request": 0.143,
+      "patch_core_session_vs_mermaidDiff_session": 10.331,
+      "patch_core_session_vs_mermaidFull_session": 3.358
+    },
+    "per_turn_uncached_mean_o200k": {
+      "patch_core": 962.5,
+      "mermaidDiff_no_schema": 93.2
+    },
+    "patch_core_ever_cheaper_than_mermaidDiff_uncached": false
+  },
+  "ossGeometry": {
+    "manifest": {
+      "generatedBy": "benchmarks/paper2/v22/run_v22_oss_geometry.mjs",
+      "repeats": 5,
+      "warmupRunsPerEngine": 1,
+      "os": "Darwin 25.5.0 arm64",
+      "cpu": "Apple M3 Pro",
+      "ramGiB": 18,
+      "node": "v24.13.1",
+      "mermaid": "11.17.2",
+      "d2": "v0.12.1",
+      "playwrightChromium": "159.0.8154.6",
+      "naksaMcpVersion": "2.2.0",
+      "auditNote": "Identical Chromium getPointAtLength audit for all engines. Crossings exclude pairs sharing a terminal within 22/18 px. Mermaid/D2 input is generated from the Naksa ingest graph, not hand-authored."
+    },
+    "rows": [
+      {
+        "repoId": "otel_demo",
+        "leafNodes": 28,
+        "edges": 59,
+        "pin": "a062719f847b",
+        "naksa_wires": {
+          "crossings": 55,
+          "boxHits": 0,
+          "aspect": 1.31,
+          "paths": 59,
+          "medianMs": 241.5,
+          "minMs": 236.1,
+          "maxMs": 250.9,
+          "waypoints": "59/59",
+          "internalScore": 75.3
+        },
+        "naksa_badges": {
+          "crossings": 5,
+          "boxHits": 0,
+          "aspect": 1.13,
+          "paths": 36,
+          "medianMs": 128.1,
+          "minMs": 127.3,
+          "maxMs": 128.4,
+          "waypoints": "36/36",
+          "internalScore": 96.5,
+          "edgesDrawn": 36,
+          "edgesTotal": 59
+        },
+        "mermaid": {
+          "crossings": 100,
+          "boxHits": 20,
+          "aspect": 1.24,
+          "paths": 59,
+          "medianMs": 67.8,
+          "minMs": 67.6,
+          "maxMs": 72.3
+        },
+        "d2_dagre": {
+          "crossings": 110,
+          "boxHits": 20,
+          "aspect": 1.13,
+          "paths": 59,
+          "medianMs": 25.4,
+          "minMs": 24.4,
+          "maxMs": 26.2
+        },
+        "d2_elk": {
+          "crossings": 79,
+          "boxHits": 0,
+          "aspect": 1.3,
+          "paths": 59,
+          "medianMs": 30.1,
+          "minMs": 27,
+          "maxMs": 31.1
+        },
+        "naksa_wires_vs_best_other": {
+          "bestOther": "d2_elk",
+          "bestOtherCrossings": 79,
+          "outcome": "win"
+        }
+      },
+      {
+        "repoId": "online_boutique",
+        "leafNodes": 13,
+        "edges": 17,
+        "pin": "097f332bca59",
+        "naksa_wires": {
+          "crossings": 2,
+          "boxHits": 0,
+          "aspect": 1.61,
+          "paths": 17,
+          "medianMs": 24.4,
+          "minMs": 20.1,
+          "maxMs": 27.1,
+          "waypoints": "17/17",
+          "internalScore": 96.2
+        },
+        "naksa_badges": null,
+        "mermaid": {
+          "crossings": 5,
+          "boxHits": 0,
+          "aspect": 2.04,
+          "paths": 17,
+          "medianMs": 31,
+          "minMs": 30.6,
+          "maxMs": 31.1
+        },
+        "d2_dagre": {
+          "crossings": 3,
+          "boxHits": 2,
+          "aspect": 1.63,
+          "paths": 17,
+          "medianMs": 22.9,
+          "minMs": 22.8,
+          "maxMs": 23.9
+        },
+        "d2_elk": {
+          "crossings": 2,
+          "boxHits": 0,
+          "aspect": 2.3,
+          "paths": 17,
+          "medianMs": 23.9,
+          "minMs": 23.5,
+          "maxMs": 25.2
+        },
+        "naksa_wires_vs_best_other": {
+          "bestOther": "d2_elk",
+          "bestOtherCrossings": 2,
+          "outcome": "tie"
+        }
+      },
+      {
+        "repoId": "supabase",
+        "leafNodes": 11,
+        "edges": 16,
+        "pin": "a36b6298c119",
+        "naksa_wires": {
+          "crossings": 0,
+          "boxHits": 0,
+          "aspect": 1.35,
+          "paths": 16,
+          "medianMs": 12.7,
+          "minMs": 11.8,
+          "maxMs": 13.5,
+          "waypoints": "16/16",
+          "internalScore": 100
+        },
+        "naksa_badges": null,
+        "mermaid": {
+          "crossings": 2,
+          "boxHits": 0,
+          "aspect": 1.1,
+          "paths": 16,
+          "medianMs": 25.7,
+          "minMs": 25.5,
+          "maxMs": 26.6
+        },
+        "d2_dagre": {
+          "crossings": 2,
+          "boxHits": 0,
+          "aspect": 1.07,
+          "paths": 16,
+          "medianMs": 21.9,
+          "minMs": 21.7,
+          "maxMs": 24.1
+        },
+        "d2_elk": {
+          "crossings": 0,
+          "boxHits": 0,
+          "aspect": 1.64,
+          "paths": 16,
+          "medianMs": 22,
+          "minMs": 21.8,
+          "maxMs": 23.4
+        },
+        "naksa_wires_vs_best_other": {
+          "bestOther": "d2_elk",
+          "bestOtherCrossings": 0,
+          "outcome": "tie"
+        }
+      },
+      {
+        "repoId": "sock_shop",
+        "leafNodes": 37,
+        "edges": 27,
+        "pin": "9dff06fae498",
+        "naksa_wires": {
+          "crossings": 0,
+          "boxHits": 0,
+          "aspect": 1.36,
+          "paths": 27,
+          "medianMs": 114.4,
+          "minMs": 112,
+          "maxMs": 115.3,
+          "waypoints": "27/27",
+          "internalScore": 100
+        },
+        "naksa_badges": {
+          "crossings": 0,
+          "boxHits": 0,
+          "aspect": 1.87,
+          "paths": 12,
+          "medianMs": 17.8,
+          "minMs": 17.5,
+          "maxMs": 18.1,
+          "waypoints": "12/12",
+          "internalScore": 100,
+          "edgesDrawn": 12,
+          "edgesTotal": 27
+        },
+        "mermaid": {
+          "crossings": 0,
+          "boxHits": 0,
+          "aspect": 1.65,
+          "paths": 27,
+          "medianMs": 63.4,
+          "minMs": 62.2,
+          "maxMs": 69
+        },
+        "d2_dagre": {
+          "crossings": 1,
+          "boxHits": 0,
+          "aspect": 1.16,
+          "paths": 27,
+          "medianMs": 24.4,
+          "minMs": 24.1,
+          "maxMs": 24.6
+        },
+        "d2_elk": {
+          "crossings": 0,
+          "boxHits": 0,
+          "aspect": 1.66,
+          "paths": 27,
+          "medianMs": 25.5,
+          "minMs": 24.1,
+          "maxMs": 28.4
+        },
+        "naksa_wires_vs_best_other": {
+          "bestOther": "mermaid",
+          "bestOtherCrossings": 0,
+          "outcome": "tie"
+        }
+      },
+      {
+        "repoId": "otel_frontend",
+        "leafNodes": 10,
+        "edges": 20,
+        "pin": "a062719f847b",
+        "naksa_wires": {
+          "crossings": 4,
+          "boxHits": 0,
+          "aspect": 4.33,
+          "paths": 20,
+          "medianMs": 226.4,
+          "minMs": 223.6,
+          "maxMs": 263.9,
+          "waypoints": "20/20",
+          "internalScore": 83.9
+        },
+        "naksa_badges": null,
+        "mermaid": {
+          "crossings": 12,
+          "boxHits": 0,
+          "aspect": 2.82,
+          "paths": 20,
+          "medianMs": 30.8,
+          "minMs": 30.7,
+          "maxMs": 31.9
+        },
+        "d2_dagre": {
+          "crossings": 12,
+          "boxHits": 0,
+          "aspect": 2.73,
+          "paths": 20,
+          "medianMs": 24,
+          "minMs": 22.9,
+          "maxMs": 24.9
+        },
+        "d2_elk": {
+          "crossings": 7,
+          "boxHits": 0,
+          "aspect": 3.22,
+          "paths": 20,
+          "medianMs": 28.2,
+          "minMs": 23.6,
+          "maxMs": 28.8
+        },
+        "naksa_wires_vs_best_other": {
+          "bestOther": "d2_elk",
+          "bestOtherCrossings": 7,
+          "outcome": "win"
+        }
+      },
+      {
+        "repoId": "naksa_engine",
+        "leafNodes": 6,
+        "edges": 12,
+        "pin": "sha256:ddbfb",
+        "naksa_wires": {
+          "crossings": 3,
+          "boxHits": 0,
+          "aspect": 2.65,
+          "paths": 12,
+          "medianMs": 99.5,
+          "minMs": 98.7,
+          "maxMs": 110,
+          "waypoints": "12/12",
+          "internalScore": 83.9
+        },
+        "naksa_badges": null,
+        "mermaid": {
+          "crossings": 3,
+          "boxHits": 0,
+          "aspect": 3.9,
+          "paths": 12,
+          "medianMs": 23.3,
+          "minMs": 22.8,
+          "maxMs": 24.1
+        },
+        "d2_dagre": {
+          "crossings": 2,
+          "boxHits": 0,
+          "aspect": 1.37,
+          "paths": 12,
+          "medianMs": 22.7,
+          "minMs": 22.6,
+          "maxMs": 24.7
+        },
+        "d2_elk": {
+          "crossings": 1,
+          "boxHits": 0,
+          "aspect": 1.82,
+          "paths": 12,
+          "medianMs": 22.8,
+          "minMs": 22.5,
+          "maxMs": 23.7
+        },
+        "naksa_wires_vs_best_other": {
+          "bestOther": "d2_elk",
+          "bestOtherCrossings": 1,
+          "outcome": "loss"
+        }
+      }
+    ],
+    "outcomeCounts": {
+      "win": 2,
+      "tie": 3,
+      "loss": 1
+    }
+  }
+}

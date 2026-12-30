@@ -278,9 +278,156 @@ export function classifyImage(image: string, serviceName?: string): ImageClassif
 
   return {
     kind: 'container',
-    technology: image ? `Docker (${image.split(':')[0]})` : 'Docker Container',
+    technology:
+      image && !image.includes('${')
+        ? `Docker (${image.split(':')[0].split('/').slice(-2).join('/')})`
+        : 'Docker Container',
     tags: ['service'],
   };
+}
+
+const DOTENV_FILE_RE = /^\.env(?:\.(?:example|defaults|sample|template|local|production))?$/i;
+
+export function parseDotEnvContent(content: string): Record<string, string> {
+  const vars: Record<string, string> = {};
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const cleaned = line.startsWith('export ') ? line.slice(7).trim() : line;
+    const eq = cleaned.indexOf('=');
+    if (eq <= 0) continue;
+    const key = cleaned.slice(0, eq).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
+    let val = cleaned.slice(eq + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    } else {
+      const hashIdx = val.indexOf(' #');
+      if (hashIdx >= 0) val = val.slice(0, hashIdx).trim();
+    }
+    vars[key] = val;
+  }
+  return vars;
+}
+
+export function interpolateEnvVars(raw: string, envVars: Record<string, string>): string {
+  let cur = raw;
+  for (let pass = 0; pass < 4; pass++) {
+    if (!cur.includes('$')) break;
+    const next = cur
+      .replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*)|-([^}]*))?\}/g, (full, name: string, defColon?: string, defPlain?: string) => {
+        const rawV = envVars[name];
+        const v = rawV !== undefined && !rawV.includes(`\${${name}`) ? rawV : undefined;
+        if (v !== undefined && v !== '') return v;
+        if (defColon !== undefined) return defColon;
+        if (v !== undefined) return v;
+        if (defPlain !== undefined) return defPlain;
+        return full;
+      })
+      .replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g, (full, name: string) =>
+        envVars[name] !== undefined && !envVars[name].includes(`$${name}`) ? envVars[name] : full,
+      );
+    if (next === cur) break;
+    cur = next;
+  }
+  return cur;
+}
+
+export function loadScopedDotEnv(files: WalkedFile[], targetDirPosix: string): Record<string, string> {
+  const normDir = targetDirPosix === '.' ? '' : targetDirPosix.replace(/\/+$/, '');
+  const ancestorDirs = new Set<string>(['']);
+  if (normDir) {
+    const parts = normDir.split('/');
+    let acc = '';
+    for (const p of parts) {
+      acc = acc ? `${acc}/${p}` : p;
+      ancestorDirs.add(acc);
+    }
+  }
+  const envFiles = files
+    .filter((f) => {
+      const base = path.posix.basename(f.relPath);
+      if (!DOTENV_FILE_RE.test(base)) return false;
+      const d = path.posix.dirname(f.relPath);
+      return ancestorDirs.has(d === '.' ? '' : d);
+    })
+    .sort((a, b) => {
+      // Load `.env.example` / `.env.defaults` first so concrete `.env` overrides them
+      const aExact = path.posix.basename(a.relPath).toLowerCase() === '.env' ? 1 : 0;
+      const bExact = path.posix.basename(b.relPath).toLowerCase() === '.env' ? 1 : 0;
+      return aExact - bExact || a.relPath.length - b.relPath.length;
+    });
+
+  const merged: Record<string, string> = {};
+  for (const ef of envFiles) {
+    const txt = safeReadText(ef.absPath);
+    if (!txt) continue;
+    Object.assign(merged, parseDotEnvContent(txt));
+  }
+  for (let pass = 0; pass < 3; pass++) {
+    for (const k of Object.keys(merged)) {
+      merged[k] = interpolateEnvVars(merged[k], merged);
+    }
+  }
+  return merged;
+}
+
+export function inferLanguageFromWorkspace(
+  files: WalkedFile[],
+  baseDirPosix: string,
+  buildContext?: string,
+  dockerfile?: string,
+  serviceName?: string,
+): string | undefined {
+  const prefixes: string[] = [];
+  const normBase = baseDirPosix === '.' ? '' : baseDirPosix.replace(/\/+$/, '');
+  const resolveRel = (p: string) => {
+    const clean = p.replace(/^\.\//, '').replace(/\/+$/, '');
+    return normBase ? `${normBase}/${clean}` : clean;
+  };
+  if (dockerfile) {
+    const dfDir = path.posix.dirname(resolveRel(dockerfile));
+    if (dfDir && dfDir !== '.') prefixes.push(dfDir);
+  }
+  if (buildContext && buildContext !== '.') {
+    prefixes.push(resolveRel(buildContext));
+  }
+  if (serviceName) {
+    const slug = serviceName.toLowerCase();
+    prefixes.push(resolveRel(`src/${slug}`), resolveRel(`src/${slug.replace(/_/g, '-')}`), resolveRel(slug));
+  }
+
+  const extCounts = new Map<string, number>();
+  for (const pref of prefixes) {
+    if (!pref) continue;
+    const prefixSlash = `${pref}/`;
+    for (const f of files) {
+      if (!f.relPath.startsWith(prefixSlash)) continue;
+      const base = path.posix.basename(f.relPath).toLowerCase();
+      if (base === 'go.mod' || base.endsWith('.go')) extCounts.set('Go', (extCounts.get('Go') ?? 0) + 3);
+      else if (base === 'cargo.toml' || base.endsWith('.rs')) extCounts.set('Rust', (extCounts.get('Rust') ?? 0) + 3);
+      else if (base.endsWith('.csproj') || base.endsWith('.cs')) extCounts.set('C# / .NET', (extCounts.get('C# / .NET') ?? 0) + 3);
+      else if (base.endsWith('.kt')) extCounts.set('Kotlin / JVM', (extCounts.get('Kotlin / JVM') ?? 0) + 3);
+      else if (base === 'pom.xml' || base.endsWith('.gradle') || base.endsWith('.java')) extCounts.set('Java', (extCounts.get('Java') ?? 0) + 2);
+      else if (base === 'requirements.txt' || base === 'pyproject.toml' || base.endsWith('.py')) extCounts.set('Python', (extCounts.get('Python') ?? 0) + 2);
+      else if (base.endsWith('.ts') || base.endsWith('.tsx')) extCounts.set('TypeScript / Node', (extCounts.get('TypeScript / Node') ?? 0) + 2);
+      else if (base.endsWith('.js') || base.endsWith('.mjs')) extCounts.set('Node.js', (extCounts.get('Node.js') ?? 0) + 1);
+      else if (base === 'composer.json' || base.endsWith('.php')) extCounts.set('PHP', (extCounts.get('PHP') ?? 0) + 3);
+      else if (base === 'gemfile' || base.endsWith('.rb')) extCounts.set('Ruby', (extCounts.get('Ruby') ?? 0) + 3);
+      else if (base === 'cmakelists.txt' || base.endsWith('.cpp') || base.endsWith('.cc')) extCounts.set('C++', (extCounts.get('C++') ?? 0) + 3);
+    }
+    if (extCounts.size > 0) break;
+  }
+
+  let bestTech: string | undefined;
+  let bestScore = 0;
+  for (const [tech, sc] of extCounts.entries()) {
+    if (sc > bestScore) {
+      bestScore = sc;
+      bestTech = tech;
+    }
+  }
+  return bestTech;
 }
 
 export interface ParsedUrlTarget {
@@ -347,6 +494,85 @@ export function parseConnectionUrl(rawVal: string): ParsedUrlTarget | null {
   }
 
   return { protocol: scheme.toUpperCase(), host, port, relKind: 'calls' };
+}
+
+/**
+ * Parses full URLs, `host:port` gRPC/TCP endpoints (`cartservice:7070`, `redis-cart:6379`),
+ * or bare service hostnames on endpoint env keys (`POSTGRES_HOST=db`, `FLAGD_HOST=flagd`).
+ * Marks `schemeExplicit: false` when matched without a `scheme://` prefix so callers only
+ * bind known workspace services and never invent noisy external nodes from arbitrary strings.
+ */
+export function parseServiceEndpointTarget(
+  rawVal: string,
+  envKey: string,
+): (ParsedUrlTarget & { schemeExplicit: boolean }) | null {
+  const urlParsed = parseConnectionUrl(rawVal);
+  if (urlParsed && urlParsed.host) {
+    return { ...urlParsed, schemeExplicit: true };
+  }
+
+  let val = rawVal.trim();
+  const interpMatch = /^\$\{[A-Za-z0-9_]+:-([^}]+)\}$/.exec(val);
+  if (interpMatch) val = interpMatch[1].trim();
+  if (!val || val.includes('${') || val.includes(' ') || val.startsWith('/')) return null;
+
+  // Handle comma-separated broker lists like `kafka:9092,kafka2:9092` -> take primary host:port
+  const firstToken = val.split(',')[0].trim();
+  const keyUpper = envKey.toUpperCase();
+
+  const inferFromPortOrKey = (hostRaw: string, port?: string): (ParsedUrlTarget & { schemeExplicit: boolean }) => {
+    const host = hostRaw.toLowerCase();
+    if (port === '5432' || /POSTGRES|PG_|PGHOST/.test(keyUpper)) {
+      return { protocol: 'PostgreSQL', host, port, inferredKind: 'database', inferredTech: 'PostgreSQL', relKind: 'reads_writes', schemeExplicit: false };
+    }
+    if (port === '6379' || /REDIS|VALKEY/.test(keyUpper)) {
+      return { protocol: 'Redis', host, port, inferredKind: 'database', inferredTech: 'Redis', relKind: 'reads_writes', schemeExplicit: false };
+    }
+    if (port === '27017' || /MONGO/.test(keyUpper)) {
+      return { protocol: 'MongoDB', host, port, inferredKind: 'database', inferredTech: 'MongoDB', relKind: 'reads_writes', schemeExplicit: false };
+    }
+    if (port === '3306' || /MYSQL|MARIADB/.test(keyUpper)) {
+      return { protocol: 'MySQL', host, port, inferredKind: 'database', inferredTech: 'MySQL', relKind: 'reads_writes', schemeExplicit: false };
+    }
+    if (port === '9092' || port === '9093' || /KAFKA/.test(keyUpper)) {
+      return { protocol: 'Kafka', host, port, inferredKind: 'queue', inferredTech: 'Apache Kafka', relKind: 'publishes', schemeExplicit: false };
+    }
+    if (port === '5672' || /RABBIT|AMQP/.test(keyUpper)) {
+      return { protocol: 'AMQP', host, port, inferredKind: 'queue', inferredTech: 'RabbitMQ', relKind: 'publishes', schemeExplicit: false };
+    }
+    if (port === '4317' || port === '4318' || /OTEL|OTLP|JAEGER|ZIPKIN/.test(keyUpper)) {
+      return { protocol: 'OTLP', host, port, relKind: 'calls', schemeExplicit: false };
+    }
+    if (
+      port === '50051' ||
+      port === '7070' ||
+      port === '7000' ||
+      port === '3550' ||
+      port === '9555' ||
+      port === '5050' ||
+      /GRPC|_SERVICE_ADDR|_ADDR$/.test(keyUpper)
+    ) {
+      return { protocol: 'gRPC', host, port, relKind: 'calls', schemeExplicit: false };
+    }
+    return { protocol: 'HTTP', host, port, relKind: 'calls', schemeExplicit: false };
+  };
+
+  // Match `service-host:port` (excluding IPv6 / timestamps)
+  const hpMatch = /^([a-zA-Z0-9][a-zA-Z0-9._-]{1,62}):(\d{2,5})$/.exec(firstToken);
+  if (hpMatch) {
+    return inferFromPortOrKey(hpMatch[1], hpMatch[2]);
+  }
+
+  // Match bare service hostname on explicit host/service keys (`POSTGRES_HOST=db`, `FLAGD_HOST=flagd`)
+  if (
+    /(?:_HOST|_ADDR|_ADDRESS|_SERVICE|_SERVER|_BACKEND|_BROKER|_BROKERS|_ENDPOINT)$/.test(keyUpper) &&
+    /^[a-zA-Z][a-zA-Z0-9._-]{1,62}$/.test(firstToken) &&
+    !/^(?:true|false|local|none|null|info|debug|warn|error|production|development|test)$/i.test(firstToken)
+  ) {
+    return inferFromPortOrKey(firstToken);
+  }
+
+  return null;
 }
 
 export function makeRelId(fromId: string, kind: string, toId: string): string {

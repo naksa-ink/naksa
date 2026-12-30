@@ -1,6 +1,7 @@
 import ELKModule, { type ELK as ElkInstance, type ElkExtendedEdge, type ElkNode } from 'elkjs/lib/elk.bundled.js';
-import type { BoardSnapshot, DiagramNode } from '../types.js';
+import type { BoardSnapshot, Connector, DiagramNode, Point, Rect } from '../types.js';
 import type { LayoutDirection, LayoutOptions } from './types.js';
+import { classifyConnectorPlane } from '../geometry/busBundler.js';
 
 const DEFAULT_FRAME_PADDING = {
   top: 58,
@@ -87,7 +88,17 @@ export async function layoutWithElk(
 
   const paddingStr = `[top=${pad.top},left=${pad.left},bottom=${pad.bottom},right=${pad.right}]`;
 
-  const useCompactBentoRacks = direction === 'LR' && nodes.length >= 16;
+  const populatedContainers = Array.from(childrenMap.values()).filter((k) => k.length >= 1).length;
+  const multiChildContainers = Array.from(childrenMap.values()).filter((k) => k.length >= 2).length;
+  const totalLeafCount = Math.max(1, nodes.length - childrenMap.size);
+  // Stack container children vertically (`DOWN`) as architectural strata columns when the diagram has
+  // >= 2 sibling containers (`Edge -> Core -> Data`, recovered code layers, or multi-VPC column grids)
+  // while letting single dominant namespaces (`sock-shop` with 18 pods, `online-boutique` with 12 pods)
+  // flow in 2D `RIGHT` (`LR`) inside their container.
+  const useCompactBentoRacks =
+    direction === 'LR' && (populatedContainers >= 2 || multiChildContainers >= 2);
+  const effectiveGapPrimary =
+    options.gapPrimary ?? (direction === 'LR' ? (connectors.length >= 24 ? 84 : 68) : 64);
 
   const getInteractiveCoords = (nd: DiagramNode): { x?: number; y?: number } => {
     if (!options.interactive) return {};
@@ -106,7 +117,11 @@ export async function layoutWithElk(
     const nd = nodeMap.get(id)!;
     const kids = childrenMap.get(id);
     if (kids && kids.length > 0) {
-      const rackVertical = useCompactBentoRacks && kids.length >= 3;
+      const rackVertical =
+        useCompactBentoRacks &&
+        kids.length >= 2 &&
+        kids.length <= 8 &&
+        kids.length <= Math.max(3, Math.ceil(totalLeafCount * 0.72));
       return {
         id: nd.id,
         width: Math.max(nd.w, 200),
@@ -117,7 +132,7 @@ export async function layoutWithElk(
           'elk.direction': rackVertical ? 'DOWN' : direction === 'TB' ? 'DOWN' : 'RIGHT',
           'elk.spacing.nodeNode': String(rackVertical ? Math.max(22, gapCross - 8) : gapCross),
           'elk.layered.spacing.nodeNodeBetweenLayers': String(
-            rackVertical ? Math.max(30, Math.round(gapPrimary * 0.56)) : gapPrimary,
+            rackVertical ? Math.max(30, Math.round(effectiveGapPrimary * 0.56)) : effectiveGapPrimary,
           ),
           ...(options.interactive
             ? {
@@ -195,13 +210,21 @@ export async function layoutWithElk(
       continue;
     }
     const isSolid = c.dash !== 'dashed' && c.dash !== 'dotted';
+    const srcShape = nodeMap.get(c.fromId)?.shape;
+    const dstShape = nodeMap.get(c.toId)?.shape;
+    const isFromEntryOrGateway = srcShape === 'c4_person' || srcShape === 'sw_gateway';
+    const isToEntryOrGateway = dstShape === 'c4_person' || dstShape === 'sw_gateway';
     const topU = topContainerOf(c.fromId);
     const topV = topContainerOf(c.toId);
     const isForward =
       topU !== topV
         ? (nodeOrder.get(topU) ?? 0) < (nodeOrder.get(topV) ?? 0)
         : (nodeOrder.get(c.fromId) ?? 0) < (nodeOrder.get(c.toId) ?? 0);
-    const priority = (isSolid ? 10 : 0) + (isForward ? 5 : 0);
+    const priority =
+      (isSolid ? 10 : 0) +
+      (isFromEntryOrGateway ? 9 : 0) -
+      (isToEntryOrGateway ? 6 : 0) +
+      (isForward ? 5 : 0);
     rawCandidates.push({
       id: c.id || `e_${i}`,
       u: c.fromId,
@@ -245,23 +268,46 @@ export async function layoutWithElk(
     }
   }
 
-  // Build ELK edges in original declaration order using cycle-safe layout orientation
-  // (omit ELK edge label dummy boxes so ELK keeps layers compact and aligned; our SVG router
-  // resolves edge label positions post-routing with 0 overlaps).
+  // Build ELK edges in original declaration order using cycle-safe layout orientation.
+  // Give every connector its own distinct ELK edge (even antiparallel A->B / B->A pairs) so ELK's
+  // simultaneous orthogonal channel router separates parallel and antiparallel wires cleanly by 12px.
   const elkEdges: ElkExtendedEdge[] = [];
-  const seenPairs = new Set<string>();
+  const edgeMetaByElkId = new Map<string, { connectorIndices: number[]; srcId: string; dstId: string }>();
+
   for (const cand of rawCandidates) {
     const dir = acceptedDirByIdx.get(cand.idx);
     if (!dir) continue;
-    const pairKey = `${dir.src}\0${dir.dst}`;
-    if (seenPairs.has(pairKey)) continue;
-    seenPairs.add(pairKey);
+    const origConn = connectors[cand.idx];
+    const plane = classifyConnectorPlane(origConn, nodeMap);
+    const isCrossCuttingTelemOrFlag =
+      plane === 'telemetry' ||
+      /\b(otel[-_ ]?collector|flagd\b|log[-_ ]?server)\b/i.test(
+        `${nodeMap.get(dir.dst)?.id ?? ''} ${nodeMap.get(dir.dst)?.label ?? ''}`,
+      );
+    const elkEdgeId = `ee_${cand.idx}`;
+    edgeMetaByElkId.set(elkEdgeId, {
+      connectorIndices: [cand.idx],
+      srcId: dir.src,
+      dstId: dir.dst,
+    });
     elkEdges.push({
-      id: cand.id,
+      id: elkEdgeId,
       sources: [dir.src],
       targets: [dir.dst],
+      layoutOptions: isCrossCuttingTelemOrFlag
+        ? {
+            'elk.layered.priority.direction': '1',
+            'elk.layered.priority.shortness': '1',
+          }
+        : {
+            'elk.layered.priority.direction': '10',
+            'elk.layered.priority.shortness': '6',
+          },
     });
   }
+
+  const layeringStrategy = options.elkLayering ?? 'NETWORK_SIMPLEX';
+  const coffmanBound = Math.max(5, Math.round(Math.sqrt(Math.max(9, totalLeafCount) * 1.15)));
 
   const elkGraph: ElkNode = {
     id: '__root__',
@@ -275,15 +321,25 @@ export async function layoutWithElk(
             'elk.layered.cycleBreaking.strategy': 'INTERACTIVE',
           }
         : {
-            'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+            'elk.layered.thoroughness': connectors.length >= 30 ? '120' : '64',
+            'elk.layered.crossingMinimization.greedySwitch.type': 'TWO_SIDED',
+            'elk.layered.cycleBreaking.strategy': 'GREEDY',
+            'elk.layered.layering.strategy': layeringStrategy,
+            ...(layeringStrategy === 'COFFMAN_GRAHAM'
+              ? { 'elk.layered.coffmanGraham.layerBound': String(coffmanBound) }
+              : {}),
           }),
       'elk.edgeRouting': 'ORTHOGONAL',
       'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
       'elk.spacing.nodeNode': String(gapCross),
+      'elk.spacing.edgeNode': '18',
+      'elk.spacing.edgeEdge': '12',
       'elk.spacing.edgeLabel': '8',
-      'elk.layered.spacing.nodeNodeBetweenLayers': String(gapPrimary),
+      'elk.layered.spacing.nodeNodeBetweenLayers': String(effectiveGapPrimary),
+      'elk.layered.spacing.edgeNodeBetweenLayers': '20',
+      'elk.layered.spacing.edgeEdgeBetweenLayers': '12',
       'elk.spacing.componentComponent': '56',
-      'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
+      'elk.layered.nodePlacement.strategy': options.interactive ? 'NETWORK_SIMPLEX' : 'BRANDES_KOEPF',
       'elk.aspectRatio': direction === 'LR' ? '1.65' : '1.35',
     },
     children: rootIds.map(buildElkNode),
@@ -293,8 +349,13 @@ export async function layoutWithElk(
   const elk = getElk();
   const laidOut = await elk.layout(elkGraph);
 
-  // Extract absolute coordinates from ELK tree
+  // Extract absolute coordinates AND nested ELK edge sections from ELK tree
   const absBoxes = new Map<string, { x: number; y: number; w: number; h: number }>();
+  const rawSectionsByElkEdgeId = new Map<
+    string,
+    { rawPts: Point[]; walkOffset: Point; containingNodeId?: string }
+  >();
+
   const walk = (el: ElkNode, offX: number, offY: number) => {
     const ax = offX + (el.x ?? 0);
     const ay = offY + (el.y ?? 0);
@@ -307,11 +368,128 @@ export async function layoutWithElk(
         h: Math.round(el.height ?? orig?.h ?? 64),
       });
     }
+    const childOffX = el.id === '__root__' ? 0 : ax;
+    const childOffY = el.id === '__root__' ? 0 : ay;
+    for (const edge of el.edges ?? []) {
+      const sec = edge.sections?.[0];
+      if (!sec || !sec.startPoint || !sec.endPoint) continue;
+      const pts: Point[] = [
+        sec.startPoint,
+        ...(sec.bendPoints ?? []),
+        sec.endPoint,
+      ];
+      const containingId = (edge as unknown as { containingNode?: string }).containingNode;
+      rawSectionsByElkEdgeId.set(edge.id, {
+        rawPts: pts,
+        walkOffset: { x: childOffX, y: childOffY },
+        containingNodeId: containingId,
+      });
+    }
     for (const child of el.children ?? []) {
-      walk(child, el.id === '__root__' ? 0 : ax, el.id === '__root__' ? 0 : ay);
+      walk(child, childOffX, childOffY);
     }
   };
   walk(laidOut, 0, 0);
+
+  const distPointToBoxBorder = (p: Point, b: Rect): number => {
+    const clampedX = Math.max(b.x, Math.min(b.x + b.w, p.x));
+    const clampedY = Math.min(b.y + b.h, Math.max(b.y, p.y));
+    const outsideDist = Math.hypot(p.x - clampedX, p.y - clampedY);
+    if (outsideDist > 0.5) return outsideDist;
+    return Math.min(
+      Math.abs(p.x - b.x),
+      Math.abs(p.x - (b.x + b.w)),
+      Math.abs(p.y - b.y),
+      Math.abs(p.y - (b.y + b.h)),
+    );
+  };
+
+  const snapTerminalToNodeShape = (pt: Point, box: Rect, shape?: string): Point => {
+    const dL = Math.abs(pt.x - box.x);
+    const dR = Math.abs(pt.x - (box.x + box.w));
+    const dT = Math.abs(pt.y - box.y);
+    const dB = Math.abs(pt.y - (box.y + box.h));
+    const minD = Math.min(dL, dR, dT, dB);
+    let x = Math.max(box.x, Math.min(box.x + box.w, pt.x));
+    let y = Math.max(box.y, Math.min(box.y + box.h, pt.y));
+    if (minD === dL) x = box.x;
+    else if (minD === dR) x = box.x + box.w;
+    else if (minD === dT) y = box.y;
+    else y = box.y + box.h;
+
+    if ((shape === 'database' || shape === 'civil_tank') && (minD === dT || minD === dB)) {
+      const hw = box.w / 2;
+      const offset = x - (box.x + hw);
+      const ry = Math.min(13, box.h * 0.17);
+      const ratio = Math.min(0.95, Math.abs(offset) / Math.max(1, hw));
+      const curveInset = ry * (1 - Math.sqrt(Math.max(0, 1 - ratio * ratio)));
+      y = minD === dT ? box.y + curveInset : box.y + box.h - curveInset;
+    }
+    return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+  };
+
+  // Resolve absolute waypoints per connector index (before pin/centering shift)
+  const waypointsByConnIdx = new Map<number, Point[]>();
+  if (constraints.length === 0) {
+    for (const [elkEdgeId, secInfo] of rawSectionsByElkEdgeId.entries()) {
+      const meta = edgeMetaByElkId.get(elkEdgeId);
+      if (!meta) continue;
+      const srcBox = absBoxes.get(meta.srcId);
+      const dstBox = absBoxes.get(meta.dstId);
+      if (!srcBox || !dstBox) continue;
+
+      // Test candidate coordinate offsets (root (0,0), walkOffset, containingNode, AND every ancestor container
+      // of src/dst, because ELK `INCLUDE_CHILDREN` outputs intra-container edge sections in the LCA container's local frame!)
+      const candOffsets: Point[] = [{ x: 0, y: 0 }, secInfo.walkOffset];
+      if (secInfo.containingNodeId && absBoxes.get(secInfo.containingNodeId)) {
+        const cb = absBoxes.get(secInfo.containingNodeId)!;
+        candOffsets.push({ x: cb.x, y: cb.y });
+      }
+      for (const endpointId of [meta.srcId, meta.dstId]) {
+        let curAnc = validParent.get(endpointId);
+        let guard = 0;
+        while (curAnc && guard++ < 16) {
+          const ab = absBoxes.get(curAnc);
+          if (ab) candOffsets.push({ x: ab.x, y: ab.y });
+          curAnc = validParent.get(curAnc);
+        }
+      }
+      let bestOff = candOffsets[0];
+      let bestErr = Infinity;
+      const pFirst = secInfo.rawPts[0];
+      const pLast = secInfo.rawPts[secInfo.rawPts.length - 1];
+      for (const off of candOffsets) {
+        const err =
+          distPointToBoxBorder({ x: pFirst.x + off.x, y: pFirst.y + off.y }, srcBox) +
+          distPointToBoxBorder({ x: pLast.x + off.x, y: pLast.y + off.y }, dstBox);
+        if (err < bestErr) {
+          bestErr = err;
+          bestOff = off;
+        }
+      }
+      if (bestErr > 16) continue;
+
+      const absPts = secInfo.rawPts.map((p) => ({
+        x: Math.round((p.x + bestOff.x) * 10) / 10,
+        y: Math.round((p.y + bestOff.y) * 10) / 10,
+      }));
+
+      for (const cIdx of meta.connectorIndices) {
+        const origConn = connectors[cIdx];
+        const isReversed = origConn.fromId === meta.dstId && origConn.toId === meta.srcId;
+        const pts = isReversed ? [...absPts].reverse() : absPts.map((p) => ({ ...p }));
+        const trueSrcBox = absBoxes.get(origConn.fromId!)!;
+        const trueDstBox = absBoxes.get(origConn.toId!)!;
+        pts[0] = snapTerminalToNodeShape(pts[0], trueSrcBox, nodeMap.get(origConn.fromId!)?.shape);
+        pts[pts.length - 1] = snapTerminalToNodeShape(
+          pts[pts.length - 1],
+          trueDstBox,
+          nodeMap.get(origConn.toId!)?.shape,
+        );
+        waypointsByConnIdx.set(cIdx, pts);
+      }
+    }
+  }
 
   // Apply pin & align constraints if present
   let hasPin = false;
@@ -370,6 +548,12 @@ export async function layoutWithElk(
       b.x += shiftX;
       b.y += shiftY;
     }
+    for (const pts of waypointsByConnIdx.values()) {
+      for (const p of pts) {
+        p.x = Math.round((p.x + shiftX) * 10) / 10;
+        p.y = Math.round((p.y + shiftY) * 10) / 10;
+      }
+    }
   }
 
   const nextNodes: DiagramNode[] = nodes.map((n) => {
@@ -378,8 +562,21 @@ export async function layoutWithElk(
     return { ...n, x: b.x, y: b.y, w: b.w, h: b.h };
   });
 
+  const nextConnectors: Connector[] = connectors.map((c, idx) => {
+    const wp = waypointsByConnIdx.get(idx);
+    if (wp && wp.length >= 2) {
+      return { ...c, waypoints: wp };
+    }
+    if (c.waypoints) {
+      const { waypoints: _drop, ...rest } = c;
+      return rest;
+    }
+    return c;
+  });
+
   return {
     ...snapshot,
     diagramNodes: nextNodes,
+    connectors: nextConnectors,
   };
 }

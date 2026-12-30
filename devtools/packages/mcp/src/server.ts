@@ -10,10 +10,12 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { parseNaksaFile } from '@naksa/engine';
 import { WorkspaceSandbox } from './sandbox.js';
-import { TOOL_DEFINITIONS, executeTool } from './tools.js';
+import { getToolDefinitions, executeTool, type ToolProfile } from './tools.js';
 
 export interface CreateServerOptions {
   rootDir?: string;
+  /** Toolset profile: "full" (all 27 tools, default) or "core" (6 ultra-lean architecture tools, ~780 schema tokens). */
+  profile?: ToolProfile;
 }
 
 const PROMPTS = [
@@ -55,11 +57,13 @@ const PROMPTS = [
 
 export function createNaksaMcpServer(opts: CreateServerOptions = {}): Server {
   const sandbox = new WorkspaceSandbox(opts.rootDir);
+  const activeProfile: ToolProfile =
+    opts.profile ?? (process.env.NAKSA_TOOL_PROFILE === 'core' ? 'core' : 'full');
 
   const server = new Server(
     {
       name: 'naksa-mcp',
-      version: '2.1.0',
+      version: '2.2.0',
     },
     {
       capabilities: {
@@ -71,7 +75,7 @@ export function createNaksaMcpServer(opts: CreateServerOptions = {}): Server {
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: TOOL_DEFINITIONS,
+    tools: getToolDefinitions(activeProfile),
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
@@ -137,9 +141,8 @@ export function createNaksaMcpServer(opts: CreateServerOptions = {}): Server {
             content: {
               type: 'text',
               text: [
-                `Inspect ${scope} and identify the major components, services, gateways, queues, and data stores.`,
-                `Then call \`naksa_diagram_create\` to write a layered diagram to \`${outputPath}\` using clear shapes (c4_person, sw_gateway, c4_container, sw_queue, database) and labeled edges.`,
-                `Finally, call \`naksa_diagram_render\` with format "svg" and "png" so the diagram can be visually verified.`,
+                `First call \`naksa_model_ingest\` on ${scope} with \`outputPath: "${outputPath}"\` and \`renderPng: true\` (use \`granularity: "module"\` for single-package codebases or \`"auto"\` by default) to recover the real subsystem/service architecture with file:line dependency provenance.`,
+                `Inspect the returned \`architectureDigest\` and inline PNG, then refine or annotate with \`naksa_diagram_edit\` if needed and re-render via \`naksa_diagram_render\` (format "png").`,
               ].join('\n'),
             },
           },

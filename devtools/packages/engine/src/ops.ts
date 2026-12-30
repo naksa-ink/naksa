@@ -53,9 +53,18 @@ export interface EdgeInput {
   toPort?: PortId | string;
 }
 
+export interface GroupInput {
+  id: string;
+  label: string;
+  subtitle?: string;
+  color?: string;
+  parentId?: string;
+}
+
 export interface CreateBoardInput {
   title: string;
   mermaid?: string;
+  groups?: GroupInput[];
   nodes?: NodeInput[];
   edges?: EdgeInput[];
   direction?: 'TB' | 'LR';
@@ -71,6 +80,8 @@ export interface ApplyBoardOpsOptions {
    * Pass `false` or include `{ op: 'relayout' }` to recompute global layout.
    */
   preserveExistingPositions?: boolean;
+  /** Automatically create missing endpoint nodes referenced by `connect` ops instead of throwing (default false on JSON ops, true on patch DSL). */
+  autoCreateMissingNodes?: boolean;
   deviceId?: string;
   nowMs?: number;
 }
@@ -112,6 +123,7 @@ export interface BoardSummary {
     label: string;
     shape: string;
     subtitle?: string;
+    parentId?: string;
     color?: string;
     pinned?: boolean;
   }>;
@@ -159,11 +171,54 @@ function slugId(label: string, existing: Set<string>, prefix = 'nd'): string {
   return candidate;
 }
 
+function canonicalNodeToken(s: string): string {
+  return s.trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+function inferAutoNodeShape(text: string): string {
+  const lower = text.toLowerCase();
+  if (/\b(postgres|postgresql|mysql|mongo|redis|valkey|sqlite|clickhouse|db|database|cache)\b/.test(lower)) {
+    return 'database';
+  }
+  if (/\b(kafka|rabbitmq|nats|pubsub|sqs|queue|topic|stream)\b/.test(lower)) {
+    return 'sw_queue';
+  }
+  if (/\b(gateway|api[-_ ]?gw|envoy|nginx|kong|traefik|ingress|waf)\b/.test(lower)) {
+    return 'sw_gateway';
+  }
+  if (/\b(user|customer|admin|person|actor)\b/.test(lower)) {
+    return 'c4_person';
+  }
+  return 'c4_container';
+}
+
 function resolveNodeId(ref: string, nodes: DiagramNode[]): string | undefined {
-  const exact = nodes.find((n) => n.id === ref);
+  const trimmed = ref.trim();
+  if (!trimmed) return undefined;
+  const exact = nodes.find((n) => n.id === trimmed);
   if (exact) return exact.id;
-  const byLabel = nodes.find((n) => n.label.toLowerCase() === ref.toLowerCase());
-  return byLabel?.id;
+  const lower = trimmed.toLowerCase();
+  const byIdCi = nodes.find((n) => n.id.toLowerCase() === lower);
+  if (byIdCi) return byIdCi.id;
+  const byLabel = nodes.find((n) => n.label.toLowerCase() === lower);
+  if (byLabel) return byLabel.id;
+  const canon = canonicalNodeToken(trimmed);
+  if (canon.length >= 2) {
+    const byCanon = nodes.find(
+      (n) => canonicalNodeToken(n.id) === canon || canonicalNodeToken(n.label) === canon,
+    );
+    if (byCanon) return byCanon.id;
+    // Unambiguous prefix/word match on non-container leaf nodes (e.g. "Postgres" -> "PostgreSQL DB")
+    if (canon.length >= 4) {
+      const candidates = nodes.filter(
+        (n) =>
+          !isContainerShape(n.shape) &&
+          (canonicalNodeToken(n.label).includes(canon) || canonicalNodeToken(n.id).includes(canon)),
+      );
+      if (candidates.length === 1) return candidates[0].id;
+    }
+  }
+  return undefined;
 }
 
 function buildDiagramNode(
@@ -454,12 +509,21 @@ export function createBoard(input: CreateBoardInput): NaksaBoardFile {
     snapshot.connectors = parsed.connectors.map((c) => ({ ...c, hlc: hlcStr }));
   } else {
     const existingIds = new Set<string>();
-    const rawNodes: DiagramNode[] = (input.nodes ?? []).map((n) =>
+    const groupAsNodes: NodeInput[] = (input.groups ?? []).map((g) => ({
+      id: g.id,
+      label: g.label,
+      shape: 'frame',
+      ...(g.subtitle !== undefined ? { subtitle: g.subtitle } : {}),
+      ...(g.parentId !== undefined ? { parentId: g.parentId } : {}),
+      color: g.color ?? 'indigo',
+    }));
+    const combinedInputs: NodeInput[] = [...groupAsNodes, ...(input.nodes ?? [])];
+    const rawNodes: DiagramNode[] = combinedInputs.map((n) =>
       buildDiagramNode(n, existingIds, hlcStr),
     );
     const hasExplicitCoords =
       rawNodes.length > 0 &&
-      (input.nodes ?? []).every((n) => typeof n.x === 'number' && typeof n.y === 'number');
+      combinedInputs.every((n) => typeof n.x === 'number' && typeof n.y === 'number');
     const connectors: Connector[] = [];
     const edgeIds = new Set<string>();
 
@@ -789,8 +853,49 @@ export function applyBoardOpsWithDelta(
       }
 
       case 'connect': {
-        const fromId = resolveNodeId(op.from, nodes);
-        const toId = resolveNodeId(op.to, nodes);
+        let fromId = resolveNodeId(op.from, nodes);
+        let toId = resolveNodeId(op.to, nodes);
+        if ((!fromId || !toId) && options.autoCreateMissingNodes) {
+          const autoEnsureEndpoint = (rawRef: string, peerId?: string): string => {
+            const nd = buildDiagramNode(
+              {
+                id: rawRef.trim().replace(/[^A-Za-z0-9_.-]+/g, '_'),
+                label: rawRef.trim(),
+                shape: inferAutoNodeShape(rawRef),
+              },
+              existingNodeIds,
+              hlcStr,
+            );
+            const leafObs = nodes.filter((n) => !isContainerShape(n.shape));
+            const peerNode = peerId ? nodes.find((n) => n.id === peerId) : undefined;
+            const bx = peerNode
+              ? peerNode.x + peerNode.w + 72
+              : leafObs.length > 0
+                ? Math.max(...leafObs.map((n) => n.x + n.w)) + 72
+                : 0;
+            const by = peerNode
+              ? peerNode.y
+              : leafObs.length > 0
+                ? Math.round(leafObs.reduce((s, n) => s + n.y, 0) / leafObs.length)
+                : 0;
+            const slot = findNonOverlappingSlotNear(
+              bx,
+              by,
+              reservedFootprintWidth(nd),
+              nd.h,
+              leafObs,
+              { dx: 0, dy: 0 },
+              nodes.filter((n) => isContainerShape(n.shape)),
+            );
+            nd.x = slot.x;
+            nd.y = slot.y;
+            nodes.push(nd);
+            addedNodeIds.push(nd.id);
+            return nd.id;
+          };
+          if (!fromId) fromId = autoEnsureEndpoint(op.from, toId);
+          if (!toId) toId = autoEnsureEndpoint(op.to, fromId);
+        }
         if (!fromId || !toId) {
           throw new Error(`connect: node not found (from="${op.from}", to="${op.to}")`);
         }
@@ -951,6 +1056,7 @@ export function summarizeBoard(doc: NaksaBoardFile): BoardSummary {
     label: n.label,
     shape: n.shape,
     ...(n.subtitle ? { subtitle: n.subtitle } : {}),
+    ...(n.parentId ? { parentId: n.parentId } : {}),
     ...(n.color ? { color: n.color } : {}),
     ...(n.pinned ? { pinned: true } : {}),
   }));

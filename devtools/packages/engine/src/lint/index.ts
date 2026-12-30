@@ -160,7 +160,14 @@ export function lintArchitecture(input: LintArchitectureInput): LintResult {
   const graphNodeIds = leafNodes.map((n) => n.id);
   const graphEdges = connectors
     .filter((c): c is typeof c & { fromId: string; toId: string } => Boolean(c.fromId && c.toId))
-    .map((c) => ({ from: c.fromId, to: c.toId }));
+    .flatMap((c) =>
+      c.startMarker === 'arrow' || c.startMarker === 'open_arrow'
+        ? [
+            { from: c.fromId, to: c.toId },
+            { from: c.toId, to: c.fromId },
+          ]
+        : [{ from: c.fromId, to: c.toId }],
+    );
   const cycles = findDirectedCycles(graphNodeIds, graphEdges);
   for (const cycle of cycles) {
     const labels = cycle

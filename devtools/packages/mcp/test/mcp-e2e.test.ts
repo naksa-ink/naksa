@@ -439,4 +439,234 @@ describe('Live Stdio MCP Client E2E', () => {
     expect(mergeCliOut.path).toBe('cli-merged.naksa');
     expect(typeof mergeCliOut.hlc).toBe('string');
   });
+
+  it('recovers multi-layer module architecture from a single-package codebase, supports groups + differential critique, and allows safe user/tmp paths when NAKSA_ROOT is unset', async () => {
+    // 1. Seed a single-package TypeScript codebase (1 package.json, 6 source files across 3 folders)
+    const repoDir = path.join(tmpDir, 'single-pkg-app');
+    const writeRepoFile = (rel: string, txt: string) => {
+      const abs = path.join(repoDir, rel);
+      fs.mkdirSync(path.dirname(abs), { recursive: true });
+      fs.writeFileSync(abs, txt, 'utf8');
+    };
+    writeRepoFile('package.json', JSON.stringify({ name: 'acme-engine', version: '1.0.0' }));
+    writeRepoFile(
+      'src/server/api.ts',
+      'import { runCheckout } from "../workflows/checkout.js";\nexport function startServer() { return runCheckout(); }\n',
+    );
+    writeRepoFile(
+      'src/workflows/checkout.ts',
+      'import { priceOrder } from "../domain/pricing.js";\nimport { saveOrder } from "../adapters/pgRepo.js";\nexport function runCheckout() { return saveOrder(priceOrder()); }\n',
+    );
+    writeRepoFile(
+      'src/domain/pricing.ts',
+      'import { computeTax } from "./tax.js";\nexport function priceOrder() { return computeTax(100); }\n',
+    );
+    writeRepoFile(
+      'src/domain/tax.ts',
+      'export function computeTax(amount: number) { return amount * 1.18; }\n',
+    );
+    writeRepoFile(
+      'src/adapters/pgRepo.ts',
+      'import { Pool } from "pg";\nexport function saveOrder(v: number) { const p = new Pool(); return [p, v]; }\n',
+    );
+
+    const ingestRes = await client.callTool({
+      name: 'naksa_model_ingest',
+      arguments: {
+        path: 'single-pkg-app',
+        outputPath: 'single-pkg-app/arch.naksa',
+        renderPng: true,
+      },
+    });
+    expect(ingestRes.isError).toBeFalsy();
+    const contentBlocks = ingestRes.content as Array<{ type: string; text?: string; mimeType?: string }>;
+    expect(contentBlocks).toHaveLength(2);
+    expect(contentBlocks[1].type).toBe('image');
+    expect(contentBlocks[1].mimeType).toBe('image/png');
+
+    const ingestPayload = JSON.parse(contentBlocks[0].text!);
+    expect(ingestPayload.elementsCount).toBeGreaterThanOrEqual(5);
+    expect(ingestPayload.relationshipsCount).toBeGreaterThanOrEqual(4);
+    expect(ingestPayload.architectureDigest.recoveryMode).toBe('module-ast-lar');
+    expect(ingestPayload.architectureDigest.boundaries.length).toBeGreaterThanOrEqual(2);
+    expect(
+      ingestPayload.architectureDigest.evidenceEdges.some((e: { evidence: string }) =>
+        /\.ts:\d+$/.test(e.evidence),
+      ),
+    ).toBe(true);
+    expect(ingestPayload.score.nodeOverlaps).toBe(0);
+
+    // 2. Create hierarchical board via `groups` + `parentId` + differential critique + frame saturation
+    const groupedRes = await client.callTool({
+      name: 'naksa_diagram_create',
+      arguments: {
+        path: 'grouped.naksa',
+        title: 'Grouped Architecture',
+        groups: [
+          { id: 'g_edge', label: 'Edge Tier', color: 'blue' },
+          { id: 'g_core', label: 'Core Tier', color: 'indigo' },
+        ],
+        nodes: [
+          { id: 'gw', label: 'API Gateway', shape: 'sw_gateway', parentId: 'g_edge' },
+          { id: 'waf', label: 'Edge WAF', shape: 'c4_container', parentId: 'g_edge' },
+          { id: 'auth', label: 'Auth Service', shape: 'c4_container', parentId: 'g_core' },
+          { id: 'orders', label: 'Orders Service', shape: 'c4_container', parentId: 'g_core' },
+          { id: 'db', label: 'Orders DB', shape: 'database', parentId: 'g_core' },
+        ],
+        edges: [
+          { from: 'waf', to: 'gw', label: 'HTTPS' },
+          { from: 'gw', to: 'auth', label: 'gRPC' },
+          { from: 'gw', to: 'orders', label: 'HTTP' }, // intentional unencrypted HTTP pre-existing warning
+          { from: 'orders', to: 'db', label: 'PostgreSQL' },
+        ],
+      },
+    });
+    expect(groupedRes.isError).toBeFalsy();
+    const groupedPayload = JSON.parse((groupedRes.content as Array<{ text: string }>)[0].text);
+    expect(groupedPayload.score.aspectRatio).toBeLessThan(3.8);
+    expect(groupedPayload.score.containmentViolations).toBe(0);
+
+    // Differential critique: benign edit should have deltaPassed === true and 0 newIssues even with pre-existing HTTP edge
+    const diffCrit = await client.callTool({
+      name: 'naksa_diagram_edit',
+      arguments: {
+        path: 'grouped.naksa',
+        responseMode: 'critique',
+        ops: [
+          { op: 'addNode', id: 'billing', label: 'Billing Service', shape: 'c4_container', parentId: 'g_core' },
+          { op: 'connect', from: 'orders', to: 'billing', label: 'mTLS gRPC' },
+        ],
+      },
+    });
+    expect(diffCrit.isError).toBeFalsy();
+    const diffPayload = JSON.parse((diffCrit.content as Array<{ text: string }>)[0].text);
+    expect(diffPayload.critique.deltaPassed).toBe(true);
+    expect(diffPayload.critique.newIssues).toHaveLength(0);
+    expect(diffPayload.critique.layoutMetrics.containmentViolations).toBe(0);
+    expect(diffPayload.critique.layoutMetrics.nodeOverlaps).toBe(0);
+
+    // 3. Verify unpinned default mode (NAKSA_ROOT unset) allows external tmp dir while blocking /etc/passwd
+    const externalOutDir = fs.mkdtempSync(path.join(os.tmpdir(), 'naksa-opus-ext-'));
+    const unpinnedTransport = new StdioClientTransport({
+      command: process.execPath,
+      args: [CLI_PATH],
+      env: {
+        ...process.env,
+        NAKSA_ROOT: '',
+        NAKSA_CREDENTIALS_PATH: credsPath,
+        NAKSA_API_KEY: '',
+      },
+    });
+    const unpinnedClient = new Client({ name: 'naksa-unpinned-test', version: '0.1.0' }, { capabilities: {} });
+    await unpinnedClient.connect(unpinnedTransport);
+    try {
+      const extOutPath = path.join(externalOutDir, 'ext-arch.naksa');
+      const extRes = await unpinnedClient.callTool({
+        name: 'naksa_model_ingest',
+        arguments: {
+          path: repoDir,
+          outputPath: extOutPath,
+          renderPng: true,
+        },
+      });
+      expect(extRes.isError).toBeFalsy();
+      expect(fs.existsSync(extOutPath)).toBe(true);
+      expect(fs.existsSync(path.join(externalOutDir, 'ext-arch.png'))).toBe(true);
+
+      const blockedEtc = await unpinnedClient.callTool({
+        name: 'naksa_diagram_read',
+        arguments: { path: '/etc/passwd' },
+      });
+      expect(blockedEtc.isError).toBe(true);
+    } finally {
+      await unpinnedClient.close().catch(() => {});
+      fs.rmSync(externalOutDir, { recursive: true, force: true });
+    }
+
+    // 4. Verify Naksa Patch Micro-DSL (`patch` on create & edit), backplane badge compression, and `--profile core`
+    const patchCreate = await client.callTool({
+      name: 'naksa_diagram_create',
+      arguments: {
+        path: 'patch-demo.naksa',
+        title: 'Patch DSL Architecture',
+        patch: [
+          '+ [group] core: Core Services #indigo',
+          '+ [gateway] gw: API Gateway (Envoy)',
+          '+ [service] orders: Orders API (Go 1.24) @core',
+          '+ [service] billing: Billing API (Rust) @core',
+          '+ [db] orders_db: Orders Postgres (PG 16) @core',
+          '+ otel: otel-collector (Observability)',
+          'gw -> orders: HTTPS',
+          'gw -> billing: HTTPS',
+          'orders <-> billing: mTLS gRPC',
+          'orders -> orders_db: SQL',
+        ].join('\n'),
+      },
+    });
+    expect(patchCreate.isError).toBeFalsy();
+    const patchCreatePayload = JSON.parse((patchCreate.content as Array<{ text: string }>)[0].text);
+    expect(patchCreatePayload.summary.nodeCount).toBe(6);
+    expect(patchCreatePayload.score.nodeOverlaps).toBe(0);
+
+    // Edit via 2-line patch DSL using fuzzy label match ("Orders API") + auto-vivified Redis cache + 6 OTLP callers
+    const patchEdit = await client.callTool({
+      name: 'naksa_diagram_edit',
+      arguments: {
+        path: 'patch-demo.naksa',
+        patch: [
+          '+ [db] redis: Redis Cache @core ~near(orders, 0, 120)',
+          '+ s3: Auth Service',
+          '+ s4: Shipping Service',
+          '+ s5: Cart Service',
+          '+ s6: Email Service',
+          'Orders API ~> redis: Cache Lookup',
+          'gw ~> otel: OTLP',
+          'orders ~> otel: OTLP',
+          'billing ~> otel: OTLP',
+          's3 ~> otel: OTLP',
+          's4 ~> otel: OTLP',
+          's5 ~> otel: OTLP',
+          's6 ~> otel: OTLP',
+        ].join('\n'),
+      },
+    });
+    expect(patchEdit.isError).toBeFalsy();
+    const patchEditPayload = JSON.parse((patchEdit.content as Array<{ text: string }>)[0].text);
+    expect(patchEditPayload.addedNodeIds).toContain('redis');
+
+    const backplanePng = await client.callTool({
+      name: 'naksa_diagram_render',
+      arguments: {
+        path: 'patch-demo.naksa',
+        format: 'png',
+        backplane: 'badges',
+      },
+    });
+    expect(backplanePng.isError).toBeFalsy();
+    const bpMeta = JSON.parse((backplanePng.content as Array<{ text: string }>)[0].text);
+    expect(bpMeta.foldedBackplaneSinks).toHaveLength(1);
+    expect(bpMeta.foldedBackplaneSinks[0].callerCount).toBeGreaterThanOrEqual(6);
+
+    // Verify `--profile core` exposes exactly 6 hyper-lean agent tools (< 1,400 schema tokens)
+    const coreTransport = new StdioClientTransport({
+      command: process.execPath,
+      args: [CLI_PATH, '--profile', 'core'],
+      env: {
+        ...process.env,
+        NAKSA_ROOT: tmpDir,
+        NAKSA_CREDENTIALS_PATH: credsPath,
+        NAKSA_API_KEY: '',
+      },
+    });
+    const coreClient = new Client({ name: 'naksa-core-profile-test', version: '0.1.0' }, { capabilities: {} });
+    await coreClient.connect(coreTransport);
+    try {
+      const coreTools = await coreClient.listTools();
+      expect(coreTools.tools).toHaveLength(6);
+      const schemaChars = JSON.stringify(coreTools.tools).length;
+      expect(schemaChars).toBeLessThan(6500);
+    } finally {
+      await coreClient.close().catch(() => {});
+    }
+  });
 });

@@ -1,23 +1,102 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
+function safeRealpath(dirPath: string): string | null {
+  try {
+    if (!fs.existsSync(dirPath)) return null;
+    return fs.realpathSync(dirPath);
+  } catch {
+    return null;
+  }
+}
+
+function isWithinDir(root: string, candidate: string): boolean {
+  const rel = path.relative(root, candidate);
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
+}
+
 /**
- * Strict workspace root sandbox.
- * Resolves every path against NAKSA_ROOT || process.cwd(),
- * rejecting `..` traversal and symlinks pointing outside the root.
+ * Workspace sandbox for local MCP execution.
+ * - Strict mode (when `rootDir` or `NAKSA_ROOT` is explicitly set): confines all reads/writes/symlinks
+ *   strictly within `rootDir`.
+ * - User-workspace mode (default `npx naksa-mcp` with no `NAKSA_ROOT`): resolves relative paths against
+ *   `process.cwd()` while permitting valid user project and temp paths under `os.homedir()` and `os.tmpdir()`
+ *   (and blocking sensitive credential/system directories like `~/.ssh`, `~/.aws`, `~/.gnupg`, `/etc`).
  */
 export class WorkspaceSandbox {
   public readonly rootDir: string;
+  public readonly strictRoot: boolean;
+  private readonly allowedRoots: string[];
+  private readonly blockedPrefixes: string[];
 
   constructor(rootDir?: string) {
-    const rawRoot = rootDir || process.env.NAKSA_ROOT || process.cwd();
+    const explicitRoot =
+      (typeof rootDir === 'string' && rootDir.trim() ? rootDir.trim() : '') ||
+      (typeof process.env.NAKSA_ROOT === 'string' && process.env.NAKSA_ROOT.trim()
+        ? process.env.NAKSA_ROOT.trim()
+        : '');
+    this.strictRoot = Boolean(explicitRoot);
+    const rawRoot = explicitRoot || process.cwd();
     fs.mkdirSync(rawRoot, { recursive: true });
     this.rootDir = fs.realpathSync(rawRoot);
+
+    const home = safeRealpath(os.homedir()) ?? os.homedir();
+    const tmp = safeRealpath(os.tmpdir()) ?? os.tmpdir();
+    this.allowedRoots = this.strictRoot
+      ? [this.rootDir]
+      : Array.from(
+          new Set(
+            [
+              this.rootDir,
+              os.homedir(),
+              home,
+              os.tmpdir(),
+              tmp,
+              '/tmp',
+              safeRealpath('/tmp'),
+              '/private/tmp',
+              '/var/folders',
+              '/private/var/folders',
+              safeRealpath('/var/folders'),
+            ].filter((v): v is string => Boolean(v)),
+          ),
+        );
+
+    this.blockedPrefixes = Array.from(
+      new Set(
+        [
+          path.join(home, '.ssh'),
+          path.join(home, '.aws'),
+          path.join(home, '.gnupg'),
+          path.join(home, '.kube'),
+          path.join(home, '.netrc'),
+          path.join(home, '.config', 'gcloud'),
+          '/etc',
+          '/private/etc',
+          '/System',
+          '/var/root',
+        ].flatMap((p) => {
+          const rp = safeRealpath(p);
+          return rp && rp !== p ? [p, rp] : [p];
+        }),
+      ),
+    );
   }
 
   private assertWithinRoot(candidate: string, originalInput: string): void {
-    const rel = path.relative(this.rootDir, candidate);
-    if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+    for (const blocked of this.blockedPrefixes) {
+      if (isWithinDir(blocked, candidate)) {
+        throw new Error(`Path "${originalInput}" accesses restricted directory (${blocked})`);
+      }
+    }
+    if (this.strictRoot) {
+      if (!isWithinDir(this.rootDir, candidate)) {
+        throw new Error(`Path "${originalInput}" escapes workspace root (${this.rootDir})`);
+      }
+      return;
+    }
+    if (!this.allowedRoots.some((root) => isWithinDir(root, candidate))) {
       throw new Error(`Path "${originalInput}" escapes workspace root (${this.rootDir})`);
     }
   }
@@ -73,7 +152,10 @@ export class WorkspaceSandbox {
   }
 
   toRelative(absPath: string): string {
-    return path.relative(this.rootDir, absPath).split(path.sep).join('/');
+    if (isWithinDir(this.rootDir, absPath)) {
+      return path.relative(this.rootDir, absPath).split(path.sep).join('/') || '.';
+    }
+    return absPath.split(path.sep).join('/');
   }
 
   listFilesByExtension(ext: string, maxDepth = 6): string[] {

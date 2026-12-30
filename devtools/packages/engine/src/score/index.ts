@@ -1,6 +1,7 @@
 import type { BoardSnapshot, DiagramNode, Point, Rect } from '../types.js';
 import type { LayoutQualityScore } from '../layout/types.js';
 import { routeAllConnectors } from '../geometry/router.js';
+import { buildMetroBusBlueprint } from '../geometry/busBundler.js';
 import { resolveEdgeLabelPosition, type LabelBox } from '../utils/renderSvg.js';
 
 function isContainerShape(shape: string): boolean {
@@ -147,15 +148,28 @@ export function scoreDiagramLayout(snapshot: BoardSnapshot): LayoutQualityScore 
     if (n.parentId) containerIds.add(n.parentId);
   }
 
-  // 1. Node overlaps
+  // 1. Node overlaps & parent-containment violations
   const overlapPairs = findNodeOverlaps(nodes);
   const nodeOverlaps = overlapPairs.length;
 
-  // 2. Route connectors (with multi-port distribution) and collect segments + post-avoidance label boxes + bends
-  const routedAll = routeAllConnectors(connectors, nodes, nodesMap, false);
+  let containmentViolations = 0;
+  for (const n of nodes) {
+    if (!n.parentId || containerIds.has(n.id)) continue;
+    const p = nodesMap.get(n.parentId);
+    if (!p || !containerIds.has(p.id)) continue;
+    if (!rectContains({ x: p.x, y: p.y, w: p.w, h: p.h }, { x: n.x, y: n.y, w: n.w, h: n.h }, 2)) {
+      containmentViolations++;
+    }
+  }
+
+  // 2. Route connectors (including Metro Bus Blueprint rails, matching actual SVG rendering!)
+  const initialRouted = routeAllConnectors(connectors, nodes, nodesMap, false);
+  const metro = buildMetroBusBlueprint(connectors, nodes, nodesMap, initialRouted, 'light', true);
+  const routedAll = metro.routed;
   const routedList = connectors.map((c, idx) => ({
     conn: c,
     routed: routedAll[idx],
+    subsumed: metro.railSubsumedIndices.has(idx),
   }));
 
   const leafNodes = nodes.filter((n) => !containerIds.has(n.id));
@@ -182,7 +196,25 @@ export function scoreDiagramLayout(snapshot: BoardSnapshot): LayoutQualityScore 
   }> = [];
   const labelBoxes: Rect[] = [];
 
-  for (const { conn, routed } of routedList) {
+  const segHitsLeafBox = (a: Point, b: Point, r: Rect): boolean => {
+    const inset = 3;
+    const rx = r.x + inset;
+    const ry = r.y + inset;
+    const rw = Math.max(1, r.w - inset * 2);
+    const rh = Math.max(1, r.h - inset * 2);
+    const minX = Math.min(a.x, b.x);
+    const maxX = Math.max(a.x, b.x);
+    const minY = Math.min(a.y, b.y);
+    const maxY = Math.max(a.y, b.y);
+    if (maxX <= rx || minX >= rx + rw || maxY <= ry || minY >= ry + rh) return false;
+    if (Math.abs(a.x - b.x) < 1) return a.x > rx && a.x < rx + rw && maxY > ry && minY < ry + rh;
+    if (Math.abs(a.y - b.y) < 1) return a.y > ry && a.y < ry + rh && maxX > rx && minX < rx + rw;
+    return true;
+  };
+
+  let edgeThroughNodeHits = 0;
+
+  for (const { conn, routed, subsumed } of routedList) {
     const pts = routed.points;
     totalBends += Math.max(0, pts.length - 2);
 
@@ -190,10 +222,17 @@ export function scoreDiagramLayout(snapshot: BoardSnapshot): LayoutQualityScore 
     for (let i = 0; i < pts.length - 1; i++) {
       segs.push([pts[i], pts[i + 1]]);
     }
+    for (const nd of leafNodes) {
+      if (nd.id === conn.fromId || nd.id === conn.toId) continue;
+      if (segs.some(([a, b]) => segHitsLeafBox(a, b, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }))) {
+        edgeThroughNodeHits++;
+      }
+    }
+
     const isDashed = conn.dash === 'dashed' || conn.dash === 'dotted';
     edgeSegments.push({ fromId: conn.fromId, toId: conn.toId, isDashed, segs });
 
-    if (conn.label && conn.label.trim().length > 0) {
+    if (!subsumed && conn.label && conn.label.trim().length > 0) {
       const cleanLabel = conn.label.trim();
       const lw = Math.round(cleanLabel.length * 7.0 + 18);
       const lh = 21;
@@ -215,13 +254,17 @@ export function scoreDiagramLayout(snapshot: BoardSnapshot): LayoutQualityScore 
     }
   }
 
-  // 3. Exact edge crossings (tracking solid-data-plane vs dashed-telemetry crossings for composite score)
+  // 3. Exact edge crossings (shared manifold joins sharing source or target are intentional buses, not crossings!)
   let edgeCrossings = 0;
   let weightedCrossings = 0;
   for (let i = 0; i < edgeSegments.length; i++) {
     const ei = edgeSegments[i];
     for (let j = i + 1; j < edgeSegments.length; j++) {
       const ej = edgeSegments[j];
+      const sharedBusEndpoint =
+        (ei.fromId && (ei.fromId === ej.fromId || ei.fromId === ej.toId)) ||
+        (ei.toId && (ei.toId === ej.fromId || ei.toId === ej.toId));
+      if (sharedBusEndpoint) continue;
       for (const [a, b] of ei.segs) {
         for (const [c, d] of ej.segs) {
           if (segmentsStrictlyCross(a, b, c, d)) {
@@ -281,21 +324,25 @@ export function scoreDiagramLayout(snapshot: BoardSnapshot): LayoutQualityScore 
   // Target fill ~0.30-0.40 for crisp, readable diagrams with clean margins
   const compactness = Math.round(Math.min(1, rawFill / 0.32) * 1000) / 1000;
 
-  // 7. Composite 0–100 score (size-normalized crossing density so dense 30+ edge meshes score fairly)
+  // 7. Composite 0–100 score (penalizing node overlaps, containment violations, wire-through-box hits, crossings, and ribbon aspect ratios)
   const densityNorm = Math.max(1, Math.sqrt(Math.max(1, connectors.length) / 8));
   let score = 100;
   score -= Math.min(60, nodeOverlaps * 25);
+  score -= Math.min(45, containmentViolations * 18);
+  score -= Math.min(45, edgeThroughNodeHits * 15);
   score -= Math.min(35, (weightedCrossings / densityNorm) * 2.8);
   score -= Math.min(15, labelOverlaps * 2.5);
-  score -= Math.min(10, Math.max(0, meanBends - 2.2) * 3);
-  score -= Math.min(12, Math.max(0, aspectRatio - 3.2) * 2.0);
-  score -= Math.min(8, Math.max(0, 0.25 - compactness) * 32);
+  score -= Math.min(10, Math.max(0, meanBends - 2.4) * 2.5);
+  score -= Math.min(18, Math.max(0, aspectRatio - 2.8) * 3.8);
+  score -= Math.min(8, Math.max(0, 0.22 - compactness) * 32);
 
   const overallScore = Math.round(Math.max(0, Math.min(100, score)) * 10) / 10;
 
   return {
     edgeCrossings,
     nodeOverlaps,
+    edgeThroughNodeHits,
+    containmentViolations,
     labelOverlaps,
     meanBends,
     aspectRatio,

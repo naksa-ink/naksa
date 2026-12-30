@@ -1,6 +1,6 @@
 {
   "name": "naksa-mcp",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Local-first MCP server for Naksa diagrams, Markdown notes, offline PDF tools, and optional cloud sharing.",
   "type": "module",
   "main": "./dist/index.js",
@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@naksa/auth": "*",
     "@naksa/codecs": "*",
     "@naksa/engine": "*",

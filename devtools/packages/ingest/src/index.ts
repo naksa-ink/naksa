@@ -49,18 +49,15 @@ const KIND_SPECIFICITY: Record<IngestedElementKind, number> = {
 };
 
 function mergeKey(el: IngestedElement): string {
-  // Keep boundaries, databases, queues, and components in separate buckets so a service
-  // never collapses into its own database, queue, or network boundary.
+  // Keep network boundaries and sub-container code components distinct from top-level runtime nodes,
+  // while allowing cross-scanner corroboration of the same named service/database/queue
+  // (e.g. Compose `carts-db` MongoDB + K8s `carts-db` Service/Deployment -> single `carts-db` database node).
   const bucket =
     el.kind === 'boundary'
       ? 'boundary'
-      : el.kind === 'database'
-        ? 'database'
-        : el.kind === 'queue'
-          ? 'queue'
-          : el.kind === 'component'
-            ? `comp:${el.parentId ?? ''}`
-            : 'node';
+      : el.kind === 'component'
+        ? `comp:${el.parentId ?? ''}`
+        : 'runtime';
   return `${bucket}:${canonicalName(el.name)}`;
 }
 
@@ -71,7 +68,9 @@ function mergeKey(el: IngestedElement): string {
  */
 export function ingestWorkspace(rootDir: string, opts: IngestOptions = {}): IngestionResult {
   const startMs = Date.now();
-  const enabled = new Set<ScannerKind>(opts.scanners ?? ALL_SCANNERS);
+  const defaultScanners: ScannerKind[] =
+    opts.granularity === 'module' ? ['code'] : ALL_SCANNERS;
+  const enabled = new Set<ScannerKind>(opts.scanners ?? defaultScanners);
   const files = walkFiles(rootDir, {
     maxFileSizeBytes: opts.maxFileSizeBytes,
     maxFiles: opts.maxFiles,
@@ -83,7 +82,7 @@ export function ingestWorkspace(rootDir: string, opts: IngestOptions = {}): Inge
   if (enabled.has('terraform')) outputs.push(scanTerraform(files));
   if (enabled.has('k8s')) outputs.push(scanKubernetes(files));
   if (enabled.has('apispec')) outputs.push(scanApiSpecs(files));
-  if (enabled.has('code')) outputs.push(scanCodebase(files));
+  if (enabled.has('code')) outputs.push(scanCodebase(files, { granularity: opts.granularity }));
 
   const byScanner: Record<ScannerKind, ScannerStats> = {
     compose: { files: 0, elements: 0, relationships: 0 },
@@ -157,8 +156,23 @@ export function ingestWorkspace(rootDir: string, opts: IngestOptions = {}): Inge
     }
   }
 
-  // Remap parentIds
+  // Guarantee strictly unique element IDs across all buckets before remapping parents & relationships
   const mergedElements = Array.from(mergedByKey.values());
+  const usedIds = new Set<string>();
+  for (const el of mergedElements) {
+    if (!usedIds.has(el.id)) {
+      usedIds.add(el.id);
+      continue;
+    }
+    const oldId = el.id;
+    let candidate = `${oldId}_${el.kind}`;
+    let seq = 2;
+    while (usedIds.has(candidate)) {
+      candidate = `${oldId}_${el.kind}_${seq++}`;
+    }
+    el.id = candidate;
+    usedIds.add(candidate);
+  }
   const validIds = new Set(mergedElements.map((e) => e.id));
   for (const el of mergedElements) {
     if (el.parentId) {
@@ -214,6 +228,8 @@ export function ingestWorkspace(rootDir: string, opts: IngestOptions = {}): Inge
 
 export interface SnapshotOptions {
   view?: ArchitectureViewKind;
+  /** Optional synthetic zone framing on flat graphs (>= 8 nodes, 0 populated frames). Default false so simultaneous ELK optimizes pure topological flow unconstrained. */
+  autoZone?: boolean;
 }
 
 export interface NaksaFileOptions extends SnapshotOptions {
@@ -221,7 +237,11 @@ export interface NaksaFileOptions extends SnapshotOptions {
   theme?: ThemeMode;
 }
 
-function selectElementsForView(elements: IngestedElement[], view: ArchitectureViewKind): IngestedElement[] {
+function selectElementsForView(
+  elements: IngestedElement[],
+  view: ArchitectureViewKind,
+  relationships: IngestedRelationship[] = [],
+): IngestedElement[] {
   if (view === 'context') {
     return elements.filter(
       (e) =>
@@ -246,9 +266,44 @@ function selectElementsForView(elements: IngestedElement[], view: ArchitectureVi
         e.kind === 'external',
     );
   }
-  // 'container' view (default)
-  const hasContainers = elements.some((e) => e.kind === 'container' || e.kind === 'gateway');
-  return elements.filter((e) => (hasContainers ? e.kind !== 'component' : true));
+  // 'container' view (default): omit sub-container code components, ephemeral one-shot init jobs,
+  // and generic directory-named code-scanner placeholders (`src`, `docker`, `kubernetes`, `deploy`)
+  // when concrete Compose/Kubernetes workloads are already present.
+  const GENERIC_DIR_PLACEHOLDER_RE = /^(?:src|docker|kubernetes|k8s|deploy|deployments|infra|manifests|services|apps)$/i;
+  const concreteContainers = elements.filter(
+    (e) => (e.kind === 'container' || e.kind === 'gateway') && !e.tags.includes('ephemeral-init'),
+  );
+  const manifestWorkloads = elements.filter(
+    (e) => (e.source.scanner === 'compose' || e.source.scanner === 'k8s') && e.kind !== 'boundary' && !e.tags.includes('ephemeral-init'),
+  );
+  const hasManifestWorkloads = manifestWorkloads.length > 0;
+  const hasContainers = concreteContainers.length > 0;
+  const connectedIds = new Set<string>();
+  for (const r of relationships) {
+    connectedIds.add(r.fromId);
+    connectedIds.add(r.toId);
+  }
+  return elements.filter((e) => {
+    if (hasContainers && e.kind === 'component') return false;
+    if (manifestWorkloads.length >= 4 && (e.tags.includes('recovered-module') || e.tags.includes('recovered-layer'))) {
+      return false;
+    }
+    if (
+      manifestWorkloads.length >= 4 &&
+      e.source.scanner === 'code' &&
+      !e.tags.includes('docker-compose') &&
+      !e.tags.includes('kubernetes') &&
+      !connectedIds.has(e.id)
+    ) {
+      return false;
+    }
+    if (concreteContainers.length >= 3 && e.tags.includes('ephemeral-init')) return false;
+    if (concreteContainers.length >= 4 && e.kind === 'system' && e.source.scanner === 'code') return false;
+    if (hasManifestWorkloads && e.source.scanner === 'code' && GENERIC_DIR_PLACEHOLDER_RE.test(e.name.trim())) {
+      return false;
+    }
+    return true;
+  });
 }
 
 function layerRank(kind: IngestedElementKind): number {
@@ -277,13 +332,66 @@ function formatVisualRelationshipLabel(rel: IngestedRelationship): string | unde
   const raw = (rel.label ?? rel.protocol ?? '').trim();
   if (!raw) return undefined;
   if (raw === 'imports') return undefined;
-  if (/^depends_on\b/i.test(raw)) return 'depends on';
+  // Dashed stroke already encodes passive startup `depends_on`; omitting duplicate text pills prevents 40+ label collisions
+  if (/^depends[ _]on\b/i.test(raw)) return undefined;
   if (/SQLITE/i.test(raw)) return 'SQLite';
-  if (/^[A-Z0-9_]+(?:_URL|_URI|_ENDPOINT|_HOST|_BROKERS)$/.test(raw)) {
+  if (/^[A-Z0-9_]+(?:_URL|_URI|_ENDPOINT|_HOST|_ADDR|_ADDRESS|_SERVICE|_BROKERS)$/.test(raw)) {
     return rel.protocol?.trim() || 'HTTP';
   }
   return raw;
 }
+
+const AUTO_ZONE_OBS_RE =
+  /\b(otel|opentelemetry|collector|jaeger|prometheus|grafana|opensearch|loki|tempo|zipkin|vector|analytics|logflare|fluentd|flagd)\b/i;
+const AUTO_ZONE_EDGE_RE =
+  /\b(frontend[-_ ]?proxy|api[-_ ]?gw|gateway|envoy|nginx|kong|traefik|ingress|edge[-_ ]?router|load[-_ ]?generator|loadgenerator)\b/i;
+const AUTO_ZONE_DATA_RE =
+  /\b(postgres|postgresql|mysql|mariadb|mongo|mongodb|redis|valkey|kafka|rabbitmq|nats|clickhouse|sqlite|pooler|supavisor|minio)\b/i;
+
+function classifyAutoZoneKey(
+  el: IngestedElement,
+): 'edge' | 'core' | 'data' | 'observability' {
+  const text = `${el.name} ${el.technology ?? ''} ${el.tags.join(' ')}`;
+  if (AUTO_ZONE_OBS_RE.test(text)) return 'observability';
+  if (el.kind === 'person' || el.kind === 'gateway' || AUTO_ZONE_EDGE_RE.test(el.name)) {
+    return 'edge';
+  }
+  if (
+    el.kind === 'database' ||
+    el.kind === 'queue' ||
+    el.kind === 'cloud_resource' ||
+    AUTO_ZONE_DATA_RE.test(el.name)
+  ) {
+    return 'data';
+  }
+  return 'core';
+}
+
+const AUTO_ZONE_SPECS: Record<
+  'edge' | 'core' | 'data' | 'observability',
+  { id: string; name: string; technology: string }
+> = {
+  edge: {
+    id: 'zone_edge_ingress',
+    name: 'Edge & Ingress',
+    technology: 'Gateways · Proxies · Entrypoints',
+  },
+  core: {
+    id: 'zone_core_services',
+    name: 'Core Services',
+    technology: 'Application & Domain Workloads',
+  },
+  data: {
+    id: 'zone_data_messaging',
+    name: 'Data & Messaging',
+    technology: 'Databases · Caches · Event Streams',
+  },
+  observability: {
+    id: 'zone_observability_config',
+    name: 'Observability & Config',
+    technology: 'Telemetry · Feature Flags · Logs',
+  },
+};
 
 /**
  * Converts an IngestionResult into a ready-to-layout Naksa BoardSnapshot
@@ -294,23 +402,79 @@ export function ingestedToBoardSnapshot(
   opts: SnapshotOptions = {},
 ): BoardSnapshot {
   const view = opts.view ?? 'container';
-  const selected = selectElementsForView(result.elements, view);
+  const autoZone = opts.autoZone ?? false;
+  const selected = selectElementsForView(result.elements, view, result.relationships).map((e) => ({ ...e }));
   const selectedIds = new Set(selected.map((e) => e.id));
 
   const nodes = selected.filter((e) => e.kind !== 'boundary');
-  const populatedParentIds = new Set<string>();
+  const childCountByBoundary = new Map<string, number>();
   for (const n of nodes) {
     if (n.parentId && selectedIds.has(n.parentId)) {
-      populatedParentIds.add(n.parentId);
+      childCountByBoundary.set(n.parentId, (childCountByBoundary.get(n.parentId) ?? 0) + 1);
+    }
+  }
+
+  // Unwrap degenerate 1–2 node `default` / `bridge` Docker network frames when >= 5 sibling nodes are unparented
+  // (e.g., Supabase where only `api-gw` explicitly declares `networks: default` for aliases).
+  const unparentedCount = nodes.filter((n) => !n.parentId || !selectedIds.has(n.parentId)).length;
+  if (view === 'container' && childCountByBoundary.size === 1 && unparentedCount >= 5) {
+    const [onlyBId, count] = Array.from(childCountByBoundary.entries())[0];
+    const bEl = selected.find((e) => e.id === onlyBId);
+    if (bEl && count <= 2 && /^(?:default|bridge)$/i.test(bEl.name.trim())) {
+      childCountByBoundary.delete(onlyBId);
+      for (const n of nodes) {
+        if (n.parentId === onlyBId) delete n.parentId;
+      }
+    }
+  }
+
+  const populatedParentIds = new Set<string>(childCountByBoundary.keys());
+
+  // Auto-synthesize clean architectural zone frames on flat graphs (>= 8 leaf nodes, 0 populated boundaries)
+  // so flat Docker Compose / polyglot service graphs gain `Sock Shop`-grade visual chunking.
+  const synthesizedBoundaries: IngestedElement[] = [];
+  if (autoZone && view === 'container' && nodes.length >= 8 && populatedParentIds.size === 0) {
+    const buckets: Record<'edge' | 'core' | 'data' | 'observability', IngestedElement[]> = {
+      edge: [],
+      core: [],
+      data: [],
+      observability: [],
+    };
+    for (const n of nodes) {
+      buckets[classifyAutoZoneKey(n)].push(n);
+    }
+    const activeZones = (['edge', 'core', 'data', 'observability'] as const).filter(
+      (zk) => buckets[zk].length >= 2,
+    );
+    if (activeZones.length >= 2) {
+      for (const zk of activeZones) {
+        const spec = AUTO_ZONE_SPECS[zk];
+        synthesizedBoundaries.push({
+          id: spec.id,
+          kind: 'boundary',
+          name: spec.name,
+          technology: spec.technology,
+          tags: ['synthesized-zone', zk],
+          confidence: 0.9,
+          source: nodes[0].source,
+        });
+        populatedParentIds.add(spec.id);
+        for (const member of buckets[zk]) {
+          member.parentId = spec.id;
+        }
+      }
     }
   }
 
   // In container view, omit empty childless network boundaries so they don't float as empty boxes
-  const boundaries = selected.filter(
-    (e) =>
-      e.kind === 'boundary' &&
-      (view === 'deployment' || nodes.length === 0 || populatedParentIds.has(e.id)),
-  );
+  const boundaries = [
+    ...selected.filter(
+      (e) =>
+        e.kind === 'boundary' &&
+        (view === 'deployment' || nodes.length === 0 || populatedParentIds.has(e.id)),
+    ),
+    ...synthesizedBoundaries,
+  ];
   const activeBoundaryIds = new Set(boundaries.map((b) => b.id));
 
   // Group non-boundary nodes into horizontal tiers by architectural layer
@@ -424,8 +588,12 @@ export function ingestedToBoardSnapshot(
     }
   }
 
-  // Emit connectors for relationships whose endpoints are in this view
-  const connectors: Connector[] = [];
+  // Emit connectors for relationships whose endpoints are in this view, coalescing reciprocal
+  // antiparallel edges (`A -> B` and `B -> A` over identical/unlabelled protocol) into clean single
+  // bidirectional duplex connectors (`startMarker: 'arrow', endMarker: 'arrow'`) so diagrams never draw
+  // duplicate wrap-around wires or triple-stacked `[HTTP]` pills.
+  const elemById = new Map(selected.map((e) => [e.id, e]));
+  const filteredRels: IngestedRelationship[] = [];
   const emittedPairs = new Set<string>();
   for (const rel of result.relationships) {
     if (!activeNodeIds.has(rel.fromId) || !activeNodeIds.has(rel.toId)) continue;
@@ -436,8 +604,49 @@ export function ingestedToBoardSnapshot(
     const kindPairKey = `${pairKey}\0${rel.kind}`;
     if (emittedPairs.has(kindPairKey)) continue;
     emittedPairs.add(kindPairKey);
+    filteredRels.push(rel);
+  }
 
+  const connectors: Connector[] = [];
+  const connectorByDirectedPair = new Map<string, number>();
+
+  for (const rel of filteredRels) {
     const cleanLabel = formatVisualRelationshipLabel(rel);
+    const reverseKey = `${rel.toId}\0${rel.fromId}`;
+    const existingRevIdx = connectorByDirectedPair.get(reverseKey);
+
+    if (existingRevIdx !== undefined) {
+      const revConn = connectors[existingRevIdx];
+      const sameOrCompatibleLabel =
+        !cleanLabel ||
+        !revConn.label ||
+        cleanLabel.toLowerCase() === revConn.label.toLowerCase() ||
+        (/\bimports\b/i.test(cleanLabel) && /\bimports\b/i.test(revConn.label));
+
+      if (sameOrCompatibleLabel) {
+        // Ensure gateways / entrypoints remain `fromId` so downstream fan-out direction & label deduplication stay aligned
+        const curFromEl = elemById.get(rel.fromId);
+        const revFromEl = elemById.get(revConn.fromId!);
+        const curRank = curFromEl ? layerRank(curFromEl.kind) : 2;
+        const revRank = revFromEl ? layerRank(revFromEl.kind) : 2;
+        if (curRank < revRank) {
+          connectorByDirectedPair.delete(reverseKey);
+          revConn.fromId = rel.fromId;
+          revConn.toId = rel.toId;
+          connectorByDirectedPair.set(`${rel.fromId}\0${rel.toId}`, existingRevIdx);
+        }
+        revConn.startMarker = 'arrow';
+        revConn.endMarker = 'arrow';
+        if (rel.kind !== 'depends_on') revConn.dash = 'solid';
+        if (!revConn.label && cleanLabel) revConn.label = cleanLabel;
+        continue;
+      }
+    }
+
+    const fwdKey = `${rel.fromId}\0${rel.toId}`;
+    if (!connectorByDirectedPair.has(fwdKey)) {
+      connectorByDirectedPair.set(fwdKey, connectors.length);
+    }
     connectors.push({
       id: rel.id,
       kind: 'connector',
@@ -480,7 +689,7 @@ export function ingestedToNaksaFile(
       createdAt: now,
       updatedAt: now,
     },
-    snapshot: ingestedToBoardSnapshot(result, { view }),
+    snapshot: ingestedToBoardSnapshot(result, { view, autoZone: opts.autoZone }),
   };
 }
 

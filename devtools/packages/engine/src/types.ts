@@ -164,6 +164,8 @@ export interface Connector {
   animated?: boolean;
   rough?: boolean;
   plane?: BlueprintPlane;
+  /** Optional solver-computed obstacle-free orthogonal polyline waypoints (auto-invalidated if endpoints move) */
+  waypoints?: Point[];
   /** Last-mutation Hybrid Logical Clock timestamp (<wallMs:13d>:<counter:05d>:<deviceId>) */
   hlc?: string;
 }

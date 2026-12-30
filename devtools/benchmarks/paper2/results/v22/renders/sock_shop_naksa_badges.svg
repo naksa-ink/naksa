@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-855 -1597 1709 3193" width="1709" height="3193">
+<defs>
+<pattern id="nx-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="0.95" fill="#CBD5E1" fill-opacity="0.52"/></pattern>
+</defs>
+<rect x="-855" y="-1597" width="1709" height="3193" fill="#FFFFFF"/>
+<rect x="-855" y="-1597" width="1709" height="3193" fill="url(#nx-dot-grid)"/>
+<g transform="translate(-807, -611)" data-node-id="k8s_ns_sock_shop" data-boundary-id="k8s_ns_sock_shop">
+<rect x="0" y="0" width="532" height="1612" rx="20" fill="rgba(241, 245, 249, 0.55)" fill-opacity="0.88" stroke="#CBD5E1" stroke-width="1.35" />
+</g>
+<g transform="translate(-202, 927)" data-node-id="k8s_ns_kube_system" data-boundary-id="k8s_ns_kube_system">
+<rect x="0" y="0" width="502" height="501" rx="20" fill="rgba(241, 245, 249, 0.55)" fill-opacity="0.88" stroke="#CBD5E1" stroke-width="1.35" />
+</g>
+<g transform="translate(-673, -819)" data-node-id="k8s_ns_default" data-boundary-id="k8s_ns_default">
+<rect x="0" y="0" width="264" height="172" rx="20" fill="rgba(241, 245, 249, 0.55)" fill-opacity="0.88" stroke="#CBD5E1" stroke-width="1.35" />
+</g>
+<g transform="translate(-673, -1147)" data-node-id="k8s_ns_loadtest" data-boundary-id="k8s_ns_loadtest">
+<rect x="0" y="0" width="264" height="172" rx="20" fill="rgba(241, 245, 249, 0.55)" fill-opacity="0.88" stroke="#CBD5E1" stroke-width="1.35" />
+</g>
+<g transform="translate(-202, -1549)" data-node-id="k8s_ns_monitoring" data-boundary-id="k8s_ns_monitoring">
+<rect x="0" y="0" width="740" height="508" rx="20" fill="rgba(241, 245, 249, 0.55)" fill-opacity="0.88" stroke="#CBD5E1" stroke-width="1.35" />
+</g>
+<g data-edge-id="rel_kibana_reads_writes_elasticsearch" data-plane="data">
+<path d="M 30.0 1027.0 L 68.0 1027.0" fill="none" stroke="#0F766E" stroke-opacity="0.78" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 68.0 1027.0 L 58.0 1022.5 L 60.0 1027.0 L 58.0 1031.5 Z" fill="#0F766E" fill-opacity="0.78" stroke="#0F766E" stroke-opacity="0.78" stroke-width="1.45" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_log_server_reads_writes_elasticsearch" data-plane="data">
+<path d="M -275.0 1079.0 L 30.0 1079.0 Q 40.0 1079.0 40.0 1069.0 L 40.0 1065.0 Q 40.0 1055.0 50.0 1055.0 L 68.0 1055.0" fill="none" stroke="#0F766E" stroke-opacity="0.78" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 68.0 1055.0 L 58.0 1050.5 L 60.0 1055.0 L 58.0 1059.5 Z" fill="#0F766E" fill-opacity="0.78" stroke="#0F766E" stroke-opacity="0.78" stroke-width="1.45" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_grafana_depends_on_prometheus" data-plane="async">
+<path d="M 30.0 -1211.0 L 35.5 -1211.0 Q 40.0 -1211.0 40.0 -1206.5 L 40.0 -1137.0 Q 40.0 -1127.0 50.0 -1127.0 L 68.0 -1127.0" fill="none" stroke="#6D28D9" stroke-opacity="0.68" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M 68.0 -1127.0 L 58.0 -1131.5 L 60.0 -1127.0 L 58.0 -1122.5 Z" fill="#6D28D9" fill-opacity="0.68" stroke="#6D28D9" stroke-opacity="0.68" stroke-width="1.45" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_importer_depends_on_grafana" data-plane="telemetry">
+<path d="M -275.0 -1225.0 L -170.0 -1225.0" fill="none" stroke="#0284C7" stroke-opacity="0.58" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M -170.0 -1225.0 L -180.0 -1229.5 L -178.0 -1225.0 L -180.0 -1220.5 Z" fill="#0284C7" fill-opacity="0.58" stroke="#0284C7" stroke-opacity="0.58" stroke-width="1.45" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_user_reads_writes_user_db" data-plane="sync">
+<path d="M -575.0 329.0 L -507.0 329.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M -507.0 329.0 L -517.0 324.5 L -515.0 329.0 L -517.0 333.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_tf_aws_instance_ci_sockshop_k8s_master_depends_on_tf_aws_security_group_k8s_security_group" data-plane="async">
+<path d="M 538.0 1506.0 L 549.0 1506.0 Q 558.0 1506.0 558.0 1497.0 L 558.0 -819.0 Q 558.0 -829.0 568.0 -829.0 L 606.0 -829.0" fill="none" stroke="#6D28D9" stroke-opacity="0.68" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M 606.0 -829.0 L 596.0 -833.5 L 598.0 -829.0 L 596.0 -824.5 Z" fill="#6D28D9" fill-opacity="0.68" stroke="#6D28D9" stroke-opacity="0.68" stroke-width="1.45" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_tf_aws_instance_ci_sockshop_k8s_node_depends_on_tf_aws_security_group_k8s_security_group" data-plane="async">
+<path d="M 266.0 -850.0 L 606.0 -850.0" fill="none" stroke="#6D28D9" stroke-opacity="0.68" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M 606.0 -850.0 L 596.0 -854.5 L 598.0 -850.0 L 596.0 -845.5 Z" fill="#6D28D9" fill-opacity="0.68" stroke="#6D28D9" stroke-opacity="0.68" stroke-width="1.45" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_tf_aws_elb_ci_sockshop_k8s_elb_depends_on_tf_aws_instance_ci_sockshop_k8s_node" data-plane="async">
+<path d="M -275.0 -883.0 L -264.0 -883.0 Q -255.0 -883.0 -255.0 -874.0 L -255.0 -860.0 Q -255.0 -850.0 -245.0 -850.0 L 66.0 -850.0" fill="none" stroke="#6D28D9" stroke-opacity="0.68" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M 66.0 -850.0 L 56.0 -854.5 L 58.0 -850.0 L 56.0 -845.5 Z" fill="#6D28D9" fill-opacity="0.68" stroke="#6D28D9" stroke-opacity="0.68" stroke-width="1.45" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_tf_aws_elb_ci_sockshop_k8s_elb_depends_on_tf_aws_security_group_k8s_security_group" data-plane="async">
+<path d="M -275.0 -911.0 L 548.0 -911.0 Q 558.0 -911.0 558.0 -901.0 L 558.0 -881.0 Q 558.0 -871.0 568.0 -871.0 L 606.0 -871.0" fill="none" stroke="#6D28D9" stroke-opacity="0.68" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M 606.0 -871.0 L 596.0 -875.5 L 598.0 -871.0 L 596.0 -866.5 Z" fill="#6D28D9" fill-opacity="0.68" stroke="#6D28D9" stroke-opacity="0.68" stroke-width="1.45" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_svc_monitoring_prometheus_routes_to_k8s_monitoring_prometheus_deployment" data-plane="sync">
+<path d="M 268.0 -1127.0 L 306.0 -1127.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 306.0 -1127.0 L 296.0 -1131.5 L 298.0 -1127.0 L 296.0 -1122.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_svc_monitoring_grafana_routes_to_k8s_monitoring_grafana_core" data-plane="sync">
+<path d="M 30.0 -1239.0 L 68.0 -1239.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 68.0 -1239.0 L 58.0 -1243.5 L 60.0 -1239.0 L 58.0 -1234.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g data-edge-id="rel_k8s_kube_system_monitoring_grafana_calls_k8s_kube_system_monitoring_influxdb" data-plane="sync">
+<path d="M 30.0 1244.0 L 68.0 1244.0" fill="none" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M 68.0 1244.0 L 58.0 1239.5 L 60.0 1244.0 L 58.0 1248.5 Z" fill="#475569" fill-opacity="0.78" stroke="#475569" stroke-opacity="0.78" stroke-width="1.55" stroke-linejoin="round"/>
+</g>
+<g transform="translate(-807, -611)" data-boundary-header="k8s_ns_sock_shop"><rect x="14" y="12" width="277" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/><circle cx="25" cy="24" r="3.2" fill="#64748B"/><text x="34" y="27.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="#1E293B">sock-shop<tspan font-weight="400" fill="#64748B"> · Kubernetes Namespace</tspan><tspan font-weight="600" fill="#64748B"> · 14</tspan></text></g>
+<g transform="translate(-202, 927)" data-boundary-header="k8s_ns_kube_system"><rect x="14" y="12" width="283" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/><circle cx="25" cy="24" r="3.2" fill="#64748B"/><text x="34" y="27.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="#1E293B">kube-system<tspan font-weight="400" fill="#64748B"> · Kubernetes Namespace</tspan><tspan font-weight="600" fill="#64748B"> · 6</tspan></text></g>
+<g transform="translate(-673, -819)" data-boundary-header="k8s_ns_default"><rect x="14" y="12" width="236" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/><circle cx="25" cy="24" r="3.2" fill="#64748B"/><text x="34" y="27.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="#1E293B">default<tspan font-weight="400" fill="#64748B"> · Kubernetes Names…</tspan><tspan font-weight="600" fill="#64748B"> · 1</tspan></text></g>
+<g transform="translate(-673, -1147)" data-boundary-header="k8s_ns_loadtest"><rect x="14" y="12" width="236" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/><circle cx="25" cy="24" r="3.2" fill="#64748B"/><text x="34" y="27.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="#1E293B">loadtest<tspan font-weight="400" fill="#64748B"> · Kubernetes Name…</tspan><tspan font-weight="600" fill="#64748B"> · 1</tspan></text></g>
+<g transform="translate(-202, -1549)" data-boundary-header="k8s_ns_monitoring"><rect x="14" y="12" width="277" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/><circle cx="25" cy="24" r="3.2" fill="#64748B"/><text x="34" y="27.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.3" font-weight="600" letter-spacing="-0.15" fill="#1E293B">monitoring<tspan font-weight="400" fill="#64748B"> · Kubernetes Namespace</tspan><tspan font-weight="600" fill="#64748B"> · 7</tspan></text></g>
+<g transform="translate(-775, -73)" data-node-id="front_end">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">front-end</text>
+<rect x="20" y="45" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (weaveworksdemos…</text>
+</g>
+<g transform="translate(-775, -433)" data-node-id="catalogue">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">catalogue</text>
+<rect x="20" y="45" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (weaveworksdemos…</text>
+</g>
+<g transform="translate(-775, 47)" data-node-id="catalogue_db">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">catalogue-db</text>
+<rect x="20" y="45" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (weaveworksdemos…</text>
+</g>
+<g transform="translate(-775, 407)" data-node-id="carts">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">carts</text>
+<rect x="20" y="45" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (weaveworksdemos…</text>
+</g>
+<g transform="translate(-775, 887)" data-node-id="orders">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">orders</text>
+<rect x="20" y="45" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (weaveworksdemos…</text>
+</g>
+<g transform="translate(-775, 527)" data-node-id="shipping">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">shipping</text>
+<rect x="20" y="45" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (weaveworksdemos…</text>
+</g>
+<g transform="translate(-775, -553)" data-node-id="queue_master">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#7C3AED" fill-opacity="0.10" stroke="#7C3AED" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#7C3AED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="11" rx="2.5"/><line x1="8.5" y1="6.5" x2="8.5" y2="17.5"/><line x1="14" y1="6.5" x2="14" y2="17.5"/><path d="m16.5 10.2 1.8 1.8-1.8 1.8"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">queue-master</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Docker (weaveworksde…</text>
+</g>
+<g transform="translate(-775, -313)" data-node-id="payment">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#7C3AED" fill-opacity="0.10" stroke="#7C3AED" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#7C3AED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.4"/><line x1="3.5" y1="10" x2="20.5" y2="10"/><line x1="7" y1="14.5" x2="11.5" y2="14.5"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">payment</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Docker (weaveworksde…</text>
+</g>
+<g transform="translate(-775, 287)" data-node-id="user">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">user</text>
+<rect x="20" y="45" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (weaveworksdemos…</text>
+</g>
+<g transform="translate(-507, 287)" data-node-id="user_db">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">user-db</text>
+<rect x="20" y="45" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (weaveworksdemos…</text>
+</g>
+<g transform="translate(68, -1169)" data-node-id="prometheus">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#7C3AED" fill-opacity="0.10" stroke="#7C3AED" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#7C3AED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h3.2l2.1-5.2 3.4 10.4 2.4-6.4 1.8 1.2h4.1"/><circle cx="19.5" cy="12" r="1.4"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">prometheus</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Observability</text>
+</g>
+<g transform="translate(-170, -1267)" data-node-id="grafana">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#7C3AED" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#7C3AED" fill-opacity="0.10" stroke="#7C3AED" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#7C3AED" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h3.2l2.1-5.2 3.4 10.4 2.4-6.4 1.8 1.2h4.1"/><circle cx="19.5" cy="12" r="1.4"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">grafana</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Observability</text>
+</g>
+<g transform="translate(-170, 985)" data-node-id="kibana">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">kibana</text>
+<rect x="47" y="45" width="106" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (kibana)</text>
+</g>
+<g transform="translate(-515, 1037)" data-node-id="log_server">
+<rect x="0.5" y="3" width="239" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="240" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="120" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">log-server</text>
+<rect x="28" y="45" width="185" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="120" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">← 15 Log sources · Container</text>
+</g>
+<g transform="translate(-641, -1507)" data-node-id="edge_router">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6.5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="18" cy="17.5" r="2"/><path d="M8.2 11.2 16 7.2M8.2 12H16M8.2 12.8l7.8 4"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">edge-router</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Docker Container</text>
+</g>
+<g transform="translate(-641, -1387)" data-node-id="user_sim">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">user-sim</text>
+<rect x="44" y="45" width="112" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker Container</text>
+</g>
+<g transform="translate(-170, -1491)" data-node-id="nodeexporter">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h3.2l2.1-5.2 3.4 10.4 2.4-6.4 1.8 1.2h4.1"/><circle cx="19.5" cy="12" r="1.4"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">nodeexporter</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Observability</text>
+</g>
+<g transform="translate(-641, -761)" data-node-id="alertmanager">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">alertmanager</text>
+<rect x="14" y="45" width="173" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (prom/alertmanager)</text>
+</g>
+<g transform="translate(-475, -1267)" data-node-id="importer">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">importer</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (giantswarm/tiny-to…</text>
+</g>
+<g transform="translate(338, 1464)" data-node-id="tf_aws_instance_ci_sockshop_k8s_master">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="29.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A"><tspan x="100" dy="0">ci-sockshop-k8s-master</tspan><tspan x="100" dy="16">(aws_instance)</tspan></text>
+<rect x="72" y="52" width="57" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="64" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">AWS EC2</text>
+</g>
+<g transform="translate(66, -892)" data-node-id="tf_aws_instance_ci_sockshop_k8s_node">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3.5 19.5 7.8 19.5 16.2 12 20.5 4.5 16.2 4.5 7.8"/><circle cx="12" cy="12" r="2.6"/></g>
+<text x="55" y="29.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.7" font-weight="600" letter-spacing="-0.2" fill="#0F172A"><tspan x="55" dy="0">ci-sockshop-k8s-node</tspan><tspan x="55" dy="15.5">(aws_instance)</tspan></text>
+<text x="55" y="60" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">AWS EC2</text>
+</g>
+<g transform="translate(-170, 1202)" data-node-id="k8s_kube_system_monitoring_grafana">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h3.2l2.1-5.2 3.4 10.4 2.4-6.4 1.8 1.2h4.1"/><circle cx="19.5" cy="12" r="1.4"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">monitoring-grafana</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Observability (K8s D…</text>
+</g>
+<g transform="translate(-170, 1314)" data-node-id="k8s_kube_system_heapster">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">heapster</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (google_containers/…</text>
+</g>
+<g transform="translate(68, 1202)" data-node-id="k8s_kube_system_monitoring_influxdb">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">monitoring-influxdb</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (google_containers/…</text>
+</g>
+<g transform="translate(-641, -1089)" data-node-id="k8s_loadtest_load_test">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">load-test</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (weaveworksdemos/lo…</text>
+</g>
+<g transform="translate(-170, 1090)" data-node-id="k8s_kube_system_fluentd">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">fluentd</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (weaveworksdemos/lo…</text>
+</g>
+<g transform="translate(306, -1169)" data-node-id="k8s_monitoring_prometheus_deployment">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h3.2l2.1-5.2 3.4 10.4 2.4-6.4 1.8 1.2h4.1"/><circle cx="19.5" cy="12" r="1.4"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">prometheus-deployment</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Observability (K8s D…</text>
+</g>
+<g transform="translate(-170, -1379)" data-node-id="k8s_monitoring_node_directory_size_metrics">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3.5 19.5 7.8 19.5 16.2 12 20.5 4.5 16.2 4.5 7.8"/><circle cx="12" cy="12" r="2.6"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">node-directory-size-metrics</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Docker (giantswarm/t…</text>
+</g>
+<g transform="translate(-170, -1155)" data-node-id="k8s_monitoring_kube_state_metrics">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">kube-state-metrics</text>
+<rect x="11" y="45" width="179" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Docker (kube-state-metrics…</text>
+</g>
+<g transform="translate(68, -1281)" data-node-id="k8s_monitoring_grafana_core">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#2563EB" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h3.2l2.1-5.2 3.4 10.4 2.4-6.4 1.8 1.2h4.1"/><circle cx="19.5" cy="12" r="1.4"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">grafana-core</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">Observability (K8s D…</text>
+</g>
+<g transform="translate(-775, 767)" data-node-id="rabbitmq">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#D97706" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<rect x="13" y="26" width="32" height="32" rx="8.5" fill="#D97706" fill-opacity="0.10" stroke="#D97706" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(17, 30)" fill="none" stroke="#D97706" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="11" rx="2.5"/><line x1="8.5" y1="6.5" x2="8.5" y2="17.5"/><line x1="14" y1="6.5" x2="14" y2="17.5"/><path d="m16.5 10.2 1.8 1.8-1.8 1.8"/></g>
+<text x="55" y="38.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="-0.2" fill="#0F172A">rabbitmq</text>
+<text x="55" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.8" font-weight="500" fill="#64748B">RabbitMQ</text>
+</g>
+<g transform="translate(606, -892)" data-node-id="tf_aws_security_group_k8s_security_group">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#0284C7" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">md-k8s-security-group</text>
+<rect x="20" y="45" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">AWS (aws_security_group)</text>
+</g>
+<g transform="translate(-475, -939)" data-node-id="tf_aws_elb_ci_sockshop_k8s_elb">
+<rect x="0.5" y="3" width="199" height="83" rx="12" fill="#0F172A" fill-opacity="0.055"/>
+<rect x="0" y="0" width="200" height="84" rx="12" fill="#FFFFFF" stroke="#DCE2EC" stroke-width="1.2" />
+<line x1="13" y1="0.75" x2="41" y2="0.75" stroke="#0284C7" stroke-width="2" stroke-opacity="0.82" stroke-linecap="round"/>
+<text x="100" y="37.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">ci-sockshop-k8s-elb</text>
+<rect x="54" y="45" width="93" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="57" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">AWS (aws_elb)</text>
+</g>
+<g transform="translate(68, 999)" data-node-id="elasticsearch">
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" transform="translate(0, 2.2)" fill="#0F172A" fill-opacity="0.055"/>
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" fill="#ECFDF5"/>
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" fill="none" stroke="#6EE7B7" stroke-width="1.35" />
+<path d="M 0 13 A 100 13 0 0 0 200 13" fill="none" stroke="#6EE7B7" stroke-width="1.1" stroke-opacity="0.65"/>
+<text x="100" y="41.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">elasticsearch</text>
+<rect x="54" y="49" width="93" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="61" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Elasticsearch</text>
+</g>
+<g transform="translate(-775, -193)" data-node-id="carts_db">
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" transform="translate(0, 2.2)" fill="#0F172A" fill-opacity="0.055"/>
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" fill="#ECFDF5"/>
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" fill="none" stroke="#6EE7B7" stroke-width="1.35" />
+<path d="M 0 13 A 100 13 0 0 0 200 13" fill="none" stroke="#6EE7B7" stroke-width="1.1" stroke-opacity="0.65"/>
+<text x="100" y="41.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">carts-db</text>
+<rect x="20" y="49" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="61" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">MongoDB (K8s Deployment)</text>
+</g>
+<g transform="translate(-775, 647)" data-node-id="orders_db">
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" transform="translate(0, 2.2)" fill="#0F172A" fill-opacity="0.055"/>
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" fill="#ECFDF5"/>
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" fill="none" stroke="#6EE7B7" stroke-width="1.35" />
+<path d="M 0 13 A 100 13 0 0 0 200 13" fill="none" stroke="#6EE7B7" stroke-width="1.1" stroke-opacity="0.65"/>
+<text x="100" y="41.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">orders-db</text>
+<rect x="20" y="49" width="160" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="100" y="61" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">MongoDB (K8s Deployment)</text>
+</g>
+<g transform="translate(-775, 167)" data-node-id="k8s_sock_shop_session_db">
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" transform="translate(0, 2.2)" fill="#0F172A" fill-opacity="0.055"/>
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" fill="#ECFDF5"/>
+<path d="M 0 13 A 100 13 0 0 1 200 13 L 200 71 A 100 13 0 0 1 0 71 Z" fill="none" stroke="#6EE7B7" stroke-width="1.35" />
+<path d="M 0 13 A 100 13 0 0 0 200 13" fill="none" stroke="#6EE7B7" stroke-width="1.1" stroke-opacity="0.65"/>
+<rect x="11" y="31" width="28" height="28" rx="8.5" fill="#059669" fill-opacity="0.10" stroke="#059669" stroke-opacity="0.22" stroke-width="0.9"/>
+<g transform="translate(13, 33)" fill="none" stroke="#059669" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3.5 20 8 12 12.5 4 8"/><path d="m4 12 8 4.5 8-4.5M4 16l8 4.5 8-4.5"/></g>
+<text x="121" y="41.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.2" font-weight="600" fill="#0F172A">session-db</text>
+<rect x="53" y="49" width="136" height="17" rx="8.5" fill="rgba(15, 23, 42, 0.06)"/>
+<text x="121" y="61" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.2" font-weight="500" fill="#475569">Redis (K8s Deployme…</text>
+</g>
+<g data-edge-label-for="rel_user_reads_writes_user_db">
+<rect x="-574.0" y="318.5" width="66" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="-541.0" y="332.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">MongoDB</text>
+</g>
+<g data-edge-label-for="rel_tf_aws_instance_ci_sockshop_k8s_master_depends_on_tf_aws_security_group_k8s_security_group">
+<rect x="404.0" y="328.0" width="308" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="558.0" y="342.3" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">aws_security_group.k8s-security-group.name</text>
+</g>
+<g data-edge-label-for="rel_tf_aws_instance_ci_sockshop_k8s_node_depends_on_tf_aws_security_group_k8s_security_group">
+<rect x="282.0" y="-860.5" width="308" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="436.0" y="-846.2" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">aws_security_group.k8s-security-group.name</text>
+</g>
+<g data-edge-label-for="rel_tf_aws_elb_ci_sockshop_k8s_elb_depends_on_tf_aws_instance_ci_sockshop_k8s_node">
+<rect x="-217.5" y="-860.5" width="246" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="-94.5" y="-846.2" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">aws_instance.ci-sockshop-k8s-node</text>
+</g>
+<g data-edge-label-for="rel_tf_aws_elb_ci_sockshop_k8s_elb_depends_on_tf_aws_security_group_k8s_security_group">
+<rect x="-5.5" y="-921.5" width="294" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="141.5" y="-907.2" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">aws_security_group.k8s-security-group.id</text>
+</g>
+<g data-edge-label-for="rel_k8s_svc_monitoring_prometheus_routes_to_k8s_monitoring_prometheus_deployment">
+<rect x="247.0" y="-1071.2" width="80" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="287.0" y="-1056.9" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">port 9090</text>
+</g>
+<g data-edge-label-for="rel_k8s_svc_monitoring_grafana_routes_to_k8s_monitoring_grafana_core">
+<rect x="82.3" y="-1315.8" width="66" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="115.3" y="-1301.5" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">port 80</text>
+</g>
+<g data-edge-label-for="rel_k8s_kube_system_monitoring_grafana_calls_k8s_kube_system_monitoring_influxdb">
+<rect x="26.0" y="1233.5" width="46" height="21" rx="6" fill="#FFFFFF" fill-opacity="0.97" stroke="#CBD5E1" stroke-width="1"/>
+<text x="49.0" y="1247.8" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B">HTTP</text>
+</g>
+</svg>

@@ -1,0 +1,14 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-f'
+      - 'benchmarks/paper2/phase4/Dockerfile.phase4'
+      - '-t'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/nexus-repo/naksa-paper2-phase4:v1'
+      - '.'
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/nexus-repo/naksa-paper2-phase4:v1'
+timeout: '1800s'
+options:
+  machineType: 'E2_HIGHCPU_8'

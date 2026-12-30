@@ -1,6 +1,8 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { ResvgRenderOptions } from '@resvg/resvg-js';
 import type { BoardSnapshot, RenderPngOptions } from '../types.js';
 import { renderBoardToSvg } from './renderSvg.js';
@@ -153,9 +155,32 @@ function resolveFastFontConfig(): ResvgFontConfig {
   return cachedFontConfig;
 }
 
-/**
- * Renders a Naksa BoardSnapshot directly to PNG bytes in Node.js (zero DOM, zero network).
- */
+async function loadResvgConstructor(): Promise<typeof import('@resvg/resvg-js').Resvg> {
+  const candidates: string[] = [];
+  if (typeof process.argv[1] === 'string' && process.argv[1]) {
+    try {
+      candidates.push(pathToFileURL(path.resolve(process.argv[1])).href);
+    } catch {
+      // ignore invalid argv[1]
+    }
+  }
+  candidates.push(pathToFileURL(path.join(process.cwd(), 'package.json')).href);
+
+  for (const base of candidates) {
+    try {
+      const req = createRequire(base);
+      const mod = req('@resvg/resvg-js') as typeof import('@resvg/resvg-js');
+      if (mod && typeof mod.Resvg === 'function') {
+        return mod.Resvg;
+      }
+    } catch {
+      // try next candidate
+    }
+  }
+
+  const esmMod = await import('@resvg/resvg-js');
+  return esmMod.Resvg;
+}
 export async function renderBoardToPng(
   snapshot: BoardSnapshot,
   options: RenderPngOptions = {},
@@ -182,7 +207,7 @@ export async function renderBoardToPng(
     }
   }
 
-  const { Resvg } = await import('@resvg/resvg-js');
+  const Resvg = await loadResvgConstructor();
   const resvg = new Resvg(svg, {
     fitTo: {
       mode: 'zoom',

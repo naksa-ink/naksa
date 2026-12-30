@@ -1,0 +1,25 @@
+flowchart LR
+  subgraph layer_1_orchestration["Application & Orchestration"]
+    mod_document["Document (4 files)"]
+  end
+  subgraph layer_2_domain_core["Core Domain & Engines"]
+    mod_layout["Layout (4 files)"]
+    mod_score_lint["Score & Lint (2 files)"]
+    mod_model["Model (3 files)"]
+    mod_utils_render_html["Utils · Render Html (7 files)"]
+  end
+  subgraph layer_3_adapters_io["Adapters, Codecs & Infrastructure"]
+    mod_geometry["Geometry (7 files)"]
+  end
+  mod_utils_render_html -->|"11 imports"| mod_geometry
+  mod_model -->|"4 imports"| mod_geometry
+  mod_document -->|"5 imports"| mod_layout
+  mod_document --> mod_geometry
+  mod_document -->|"4 imports"| mod_model
+  mod_score_lint --> mod_geometry
+  mod_model --> mod_layout
+  mod_document --> mod_utils_render_html
+  mod_layout --> mod_geometry
+  mod_layout --> mod_score_lint
+  mod_score_lint --> mod_utils_render_html
+  mod_utils_render_html --> mod_model

@@ -1,0 +1,37 @@
+direction: right
+k8s_ns_default: "default" {
+  k8s_svc_default_frontend_external: "frontend-external" {
+    shape: hexagon
+  }
+  k8s_default_adservice: "adservice"
+  k8s_default_cartservice: "cartservice"
+  k8s_default_checkoutservice: "checkoutservice"
+  k8s_default_currencyservice: "currencyservice"
+  k8s_default_emailservice: "emailservice"
+  k8s_default_frontend: "frontend"
+  k8s_default_loadgenerator: "loadgenerator"
+  k8s_default_paymentservice: "paymentservice"
+  k8s_default_productcatalogservice: "productcatalogservice"
+  k8s_default_recommendationservice: "recommendationservice"
+  k8s_default_shippingservice: "shippingservice"
+  tf_google_redis_instance_redis_cart: "redis-cart" {
+    shape: cylinder
+  }
+}
+k8s_ns_default.k8s_svc_default_frontend_external -> k8s_ns_default.k8s_default_frontend: "port 80"
+k8s_ns_default.k8s_default_cartservice -> k8s_ns_default.tf_google_redis_instance_redis_cart: "Redis"
+k8s_ns_default.k8s_default_checkoutservice -> k8s_ns_default.k8s_default_productcatalogservice: "gRPC"
+k8s_ns_default.k8s_default_checkoutservice -> k8s_ns_default.k8s_default_shippingservice: "gRPC"
+k8s_ns_default.k8s_default_checkoutservice -> k8s_ns_default.k8s_default_paymentservice: "gRPC"
+k8s_ns_default.k8s_default_checkoutservice -> k8s_ns_default.k8s_default_emailservice: "gRPC"
+k8s_ns_default.k8s_default_checkoutservice -> k8s_ns_default.k8s_default_currencyservice: "gRPC"
+k8s_ns_default.k8s_default_checkoutservice -> k8s_ns_default.k8s_default_cartservice: "gRPC"
+k8s_ns_default.k8s_default_frontend -> k8s_ns_default.k8s_default_productcatalogservice: "gRPC"
+k8s_ns_default.k8s_default_frontend -> k8s_ns_default.k8s_default_currencyservice: "gRPC"
+k8s_ns_default.k8s_default_frontend -> k8s_ns_default.k8s_default_cartservice: "gRPC"
+k8s_ns_default.k8s_default_frontend -> k8s_ns_default.k8s_default_recommendationservice: "gRPC"
+k8s_ns_default.k8s_default_frontend -> k8s_ns_default.k8s_default_shippingservice: "gRPC"
+k8s_ns_default.k8s_default_frontend -> k8s_ns_default.k8s_default_checkoutservice: "gRPC"
+k8s_ns_default.k8s_default_frontend -> k8s_ns_default.k8s_default_adservice: "gRPC"
+k8s_ns_default.k8s_default_loadgenerator -> k8s_ns_default.k8s_default_frontend: "gRPC"
+k8s_ns_default.k8s_default_recommendationservice -> k8s_ns_default.k8s_default_productcatalogservice: "gRPC"

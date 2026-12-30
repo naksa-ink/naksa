@@ -17,6 +17,10 @@ export interface LayoutOptions {
   gapCross?: number;
   /** Enable ELK semi-interactive position/order preservation from current coordinates */
   interactive?: boolean;
+  /** Optional ELK layering strategy override (`NETWORK_SIMPLEX` default, `COFFMAN_GRAHAM` for dense meshes) */
+  elkLayering?: 'NETWORK_SIMPLEX' | 'COFFMAN_GRAHAM';
+  /** Two-level Bento column rack mode: lays out each container frame vertically ('DOWN') then arranges frames horizontally ('RIGHT') */
+  elkColumnRacks?: boolean;
   framePadding?: {
     top: number;
     right: number;
@@ -25,13 +29,17 @@ export interface LayoutOptions {
   };
 }
 
-export interface OptimizeLayoutOptions extends LayoutOptions {
+export interface OptimizeLayoutOptions extends Omit<LayoutOptions, 'direction'> {
   algorithm?: LayoutAlgorithm;
+  /** Layout flow direction; `'auto'` evaluates `'LR'` and (when horizontal aspect ratio > 2.75) `'TB'`, picking the higher geometric score. */
+  direction?: LayoutDirection | 'auto';
 }
 
 export interface LayoutQualityScore {
   edgeCrossings: number;
   nodeOverlaps: number;
+  edgeThroughNodeHits?: number;
+  containmentViolations?: number;
   labelOverlaps: number;
   meanBends: number;
   aspectRatio: number;

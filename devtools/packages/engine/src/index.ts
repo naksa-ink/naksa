@@ -20,3 +20,4 @@ export * from './utils/renderHtml.js';
 export * from './document.js';
 export * from './hlc.js';
 export * from './ops.js';
+export * from './patchDsl.js';
