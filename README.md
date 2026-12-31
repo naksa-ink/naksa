@@ -1,71 +1,32 @@
 <div align="center">
 
-<img src="https://naksa.ink/assets/favicon.svg" width="68" height="68" alt="Naksa Logo" />
+<img src="https://naksa.ink/assets/favicon.svg" width="64" height="64" alt="Naksa Logo" />
 
-# Naksa
+# Naksa (`naksa-mcp` & `@naksa/engine`)
 
-**Free Self-Hostable PDF Signing (PAdES), Infinite Vector Whiteboard, Local-First MCP Server & Document Workspace**
+**Deterministic C4 & Software Architecture Diagramming Engine + Local-First MCP Server for Coding Agents**
 
-[![Featured on Product Hunt](https://img.shields.io/badge/Product%20Hunt-Featured-da552f?style=flat-square&logo=producthunt&logoColor=white)](https://www.producthunt.com/products/naksa)
-[![Verified on Naksa](https://naksa.ink/badge/verified.svg?label=Local-First%20Studio)](https://naksa.ink)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=flat-square)](./LICENSE)
 [![npm naksa-mcp](https://img.shields.io/npm/v/naksa-mcp?style=flat-square&logo=npm&label=naksa-mcp)](https://www.npmjs.com/package/naksa-mcp)
-[![25+ Templates](https://img.shields.io/badge/Templates-25%2B%20Free%20Blueprints-1d4ed8?style=flat-square)](https://naksa.ink/templates)
-[![Whiteboard](https://img.shields.io/badge/Try%20Whiteboard-Zero%20Login-059669?style=flat-square)](https://app.naksa.ink/whiteboard)
-[![PDF Studio](https://img.shields.io/badge/Try%20PDF%20Studio-Zero%20Login-6366f1?style=flat-square)](https://app.naksa.ink/media-studio)
+[![Engine Tests](https://img.shields.io/badge/Vitest-64%2F64%20passing-0284c7?style=flat-square)](./devtools)
+[![Live Whiteboard](https://img.shields.io/badge/Live%20Canvas-app.naksa.ink-059669?style=flat-square)](https://app.naksa.ink/whiteboard)
 [![VS Code](https://img.shields.io/badge/VS%20Code-Extension-007acc?style=flat-square&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=naksa.naksa-canvas)
+[![Research](https://img.shields.io/badge/Technical%20Reports-naksa.ink%2Fresearch-4f46e5?style=flat-square)](https://naksa.ink/research)
 
-*Replace DocuSign, Draw.io/Lucidchart, and Adobe Acrobat with one fast, privacy-first workspace — `$0` Personal web plan, `npx -y naksa-mcp` local MCP engine, & free self-hosted Docker community edition.*
+*Give Claude Code, Cursor, Antigravity, and Windsurf a persistent, coordinate-preserving `.naksa` spatial graph with multi-solver ELK + Sugiyama layout, sweep-line A\* orthogonal routing, geometric critique, and single-pass outage reachability simulation — zero API keys, zero network calls required.*
 
 </div>
 
 ---
 
-<p align="center">
-  <img src="docs/whiteboard.png" alt="Naksa Vector Whiteboard" width="100%" />
-</p>
+## Install in 10 Seconds
 
-## What's Inside Naksa
-
-- **Cryptographic PDF Signing (PAdES / X.509) & eSign Envelopes** — Draw or store signatures in an AES-256-GCM encrypted Signature Vault, send multi-party signing links with tamper-evident SHA-256 audit certificates, permanently redact sensitive text, lock PDFs with ISO 32000-2 AES-256 encryption, or compress PDFs under 100 KB.
-- **Obstacle-Avoiding Vector Whiteboard & Diagram Studio** — Infinite SVG canvas with visibility-grid **A\* orthogonal connector routing**, bidirectional **Mermaid** & **`.drawio` import**, hand-drawn sketch mode, pressure-sensitive stylus ink, 40+ domain shapes, and [25+ 1-click editable C4, Kubernetes, RAG, MCP, OAuth PKCE & ERD templates](https://naksa.ink/templates).
-- **Local-First MCP Server & CLI (`naksa-mcp`)** — 27 MCP tools (24 zero-network offline tools) to ingest TS/Python/Go/Rust/Terraform/K8s codebases into ELK-laid-out C4 diagrams, run **outage reachability simulation & architecture linting**, merge concurrent `.naksa` boards via **Hybrid Logical Clocks**, convert across 8 diagram formats (`mermaid`, `d2`, `plantuml`, `structurizr`, `dot`, `excalidraw`, `drawio`, `naksa`), manage Markdown notes, and stamp/merge/split local PDFs inside Claude Code, Cursor, Antigravity, or Windsurf.
-- **Zero-Login Instant Web Tools & Self-Hostable Docker Edition** — Launch [Whiteboard](https://app.naksa.ink/whiteboard) or [PDF Studio](https://app.naksa.ink/media-studio) with zero signup, or run Naksa air-gapped on your own infrastructure with [local Ollama models](https://naksa.ink/ollama-workspace).
-
-<p align="center">
-  <img src="docs/pdf-sign.png" alt="Naksa Cryptographic PDF Signing" width="49%" />
-  <img src="docs/workspace.png" alt="Naksa Workspace" width="49%" />
-</p>
-
----
-
-## Quick Start (10-Second Self-Hosted Docker)
-
-**One-command launcher** (downloads `docker-compose.yml`, generates 256-bit secrets, and starts all 4 containers):
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/naksa-ink/naksa/main/scripts/self-host.sh | bash
-```
-
-Or manually with `git clone`:
-
-```bash
-git clone https://github.com/naksa-ink/naksa.git
-cd naksa
-./scripts/self-host.sh
-```
-
-Open `http://localhost:8080` in your browser. See the full [Self-Hosting Guide](https://naksa.ink/self-hosted) for HTTPS reverse-proxy and Ollama local-AI configuration.
-
----
-
-## Connect `naksa-mcp` (Claude Code, Cursor, Antigravity, Windsurf)
-
+**Claude Code:**
 ```bash
 claude mcp add naksa -- npx -y naksa-mcp
 ```
 
-Or add to `mcp_config.json` / `.cursor/mcp.json` / `claude_desktop_config.json`:
-
+**Cursor / Claude Desktop / Windsurf / Antigravity (`mcp_config.json` or `.cursor/mcp.json`):**
 ```json
 {
   "mcpServers": {
@@ -77,80 +38,114 @@ Or add to `mcp_config.json` / `.cursor/mcp.json` / `claude_desktop_config.json`:
 }
 ```
 
+Or run directly from source in this repository:
+```bash
+cd devtools && npm install && npm test
+```
+
 ---
 
-## Connect Desktop Apps & Private Company Hosting
+## Why `naksa-mcp` Exists: Raw Mermaid Collapses Above ~20 Nodes
 
-### 1. Connect Native Desktop Apps to Your Docker Server
-You don't have to stay in the browser — both native desktop apps can point directly at your self-hosted Docker URL instead of `app.naksa.ink`:
+When LLMs regenerate raw Mermaid or SVG text on microservice topologies, global rank reassignment scrambles existing node positions on every edit and produces dense edge-crossing hairballs with zero geometric feedback to the agent.
 
-- **macOS (`Naksa.app`):**
-  1. Open **Naksa** on macOS.
-  2. In the top menu bar, click **`Naksa` → `Server Endpoint…`** (or press **`⌘,`**).
-  3. Paste your server URL (e.g. `http://localhost:8080` or `https://naksa.internal.company.com`) and click **Save & Connect**.
-- **Windows (`Naksa.exe`):**
-  1. Open the **Naksa** Settings dialog.
-  2. Enter your server URL (`http://localhost:8080` or `https://naksa.internal.company.com`) and click **Save & Connect**.
-- **Web / PWA (zero install):**
-  - Open `http://localhost:8080` (or your company URL) in Chrome/Edge/Safari and click **Install App** in the address bar.
+<p align="center">
+  <img src="docs/otel-4way-comparison.png" alt="OpenTelemetry 25-Service Demo: Raw Mermaid (31 crossings) vs Naksa Engine (0 crossings + backplane badges)" width="100%" />
+</p>
 
-### 2. Private Company / Air-Gapped Deployment (Zero Phone-Home)
-Self-hosted Naksa runs with **`NAKSA_AIR_GAP_MODE=true`** by default — **zero telemetry, zero external network calls, and local Username/Password + Passkey accounts** stored inside your own Docker volumes.
+**25-Service OpenTelemetry Demo (`devtools/benchmarks`):**
+- **Raw Mermaid (`dagre`):** `31` edge crossings, overlapping edge labels, and unaligned container ranks.
+- **`@naksa/engine` (`v2.3.0`):** **`0` edge crossings**, `0` node overlaps, automatic fan-in **backplane badges** for high-in-degree telemetry/logging sinks (`otel-collector`, `kafka`), orthogonal trunk bundling, and coordinate-pinned incremental edits (`0 px` displacement on pinned nodes by construction).
 
-- **Single server for the whole company:** Deploy once on an internal VM behind Nginx, Caddy, Traefik, Tailscale, or your corporate VPN, and set in `.env`:
-  ```env
-  NAKSA_PUBLIC_WEB_URL=https://naksa.internal.company.com
-  NAKSA_COOKIE_SECURE=true
-  OLLAMA_BASE_URL=http://10.0.1.50:11434   # optional: your internal Ollama GPU server
-  ```
-- **100% offline / air-gapped networks:** Export the 4 sealed images once on a staging machine and load them inside your offline network:
+<p align="center">
+  <img src="docs/sock-shop-blueprint.png" alt="Weaveworks Sock Shop Microservices rendered by @naksa/engine" width="88%" />
+</p>
+
+---
+
+## Core Capabilities (`naksa-mcp@2.3.0` — 27 MCP Tools)
+
+1. **Incremental Patch Micro-DSL (`naksa_diagram_edit`):**
+   - Mutate persistent `.naksa` boards (`addNode`, `updateNode`, `removeNode`, `addEdge`, `updateEdge`, `removeEdge`, `pinNodes`, `groupNodes`, `reLayout`) with incremental `FastNodeIndex` maps (`126.4 ms` for a 500-op burst patch).
+   - Auto-resolves human node names to internal IDs and accepts shorthand properties (`kind`, `subtitle`, `zone`, `tech`, `dashed`).
+2. **Multi-Solver Layout & Sweep-Line A\* Orthogonal Routing (`naksa_layout_optimize`):**
+   - Evaluates candidate layouts across `elkjs` layered configurations and deterministic Sugiyama ordering under a unified aesthetic loss objective (containment violations, node overlaps, segment intersections, bend count, label collisions, and aspect ratio).
+   - Visibility-grid A\* connector routing with X-sorted binary-searched crossing bridges ($O(S \log S + k)$) and shared trunk bundling.
+3. **Deterministic Geometric & Architectural Critique (`naksa_diagram_critique`, `naksa_drift_check`):**
+   - Spatial-hash overlap/collision detection, iterative heap-stack 3-color DFS cycle detection (verified zero stack overflow up to `15,000`-node chain depth), SPOF and trust-boundary lint checks, and translation-aligned mental-map drift measurement.
+4. **Outage Blast-Radius Simulation (`naksa_diagram_simulate`):**
+   - Single-pass integer-indexed visited-stamp BFS (`rankNodeOutages`) ranks every service by downstream impact and resilience score (`11.2 ms` across `1,000` nodes / `2,200` edges; `20.0 ms` across `2,000` nodes).
+5. **Polyglot Codebase Ingestion (`naksa_model_ingest`):**
+   - Static AST/manifest extraction for TypeScript/JavaScript, Python, Go, Rust, Docker Compose, Kubernetes YAML, and Terraform HCL directly into C4 container/component `.naksa` boards.
+6. **8-Format Bidirectional Codecs & Interactive HTML Blueprints (`naksa_diagram_convert`, `naksa_diagram_render`):**
+   - Import and export across `naksa`, `mermaid`, `d2`, `plantuml`, `structurizr`, `dot` (Graphviz), `excalidraw`, and `drawio`, plus standalone zero-dependency SVG and interactive 2D/orthographic-3D HTML Living Blueprints.
+7. **Concurrent Hybrid Logical Clock Merge & Local PDF/Notes Utilities:**
+   - Causally ordered HLC merge for concurrent human + agent `.naksa` edits, plus offline Markdown note creation and local PDF merge/split/rotate/watermark/signature-stamping (`@naksa/pdf-local`).
+
+---
+
+## Verified Engine Performance (`v2.3.0`, Apple M3 Pro 18 GB, Node v22)
+
+All benchmarks and Paper 2 evaluation tables are reproducible from committed scripts in `./devtools`:
+
+| Operation | Scale | Median Latency (`v2.3.0`) | Notes |
+| --- | --- | ---: | --- |
+| `naksa_diagram_edit` (500-op patch burst) | `500` ops | `126.4 ms` | Incremental `FastNodeIndex` + $O(N)$ containment check |
+| `naksa_diagram_critique` (spatial hash + sweep-line + lint) | `1,000` nodes / `2,200` edges | `22.7 ms` | 256 px uniform grid hash + 1D X-interval sweep-line |
+| `naksa_diagram_simulate` (`rankNodeOutages` all-nodes BFS) | `1,000` nodes / `2,200` edges | `11.2 ms` | Zero-allocation `Int32Array` visited-stamp BFS (`20.0 ms` at `2,000` nodes) |
+| `routeAllConnectors` (visibility-grid A\* + bridge sweep) | `500` nodes / `1,100` edges | `98.8 ms` | Local corridor obstacle filtering + $O(S \log S + k)$ bridges |
+| `layoutWithOptimization` (full ELK + A\* + scoring) | `500` nodes / `1,100` edges | `940.1 ms` | `182.9 ms` at `100` nodes / `220` edges |
+| Interactive Web Worker Canvas ([app.naksa.ink/whiteboard](https://app.naksa.ink/whiteboard)) | `165`–`330` nodes (`1,100` max tested) | `118–120 FPS` pan/zoom | `54 FPS` & `236 ms` mount at `1,100` nodes via ES-module Web Worker |
+
+Reproduce the benchmark suite locally:
+```bash
+cd devtools
+npm install
+npm test
+npm run bench:paper2
+```
+
+---
+
+## Repository Structure & Open-Core Model
+
+Naksa follows a transparent **open-core** architecture: every developer tool, engine package, codec, browser/IDE extension, and benchmark script in this repository is **100% open-source under the MIT License**, while Naksa Cloud (`app.naksa.ink`), native desktop/mobile apps, and sealed multi-tenant server images fund ongoing engineering.
+
+| Path / Distribution | What It Contains | License |
+| --- | --- | --- |
+| [`./devtools`](./devtools) | Full TypeScript monorepo: `@naksa/engine`, `@naksa/codecs`, `@naksa/ingest`, `@naksa/icons`, `@naksa/pdf-local`, `@naksa/auth`, `naksa-mcp`, Vitest suite (`64/64`), and benchmark scripts | [MIT](./LICENSE) |
+| [`./mcp-server`](./mcp-server) | Published `naksa-mcp` CLI & SDK package (`npx -y naksa-mcp`) | [MIT](./LICENSE) |
+| [`./vscode-extension`](./vscode-extension) | Naksa Studio sidebar & `.naksa`/`.mmd` launcher for VS Code & Cursor | [MIT](./LICENSE) |
+| [`./chrome-extension`](./chrome-extension), [`./firefox-extension`](./firefox-extension) | Local-first browser extension for diagram rendering & client-side PDF tools | [MIT](./LICENSE) |
+| [`./research`](./research) | Technical report artifacts and reproducibility manifests ([naksa.ink/research](https://naksa.ink/research)) | [MIT](./LICENSE) |
+| [`docker-compose.yml`](./docker-compose.yml) & [`./scripts/self-host.sh`](./scripts/self-host.sh) | Self-hosted Docker Community Edition launcher (`naksa-web`, `naksa-core`, `naksa-media`, `naksa-bots` air-gapped server stack with PAdES X.509 PDF signing, CRDT real-time sync, and local Ollama support) | [Self-Host Community License](./DOCKER-COMMUNITY-LICENSE.md) |
+
+---
+
+## Visual Whiteboard, Native Apps & Self-Hosted Docker Workspace
+
+ `.naksa` files created by `naksa-mcp` open natively with zero conversion loss in the **Naksa Infinite Vector Whiteboard** ([https://app.naksa.ink/whiteboard](https://app.naksa.ink/whiteboard)):
+
+<p align="center">
+  <img src="docs/whiteboard.png" alt="Naksa Infinite Vector Whiteboard" width="100%" />
+</p>
+
+- **Zero-Login Web Canvas:** Open, drag, auto-layout, critique, and simulate outages on `.naksa` and Mermaid diagrams at [app.naksa.ink/whiteboard](https://app.naksa.ink/whiteboard) (dedicated ES-module Web Worker keeps pan/zoom at 120 FPS).
+- **Native Desktop & Mobile Apps:** Silicon-native builds for macOS (Apple Silicon + Intel), Windows (`x64` + `arm64`), iOS/iPadOS, and Android at [naksa.ink/downloads](https://naksa.ink/downloads).
+- **10-Second Self-Hosted Docker Edition (Air-Gapped Ready):**
+  Run the full workspace (Whiteboard, Markdown Notes + Knowledge Graph, PAdES X.509 PDF Signing, and local Ollama integration) on your own server with `NAKSA_AIR_GAP_MODE=true`:
   ```bash
-  docker save ghcr.io/naksa-ink/naksa-{web,core,media,bots}:latest -o naksa-airgap.tar
-  # Inside the air-gapped network:
-  docker load -i naksa-airgap.tar
-  docker compose up -d
+  curl -fsSL https://raw.githubusercontent.com/naksa-ink/naksa/main/scripts/self-host.sh | bash
   ```
+  See the [Self-Hosting Guide](https://naksa.ink/self-hosted) and [DOCKER-COMMUNITY-LICENSE.md](./DOCKER-COMMUNITY-LICENSE.md) (free for personal and internal company deployment; commercial SaaS resale requires a commercial license).
 
 ---
 
-## Official Extensions & Packages (Included in This Repo)
+## Links & Technical Reports
 
-- **MCP Server & CLI (`./mcp-server` / [`naksa-mcp` on npm](https://www.npmjs.com/package/naksa-mcp))** — 27 MCP tools for local codebase architecture ingestion, ELK + Sugiyama layout, incremental coordinate-preserving edits, outage reachability simulation, HLC `.naksa` merge, 8-format diagram conversion, Markdown notes, and offline PDF tools.
-- **Engine, Codecs, Ingest & Reproducible Benchmarks (`./devtools`)** — Full TypeScript source for `@naksa/engine`, `@naksa/codecs`, `@naksa/ingest`, `@naksa/icons`, `@naksa/pdf-local`, `@naksa/auth`, and `naksa-mcp`, plus Vitest suites and single-command benchmark/figure reproduction (`bash devtools/benchmarks/paper2/reproduce_all.sh`).
-- **Chrome / Edge / Firefox Extension v2.0 (`./chrome-extension`)** — 100% local-first PDF signing, redaction & editing, in-page Mermaid/D2/PlantUML rendering on GitHub/ChatGPT/Claude/Gemini, screenshot annotation, and persistent side-panel canvas.
-- **VS Code & Cursor Extension (`./vscode-extension`)** — Install from [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=naksa.naksa-canvas) to get a native Naksa Studio sidebar, Mermaid scratchpad, and 1-click active `.mmd`/`.md` diagram launcher.
-
----
-
-## Free Interactive Architecture & Flowchart Templates (Zero Login)
-
-- [RAG Pipeline & Hybrid Vector Retrieval Architecture](https://naksa.ink/templates/rag-pipeline-architecture-diagram)
-- [Model Context Protocol (MCP) Host–Client–Server Flow](https://naksa.ink/templates/mcp-agent-tool-calling-flowchart)
-- [Local Ollama + Cloud Hybrid AI Router](https://naksa.ink/templates/ollama-local-llm-routing-diagram)
-- [Microservices & API Gateway C4 Container Diagram](https://naksa.ink/templates/microservices-api-gateway-c4-diagram)
-- [Kubernetes Ingress, HPA & StatefulSet Topology](https://naksa.ink/templates/kubernetes-ingress-deployment-architecture)
-- [OAuth 2.0 + OIDC Authorization Code with PKCE](https://naksa.ink/templates/oauth2-pkce-auth-flowchart)
-- [Stripe & Razorpay Idempotent Webhook Flowchart](https://naksa.ink/templates/stripe-webhook-idempotency-flowchart)
-- [Multi-Tenant SaaS RBAC & Billing Database ERD](https://naksa.ink/templates/multi-tenant-saas-database-erd)
-- **[Browse All 25+ Interactive Templates &rarr;](https://naksa.ink/templates)**
-
----
-
-## License
-
-- **Docker Community Self-Host Edition:** Free for personal and internal organizational self-hosting under the Naksa Self-Host Community License (see [LICENSE](./LICENSE)). Commercial white-label/resale or managed SaaS redistribution requires a commercial license (`shreyas@naksa.ink`).
-- **Devtools Monorepo, MCP Server, Chrome & VS Code Extensions (`./devtools`, `./mcp-server`, `./chrome-extension`, `./vscode-extension`):** MIT License.
-
----
-
-## Links
-
-- **Website:** [https://naksa.ink](https://naksa.ink)
-- **25+ Editable Diagram Templates:** [https://naksa.ink/templates](https://naksa.ink/templates)
-- **Local Ollama Workspace:** [https://naksa.ink/ollama-workspace](https://naksa.ink/ollama-workspace)
-- **Developer API & MCP Docs:** [https://naksa.ink/developer-api](https://naksa.ink/developer-api)
-- **Zero-Login Whiteboard:** [https://app.naksa.ink/whiteboard](https://app.naksa.ink/whiteboard)
-- **Zero-Login PDF Studio:** [https://app.naksa.ink/media-studio](https://app.naksa.ink/media-studio)
-- **Sign PDF Online:** [https://naksa.ink/sign-pdf](https://naksa.ink/sign-pdf)
-- **Mermaid to Flowchart:** [https://naksa.ink/mermaid-to-flowchart](https://naksa.ink/mermaid-to-flowchart)
-- **Security & Privacy:** [https://naksa.ink/security](https://naksa.ink/security)
+- **Live Whiteboard (Zero Login):** [https://app.naksa.ink/whiteboard](https://app.naksa.ink/whiteboard)
+- **Research & Technical Reports (`NAKSA-TR-2026-01`, `NAKSA-TR-2026-02`):** [https://naksa.ink/research](https://naksa.ink/research)
+- **25+ Editable C4, Kubernetes, RAG & MCP Templates:** [https://naksa.ink/templates](https://naksa.ink/templates)
+- **npm Package (`naksa-mcp`):** [https://www.npmjs.com/package/naksa-mcp](https://www.npmjs.com/package/naksa-mcp)
+- **Developer & MCP Documentation:** [https://naksa.ink/developer-api](https://naksa.ink/developer-api)
+- **Native Downloads (macOS, Windows, iOS, Android):** [https://naksa.ink/downloads](https://naksa.ink/downloads)

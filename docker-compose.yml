@@ -4,6 +4,8 @@
 #   docker compose up -d
 #
 # Full guide: https://naksa.ink/self-hosted
+# License note: Repo source code is MIT (./LICENSE); pre-built ghcr.io/naksa-ink/*
+# server container images are governed by ./DOCKER-COMMUNITY-LICENSE.md.
 
 services:
   naksa-core:
