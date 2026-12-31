@@ -193,16 +193,55 @@ function inferAutoNodeShape(text: string): string {
   return 'c4_container';
 }
 
-function resolveNodeId(ref: string, nodes: DiagramNode[]): string | undefined {
+interface FastNodeIndex {
+  byId: Map<string, DiagramNode>;
+  byLowerId: Map<string, DiagramNode>;
+  byLowerLabel: Map<string, DiagramNode>;
+  slotCursor: Map<string, number>;
+}
+
+function buildFastNodeIndex(nodes: DiagramNode[]): FastNodeIndex {
+  const byId = new Map<string, DiagramNode>();
+  const byLowerId = new Map<string, DiagramNode>();
+  const byLowerLabel = new Map<string, DiagramNode>();
+  for (const n of nodes) {
+    byId.set(n.id, n);
+    const lid = n.id.toLowerCase();
+    if (!byLowerId.has(lid)) byLowerId.set(lid, n);
+    const llb = n.label.toLowerCase();
+    if (!byLowerLabel.has(llb)) byLowerLabel.set(llb, n);
+  }
+  return { byId, byLowerId, byLowerLabel, slotCursor: new Map() };
+}
+
+function indexAddNode(idx: FastNodeIndex, n: DiagramNode): void {
+  idx.byId.set(n.id, n);
+  const lid = n.id.toLowerCase();
+  if (!idx.byLowerId.has(lid)) idx.byLowerId.set(lid, n);
+  const llb = n.label.toLowerCase();
+  if (!idx.byLowerLabel.has(llb)) idx.byLowerLabel.set(llb, n);
+}
+
+function resolveNodeId(ref: string, nodes: DiagramNode[], fastIdx?: FastNodeIndex): string | undefined {
   const trimmed = ref.trim();
   if (!trimmed) return undefined;
-  const exact = nodes.find((n) => n.id === trimmed);
-  if (exact) return exact.id;
-  const lower = trimmed.toLowerCase();
-  const byIdCi = nodes.find((n) => n.id.toLowerCase() === lower);
-  if (byIdCi) return byIdCi.id;
-  const byLabel = nodes.find((n) => n.label.toLowerCase() === lower);
-  if (byLabel) return byLabel.id;
+  if (fastIdx) {
+    const exactFast = fastIdx.byId.get(trimmed);
+    if (exactFast) return exactFast.id;
+    const lower = trimmed.toLowerCase();
+    const ciFast = fastIdx.byLowerId.get(lower);
+    if (ciFast && fastIdx.byId.has(ciFast.id)) return ciFast.id;
+    const lblFast = fastIdx.byLowerLabel.get(lower);
+    if (lblFast && fastIdx.byId.has(lblFast.id)) return lblFast.id;
+  } else {
+    const exact = nodes.find((n) => n.id === trimmed);
+    if (exact) return exact.id;
+    const lower = trimmed.toLowerCase();
+    const byIdCi = nodes.find((n) => n.id.toLowerCase() === lower);
+    if (byIdCi) return byIdCi.id;
+    const byLabel = nodes.find((n) => n.label.toLowerCase() === lower);
+    if (byLabel) return byLabel.id;
+  }
   const canon = canonicalNodeToken(trimmed);
   if (canon.length >= 2) {
     const byCanon = nodes.find(
@@ -522,6 +561,7 @@ export function createBoard(input: CreateBoardInput): NaksaBoardFile {
     const rawNodes: DiagramNode[] = combinedInputs.map((n) =>
       buildDiagramNode(n, existingIds, hlcStr),
     );
+    const createFastIdx = buildFastNodeIndex(rawNodes);
     const hasExplicitCoords =
       rawNodes.length > 0 &&
       combinedInputs.every((n) => typeof n.x === 'number' && typeof n.y === 'number');
@@ -529,8 +569,8 @@ export function createBoard(input: CreateBoardInput): NaksaBoardFile {
     const edgeIds = new Set<string>();
 
     for (const e of input.edges ?? []) {
-      const fromId = resolveNodeId(e.from, rawNodes);
-      const toId = resolveNodeId(e.to, rawNodes);
+      const fromId = resolveNodeId(e.from, rawNodes, createFastIdx);
+      const toId = resolveNodeId(e.to, rawNodes, createFastIdx);
       if (!fromId || !toId) {
         throw new Error(`Edge references unknown node: from="${e.from}", to="${e.to}"`);
       }
@@ -689,11 +729,34 @@ export function applyBoardOpsWithDelta(
     meta.tombstones[key] = hlcStr;
   };
 
+  let fastIdx = buildFastNodeIndex(nodes);
+  const bulkAddCount = ops.reduce((acc, o) => acc + ((o as { op?: string }).op === 'addNode' ? 1 : 0), 0);
+  let bulkPlacedSeq = 0;
+  let bulkOriginX = 0;
+  const bulkOriginY = 0;
+  if (bulkAddCount > 64) {
+    for (const n of nodes) {
+      if (!isContainerShape(n.shape)) {
+        bulkOriginX = Math.max(bulkOriginX, n.x + n.w + 96);
+      }
+    }
+  }
+
   for (const rawOp of ops) {
     const op = normalizeBoardOpInput(rawOp);
     switch (op.op) {
       case 'addNode': {
         const nd = buildDiagramNode(op, existingNodeIds, hlcStr);
+        if (bulkAddCount > 64 && typeof op.x !== 'number' && !op.anchorNear && !nd.parentId) {
+          const cols = Math.max(8, Math.ceil(Math.sqrt(bulkAddCount)));
+          nd.x = bulkOriginX + (bulkPlacedSeq % cols) * 244;
+          nd.y = bulkOriginY + Math.floor(bulkPlacedSeq / cols) * 132;
+          bulkPlacedSeq++;
+          nodes.push(nd);
+          indexAddNode(fastIdx, nd);
+          addedNodeIds.push(nd.id);
+          break;
+        }
         const leafObstacles = nodes.filter((n) => !isContainerShape(n.shape));
         const parentFrame = nd.parentId
           ? nodes.find((n) => n.id === nd.parentId && isContainerShape(n.shape))
@@ -708,8 +771,8 @@ export function applyBoardOpsWithDelta(
           nd.y = op.y;
           nd.pinned = op.pinned ?? true;
         } else if (op.anchorNear) {
-          const refId = resolveNodeId(op.anchorNear.nodeId, nodes);
-          const refNode = refId ? nodes.find((n) => n.id === refId) : undefined;
+          const refId = resolveNodeId(op.anchorNear.nodeId, nodes, fastIdx);
+          const refNode = refId ? fastIdx.byId.get(refId) : undefined;
           const baseX = refNode ? refNode.x : 0;
           const baseY = refNode ? refNode.y : 0;
           const hasPref =
@@ -735,9 +798,9 @@ export function applyBoardOpsWithDelta(
           ];
           let anchorRef: DiagramNode | undefined;
           for (const pRef of rawPeers) {
-            const pid = resolveNodeId(pRef, nodes);
-            const pNode = pid ? nodes.find((n) => n.id === pid && !isContainerShape(n.shape)) : undefined;
-            if (pNode && (!nd.parentId || pNode.parentId === nd.parentId)) {
+            const pid = resolveNodeId(pRef, nodes, fastIdx);
+            const pNode = pid ? fastIdx.byId.get(pid) : undefined;
+            if (pNode && !isContainerShape(pNode.shape) && (!nd.parentId || pNode.parentId === nd.parentId)) {
               anchorRef = pNode;
               break;
             }
@@ -748,9 +811,9 @@ export function applyBoardOpsWithDelta(
           }
           if (!anchorRef) {
             for (const pRef of rawPeers) {
-              const pid = resolveNodeId(pRef, nodes);
-              const pNode = pid ? nodes.find((n) => n.id === pid && !isContainerShape(n.shape)) : undefined;
-              if (pNode) {
+              const pid = resolveNodeId(pRef, nodes, fastIdx);
+              const pNode = pid ? fastIdx.byId.get(pid) : undefined;
+              if (pNode && !isContainerShape(pNode.shape)) {
                 anchorRef = pNode;
                 break;
               }
@@ -812,12 +875,13 @@ export function applyBoardOpsWithDelta(
         }
 
         nodes.push(nd);
+        indexAddNode(fastIdx, nd);
         addedNodeIds.push(nd.id);
         break;
       }
 
       case 'updateNode': {
-        const targetId = resolveNodeId(op.id, nodes);
+        const targetId = resolveNodeId(op.id, nodes, fastIdx);
         if (!targetId) {
           const edgeMatch = connectors.find((c) => c.id === op.id);
           if (edgeMatch && op.label !== undefined) {
@@ -886,12 +950,13 @@ export function applyBoardOpsWithDelta(
             hlc: hlcStr,
           };
         });
+        fastIdx = buildFastNodeIndex(nodes);
         updatedNodeIds.push(targetId);
         break;
       }
 
       case 'removeNode': {
-        const targetId = resolveNodeId(op.id, nodes);
+        const targetId = resolveNodeId(op.id, nodes, fastIdx);
         if (!targetId) {
           const edgeMatch = connectors.find((c) => c.id === op.id);
           if (edgeMatch) {
@@ -912,14 +977,15 @@ export function applyBoardOpsWithDelta(
         }
         connectors = connectors.filter((c) => c.fromId !== targetId && c.toId !== targetId);
         existingNodeIds.delete(targetId);
+        fastIdx = buildFastNodeIndex(nodes);
         removedNodeIds.push(targetId);
         recordTombstone(`node:${targetId}`);
         break;
       }
 
       case 'connect': {
-        let fromId = resolveNodeId(op.from, nodes);
-        let toId = resolveNodeId(op.to, nodes);
+        let fromId = resolveNodeId(op.from, nodes, fastIdx);
+        let toId = resolveNodeId(op.to, nodes, fastIdx);
         if ((!fromId || !toId) && options.autoCreateMissingNodes) {
           const autoEnsureEndpoint = (rawRef: string, peerId?: string): string => {
             const nd = buildDiagramNode(
@@ -955,6 +1021,7 @@ export function applyBoardOpsWithDelta(
             nd.x = slot.x;
             nd.y = slot.y;
             nodes.push(nd);
+            indexAddNode(fastIdx, nd);
             addedNodeIds.push(nd.id);
             return nd.id;
           };
@@ -998,8 +1065,8 @@ export function applyBoardOpsWithDelta(
             recordTombstone(`edge:${op.id}`);
           }
         } else if (op.from && op.to) {
-          const fromId = resolveNodeId(op.from, nodes) ?? op.from;
-          const toId = resolveNodeId(op.to, nodes) ?? op.to;
+          const fromId = resolveNodeId(op.from, nodes, fastIdx) ?? op.from;
+          const toId = resolveNodeId(op.to, nodes, fastIdx) ?? op.to;
           const matched = connectors.filter((c) => c.fromId === fromId && c.toId === toId);
           for (const m of matched) {
             removedEdgeIds.push(m.id);
@@ -1015,30 +1082,28 @@ export function applyBoardOpsWithDelta(
 
       case 'updateEdge': {
         // Added in 2.2.1: relabel/restyle an existing edge in place (no duplicate edge, routing untouched).
-        let targets: typeof connectors;
-        if (op.id) {
-          targets = connectors.filter((c) => c.id === op.id);
-        } else if (op.from && op.to) {
-          const fromId = resolveNodeId(op.from, nodes) ?? op.from;
-          const toId = resolveNodeId(op.to, nodes) ?? op.to;
-          targets = connectors.filter((c) => c.fromId === fromId && c.toId === toId);
-        } else {
+        let matchedCount = 0;
+        const fromId = !op.id && op.from ? (resolveNodeId(op.from, nodes, fastIdx) ?? op.from) : undefined;
+        const toId = !op.id && op.to ? (resolveNodeId(op.to, nodes, fastIdx) ?? op.to) : undefined;
+        if (!op.id && (!op.from || !op.to)) {
           throw new Error('updateEdge requires either `id` or both `from` and `to`');
         }
-        if (targets.length === 0) {
+        for (let ci = 0; ci < connectors.length; ci++) {
+          const c = connectors[ci];
+          const hit = op.id ? c.id === op.id : c.fromId === fromId && c.toId === toId;
+          if (hit) {
+            matchedCount++;
+            connectors[ci] = {
+              ...c,
+              ...(op.label !== undefined ? { label: op.label } : {}),
+              ...(op.dash !== undefined ? { dash: op.dash } : {}),
+              hlc: hlcStr,
+            };
+          }
+        }
+        if (matchedCount === 0) {
           throw new Error(`updateEdge: no matching edge for ${op.id ?? `${op.from} -> ${op.to}`}`);
         }
-        const ids = new Set(targets.map((c) => c.id));
-        connectors = connectors.map((c) =>
-          ids.has(c.id)
-            ? {
-                ...c,
-                ...(op.label !== undefined ? { label: op.label } : {}),
-                ...(op.dash !== undefined ? { dash: op.dash } : {}),
-                hlc: hlcStr,
-              }
-            : c,
-        );
         break;
       }
 
@@ -1052,6 +1117,7 @@ export function applyBoardOpsWithDelta(
           const pin = pinnedCoords.get(n.id);
           return pin ? { ...n, x: pin.x, y: pin.y, pinned: true, hlc: hlcStr } : { ...n, hlc: hlcStr };
         });
+        fastIdx = buildFastNodeIndex(nodes);
         break;
       }
 

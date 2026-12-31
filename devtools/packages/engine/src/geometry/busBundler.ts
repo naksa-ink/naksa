@@ -167,16 +167,22 @@ function buildCandidatesFromPoints(pts: Point[]): LabelAnchorCandidate[] {
 export function computeCrossingBridges(
   connectors: Connector[],
   routed: RoutedConnector[],
+  maxBridges = 450,
 ): CrossingBridge[] {
-  interface Seg {
+  interface HSeg {
     edgeIdx: number;
-    horiz: boolean;
     x1: number;
-    y1: number;
     x2: number;
+    y: number;
+  }
+  interface VSeg {
+    edgeIdx: number;
+    x: number;
+    y1: number;
     y2: number;
   }
-  const segs: Seg[] = [];
+  const hSegs: HSeg[] = [];
+  const vSegs: VSeg[] = [];
   for (let ei = 0; ei < routed.length; ei++) {
     const pts = routed[ei].points;
     for (let i = 0; i < pts.length - 1; i++) {
@@ -185,20 +191,16 @@ export function computeCrossingBridges(
       const dx = Math.abs(b.x - a.x);
       const dy = Math.abs(b.y - a.y);
       if (dy < 1.5 && dx > 18) {
-        segs.push({
+        hSegs.push({
           edgeIdx: ei,
-          horiz: true,
           x1: Math.min(a.x, b.x),
           x2: Math.max(a.x, b.x),
-          y1: (a.y + b.y) / 2,
-          y2: (a.y + b.y) / 2,
+          y: (a.y + b.y) / 2,
         });
       } else if (dx < 1.5 && dy > 18) {
-        segs.push({
+        vSegs.push({
           edgeIdx: ei,
-          horiz: false,
-          x1: (a.x + b.x) / 2,
-          x2: (a.x + b.x) / 2,
+          x: (a.x + b.x) / 2,
           y1: Math.min(a.y, b.y),
           y2: Math.max(a.y, b.y),
         });
@@ -206,34 +208,48 @@ export function computeCrossingBridges(
     }
   }
 
+  if (hSegs.length === 0 || vSegs.length === 0) return [];
+  // Sort vertical segments by x so each horizontal segment binary-searches [h.x1 + margin, h.x2 - margin] in O(log V + k)
+  vSegs.sort((a, b) => a.x - b.x);
+
   const bridges: CrossingBridge[] = [];
   const margin = 10;
-  for (let i = 0; i < segs.length; i++) {
-    const h = segs[i];
-    if (!h.horiz) continue;
-    for (let j = 0; j < segs.length; j++) {
-      const v = segs[j];
-      if (v.horiz || h.edgeIdx === v.edgeIdx) continue;
-      const ca = connectors[h.edgeIdx];
+  for (let i = 0; i < hSegs.length; i++) {
+    const h = hSegs[i];
+    const minX = h.x1 + margin;
+    const maxX = h.x2 - margin;
+    if (minX >= maxX) continue;
+
+    // Binary search first vertical segment with v.x > minX
+    let lo = 0;
+    let hi = vSegs.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (vSegs[mid].x <= minX) lo = mid + 1;
+      else hi = mid;
+    }
+
+    const ca = connectors[h.edgeIdx];
+    const iy = h.y;
+    for (let j = lo; j < vSegs.length; j++) {
+      const v = vSegs[j];
+      if (v.x >= maxX) break;
+      if (h.edgeIdx === v.edgeIdx) continue;
+      if (iy <= v.y1 + margin || iy >= v.y2 - margin) continue;
       const cb = connectors[v.edgeIdx];
-      // Shared source/target trunks are intentional manifold joins, not crossings!
       if (
         (ca.fromId && (ca.fromId === cb.fromId || ca.fromId === cb.toId)) ||
         (ca.toId && (ca.toId === cb.fromId || ca.toId === cb.toId))
       ) {
         continue;
       }
-      const ix = v.x1;
-      const iy = h.y1;
-      if (ix > h.x1 + margin && ix < h.x2 - margin && iy > v.y1 + margin && iy < v.y2 - margin) {
-        bridges.push({
-          x: Math.round(ix * 10) / 10,
-          y: Math.round(iy * 10) / 10,
-          // Horizontal primary-flow wire stays continuous; vertical wire gets clean bridge halo gap
-          upperEdgeIndex: h.edgeIdx,
-          lowerEdgeIndex: v.edgeIdx,
-        });
-      }
+      bridges.push({
+        x: Math.round(v.x * 10) / 10,
+        y: Math.round(iy * 10) / 10,
+        upperEdgeIndex: h.edgeIdx,
+        lowerEdgeIndex: v.edgeIdx,
+      });
+      if (bridges.length >= maxBridges) return bridges;
     }
   }
   return bridges;
@@ -350,7 +366,7 @@ export function buildMetroBusBlueprint(
     }
   };
 
-  if (!enableBundling || connectors.length < 4 || preservePureElkOrthogonal) {
+  if (!enableBundling || connectors.length < 4 || preservePureElkOrthogonal || connectors.length > 320) {
     if (enableBundling && connectors.length >= 4) {
       deduplicateProtocolLabelsOnly();
     }

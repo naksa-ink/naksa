@@ -1,6 +1,6 @@
 {
   "name": "naksa-mcp",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "Local-first MCP server for Naksa diagrams, Markdown notes, offline PDF tools, and optional cloud sharing.",
   "type": "module",
   "main": "./dist/index.js",

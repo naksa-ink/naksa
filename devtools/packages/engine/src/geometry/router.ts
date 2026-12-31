@@ -25,6 +25,11 @@ export interface RoutedConnector {
   suppressEndMarker?: boolean;
 }
 
+export interface PrecomputedObstacleEntry {
+  id: string;
+  rect: Rect;
+}
+
 export interface ConnectorPortOverride {
   startPoint?: Point;
   endPoint?: Point;
@@ -32,6 +37,8 @@ export interface ConnectorPortOverride {
   endPort?: CardinalPort;
   autoTrackOffset?: number;
   occupiedSegments?: OccupiedTrackSegment[];
+  precomputedLeafNodes?: DiagramNode[];
+  precomputedObstacles?: PrecomputedObstacleEntry[];
 }
 
 export interface OccupiedTrackSegment {
@@ -504,7 +511,9 @@ function trackCongestionCost(
   if (sMax - sMin < 2) return 0;
 
   let penalty = 0;
-  for (let i = 0; i < occupied.length; i++) {
+  // Cap congestion scan window on mega-graphs (>320 occupied segments) to keep track scoring O(1)
+  const startIdx = occupied.length > 320 ? occupied.length - 320 : 0;
+  for (let i = startIdx; i < occupied.length; i++) {
     const oc = occupied[i];
     const sharesEndpoint =
       (fromId && (fromId === oc.fromId || fromId === oc.toId)) ||
@@ -519,6 +528,7 @@ function trackCongestionCost(
         penalty += 54;
       }
     }
+    if (penalty >= 320) return 320;
   }
   return Math.min(320, penalty);
 }
@@ -636,8 +646,8 @@ function routeObstacleAvoidingOrthogonal(
 
   const localObs: Rect[] = [];
   for (const r of obstacles) {
-    localObs.push(r);
     if (r.x + r.w < bMinX || r.x > bMaxX || r.y + r.h < bMinY || r.y > bMaxY) continue;
+    localObs.push(r);
     lMinX = Math.min(lMinX, r.x);
     lMaxX = Math.max(lMaxX, r.x + r.w);
     lMinY = Math.min(lMinY, r.y);
@@ -713,8 +723,9 @@ function routeObstacleAvoidingOrthogonal(
   const bendPenalty = 68;
   let goalK = -1;
   let guard = 0;
+  const maxSteps = obstacles.length > 400 ? 750 : obstacles.length > 180 ? 1800 : 6500;
 
-  while (open.length > 0 && guard++ < 6500) {
+  while (open.length > 0 && guard++ < maxSteps) {
     const cur = heapPop(open);
     if (cur.xi === endXi && cur.yi === endYi) {
       goalK = cur.k;
@@ -893,15 +904,40 @@ export function routeConnector(
   roughMode: boolean,
   override?: ConnectorPortOverride,
 ): RoutedConnector {
-  const parentIds = new Set<string>();
-  for (const nd of nodes) {
-    if (nd.parentId && nodesMap.has(nd.parentId)) parentIds.add(nd.parentId);
-  }
-  const leafNodes = nodes.filter(
-    (nd) => nd.shape !== 'frame' && nd.shape !== 'swimlane' && nd.shape !== 'text' && !parentIds.has(nd.id),
-  );
+  let parentIds: Set<string> | null = null;
+  const ensureParentIds = (): Set<string> => {
+    if (!parentIds) {
+      parentIds = new Set<string>();
+      for (const nd of nodes) {
+        if (nd.parentId && nodesMap.has(nd.parentId)) parentIds.add(nd.parentId);
+      }
+    }
+    return parentIds;
+  };
+  const leafNodes =
+    override?.precomputedLeafNodes ??
+    nodes.filter(
+      (nd) =>
+        nd.shape !== 'frame' &&
+        nd.shape !== 'swimlane' &&
+        nd.shape !== 'text' &&
+        !ensureParentIds().has(nd.id),
+    );
 
-  const base = resolveEndpoints(conn, nodesMap, leafNodes);
+  const srcNode = conn.fromId ? nodesMap.get(conn.fromId) : undefined;
+  const dstNode = conn.toId ? nodesMap.get(conn.toId) : undefined;
+  const hasFullOverride =
+    Boolean(override?.startPort && override?.endPort && override?.startPoint && override?.endPoint);
+  const base = hasFullOverride
+    ? {
+        start: override!.startPoint!,
+        end: override!.endPoint!,
+        sp: override!.startPort!,
+        dp: override!.endPort!,
+        src: srcNode,
+        dst: dstNode,
+      }
+    : resolveEndpoints(conn, nodesMap, leafNodes);
   let sp = override?.startPort ?? base.sp;
   let dp = override?.endPort ?? base.dp;
   let start = override?.startPoint ?? base.start;
@@ -945,17 +981,25 @@ export function routeConnector(
     svgPath = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
   } else {
     const obstacles: Rect[] = [];
-    for (const nd of nodes) {
-      if (nd.id === conn.fromId || nd.id === conn.toId) continue;
-      if (nd.shape === 'text') continue;
-      if (nd.shape === 'frame' || nd.shape === 'swimlane' || parentIds.has(nd.id)) {
-        // Protect boundary frame's top-left header pill so wires route cleanly around subgraph titles
-        const titleText = nd.subtitle ? `${nd.label} · ${nd.subtitle}` : nd.label;
-        const pillW = Math.min(Math.max(92, Math.round(titleText.length * 7.0 + 36)), Math.max(92, nd.w - 24));
-        obstacles.push({ x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 });
-        continue;
+    if (override?.precomputedObstacles) {
+      for (const entry of override.precomputedObstacles) {
+        if (entry.id === conn.fromId || entry.id === conn.toId) continue;
+        obstacles.push(entry.rect);
       }
-      obstacles.push({ x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 });
+    } else {
+      const pIds = ensureParentIds();
+      for (const nd of nodes) {
+        if (nd.id === conn.fromId || nd.id === conn.toId) continue;
+        if (nd.shape === 'text') continue;
+        if (nd.shape === 'frame' || nd.shape === 'swimlane' || pIds.has(nd.id)) {
+          // Protect boundary frame's top-left header pill so wires route cleanly around subgraph titles
+          const titleText = nd.subtitle ? `${nd.label} · ${nd.subtitle}` : nd.label;
+          const pillW = Math.min(Math.max(92, Math.round(titleText.length * 7.0 + 36)), Math.max(92, nd.w - 24));
+          obstacles.push({ x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 });
+          continue;
+        }
+        obstacles.push({ x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 });
+      }
     }
     // Use simultaneous solver-computed multi-rank orthogonal waypoints when valid & obstacle-free
     const hasValidWaypoints =
@@ -1061,8 +1105,21 @@ export function routeAllConnectors(
   const leafNodes = nodes.filter(
     (nd) => nd.shape !== 'frame' && nd.shape !== 'swimlane' && nd.shape !== 'text' && !parentIds.has(nd.id),
   );
+  const precomputedObstacles: PrecomputedObstacleEntry[] = [];
+  for (const nd of nodes) {
+    if (nd.shape === 'text') continue;
+    if (nd.shape === 'frame' || nd.shape === 'swimlane' || parentIds.has(nd.id)) {
+      const titleText = nd.subtitle ? `${nd.label} · ${nd.subtitle}` : nd.label;
+      const pillW = Math.min(Math.max(92, Math.round(titleText.length * 7.0 + 36)), Math.max(92, nd.w - 24));
+      precomputedObstacles.push({ id: nd.id, rect: { x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 } });
+    } else {
+      precomputedObstacles.push({ id: nd.id, rect: { x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 } });
+    }
+  }
 
-  const resolved = connectors.map((c) => resolveEndpoints(c, nodesMap, leafNodes));
+  // On massive boards (> 300 nodes), skip O(N) port-corridor scans per endpoint
+  const corridorLeaves = leafNodes.length <= 300 ? leafNodes : undefined;
+  const resolved = connectors.map((c) => resolveEndpoints(c, nodesMap, corridorLeaves));
   const buckets = new Map<string, { node: DiagramNode; port: CardinalPort; entries: PortSlotEntry[] }>();
 
   const pushEntry = (
@@ -1110,6 +1167,8 @@ export function routeAllConnectors(
     startPoint: resolved[i].start,
     endPoint: resolved[i].end,
     autoTrackOffset: 0,
+    precomputedLeafNodes: leafNodes,
+    precomputedObstacles,
   }));
 
   for (const { node, port, entries } of buckets.values()) {

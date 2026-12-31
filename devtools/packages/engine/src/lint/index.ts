@@ -19,6 +19,7 @@ export interface LintIssue {
 export interface LintArchitectureInput {
   model?: ArchitectureModel;
   snapshot: BoardSnapshot;
+  precomputedLayoutScore?: LayoutQualityScore;
 }
 
 export interface LintResult {
@@ -41,11 +42,13 @@ function isUnencryptedHttp(text?: string): boolean {
 }
 
 /**
- * Finds elementary directed cycles using 3-color DFS.
+ * Finds elementary directed cycles using an explicit heap-stack 3-color DFS
+ * (safe on 25,000+ node deep chains with zero V8 call-stack recursion risk).
  */
 function findDirectedCycles(
   nodeIds: string[],
   edges: Array<{ from: string; to: string }>,
+  maxCycles = 64,
 ): string[][] {
   const adj = new Map<string, string[]>();
   for (const id of nodeIds) adj.set(id, []);
@@ -58,34 +61,46 @@ function findDirectedCycles(
   // 0 = unvisited, 1 = on stack, 2 = done
   const color = new Map<string, number>();
   const stack: string[] = [];
+  const stackPos = new Map<string, number>();
   const cycles: string[][] = [];
   const seenSig = new Set<string>();
 
-  const dfs = (u: string) => {
-    color.set(u, 1);
-    stack.push(u);
-    for (const v of adj.get(u) ?? []) {
-      const c = color.get(v) ?? 0;
-      if (c === 1) {
-        const idx = stack.indexOf(v);
-        if (idx >= 0) {
-          const cycle = stack.slice(idx);
-          const sig = [...cycle].sort().join(',');
-          if (!seenSig.has(sig)) {
-            seenSig.add(sig);
-            cycles.push(cycle);
+  for (const startId of nodeIds) {
+    if ((color.get(startId) ?? 0) !== 0) continue;
+    color.set(startId, 1);
+    stackPos.set(startId, 0);
+    stack.push(startId);
+    const iterStack: Array<{ u: string; nextIdx: number }> = [{ u: startId, nextIdx: 0 }];
+
+    while (iterStack.length > 0) {
+      const frame = iterStack[iterStack.length - 1];
+      const neighbors = adj.get(frame.u) ?? [];
+      if (frame.nextIdx < neighbors.length) {
+        const v = neighbors[frame.nextIdx++];
+        const c = color.get(v) ?? 0;
+        if (c === 1) {
+          const idx = stackPos.get(v);
+          if (idx !== undefined && cycles.length < maxCycles) {
+            const cycle = stack.slice(idx);
+            const sig = cycle.length <= 32 ? [...cycle].sort().join(',') : `${cycle[0]}:${cycle.length}:${cycle[cycle.length - 1]}`;
+            if (!seenSig.has(sig)) {
+              seenSig.add(sig);
+              cycles.push(cycle);
+            }
           }
+        } else if (c === 0) {
+          color.set(v, 1);
+          stackPos.set(v, stack.length);
+          stack.push(v);
+          iterStack.push({ u: v, nextIdx: 0 });
         }
-      } else if (c === 0) {
-        dfs(v);
+      } else {
+        iterStack.pop();
+        stack.pop();
+        stackPos.delete(frame.u);
+        color.set(frame.u, 2);
       }
     }
-    stack.pop();
-    color.set(u, 2);
-  };
-
-  for (const id of nodeIds) {
-    if ((color.get(id) ?? 0) === 0) dfs(id);
   }
   return cycles;
 }
@@ -95,12 +110,13 @@ function findDirectedCycles(
  * structural graph issues, production metadata completeness, and STRIDE security smells.
  */
 export function lintArchitecture(input: LintArchitectureInput): LintResult {
-  const { model, snapshot } = input;
+  const { model, snapshot, precomputedLayoutScore } = input;
   const nodes = snapshot.diagramNodes ?? [];
   const connectors = snapshot.connectors ?? [];
   const issues: LintIssue[] = [];
 
-  const layoutScore = scoreDiagramLayout(snapshot);
+  const layoutScore = precomputedLayoutScore ?? scoreDiagramLayout(snapshot);
+  const nodeMap = new Map<string, DiagramNode>(nodes.map((n) => [n.id, n]));
 
   // 1. Layout overlaps
   const overlaps = findNodeOverlaps(nodes);
@@ -170,15 +186,17 @@ export function lintArchitecture(input: LintArchitectureInput): LintResult {
     );
   const cycles = findDirectedCycles(graphNodeIds, graphEdges);
   for (const cycle of cycles) {
-    const labels = cycle
-      .map((id) => nodes.find((n) => n.id === id)?.label ?? id)
+    const previewIds = cycle.length > 10 ? cycle.slice(0, 10) : cycle;
+    const labels = previewIds
+      .map((id) => nodeMap.get(id)?.label ?? id)
       .join(' → ');
+    const suffix = cycle.length > 10 ? ` → … (+${cycle.length - 10} nodes)` : '';
     issues.push({
       id: 'GRAPH_CIRCULAR_DEPENDENCY',
       severity: 'warning',
       category: 'structure',
-      message: `Circular dependency detected: ${labels} → ${nodes.find((n) => n.id === cycle[0])?.label ?? cycle[0]}.`,
-      nodeIds: cycle,
+      message: `Circular dependency detected: ${labels}${suffix} → ${nodeMap.get(cycle[0])?.label ?? cycle[0]}.`,
+      nodeIds: cycle.length > 32 ? cycle.slice(0, 32) : cycle,
       suggestion: 'Break the cycle using an async event queue or dependency inversion.',
     });
   }
@@ -216,7 +234,6 @@ export function lintArchitecture(input: LintArchitectureInput): LintResult {
   }
 
   // 6. STRIDE security smells
-  const nodeMap = new Map<string, DiagramNode>(nodes.map((n) => [n.id, n]));
   const reportedDirectDb = new Set<string>();
   const reportedHttp = new Set<string>();
 

@@ -314,14 +314,14 @@ async function main(): Promise<void> {
   }
 
   if (parsedTop.flags.version || parsedTop.flags.v || cmd === 'version') {
-    process.stdout.write('2.2.1\n');
+    process.stdout.write('2.3.0\n');
     return;
   }
 
   if (parsedTop.flags.help || parsedTop.flags.h || cmd === 'help') {
     process.stdout.write(
       [
-        'naksa-mcp v2.2.1 — Local-first MCP server & CLI for Naksa diagrams, architecture ingestion, notes, and offline PDF tools',
+        'naksa-mcp v2.3.0 — Local-first MCP server & CLI for Naksa diagrams, architecture ingestion, notes, and offline PDF tools',
         '',
         'Usage:',
         '  naksa-mcp                                                Start the MCP stdio server (default)',

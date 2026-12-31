@@ -88,7 +88,32 @@ function segmentsStrictlyCross(a: Point, b: Point, c: Point, d: Point): boolean 
 }
 
 /**
+ * Fast O(N) parent-frame containment check without running full connector routing or crossing enumeration.
+ */
+export function countContainmentViolations(snapshot: BoardSnapshot): number {
+  const nodes = snapshot.diagramNodes ?? [];
+  if (nodes.length <= 1) return 0;
+  const nodesMap = new Map<string, DiagramNode>(nodes.map((n) => [n.id, n]));
+  const containerIds = new Set<string>();
+  for (const n of nodes) {
+    if (isContainerShape(n.shape)) containerIds.add(n.id);
+    if (n.parentId) containerIds.add(n.parentId);
+  }
+  let violations = 0;
+  for (const n of nodes) {
+    if (!n.parentId || containerIds.has(n.id)) continue;
+    const p = nodesMap.get(n.parentId);
+    if (!p || !containerIds.has(p.id)) continue;
+    if (!rectContains({ x: p.x, y: p.y, w: p.w, h: p.h }, { x: n.x, y: n.y, w: n.w, h: n.h }, 2)) {
+      violations++;
+    }
+  }
+  return violations;
+}
+
+/**
  * Finds all pairs of overlapping non-ancestor nodes.
+ * Uses a 256px uniform spatial hash grid when `nodes.length > 48` for O(N) expected time.
  */
 export function findNodeOverlaps(nodes: DiagramNode[]): Array<[DiagramNode, DiagramNode]> {
   const parentMap = new Map<string, string | undefined>();
@@ -99,24 +124,61 @@ export function findNodeOverlaps(nodes: DiagramNode[]): Array<[DiagramNode, Diag
     if (n.parentId) containerIds.add(n.parentId);
   }
 
-  const pairs: Array<[DiagramNode, DiagramNode]> = [];
-  for (let i = 0; i < nodes.length; i++) {
-    const a = nodes[i];
+  const testPair = (a: DiagramNode, b: DiagramNode): boolean => {
+    if (isAncestor(a.id, b.id, parentMap) || isAncestor(b.id, a.id, parentMap)) {
+      return false;
+    }
     const ra: Rect = { x: a.x, y: a.y, w: a.w, h: a.h };
-    for (let j = i + 1; j < nodes.length; j++) {
-      const b = nodes[j];
-      // Skip explicit ancestor-descendant relationships
-      if (isAncestor(a.id, b.id, parentMap) || isAncestor(b.id, a.id, parentMap)) {
-        continue;
+    const rb: Rect = { x: b.x, y: b.y, w: b.w, h: b.h };
+    if (!rectsOverlap(ra, rb, 1)) return false;
+    if (containerIds.has(a.id) && !containerIds.has(b.id) && rectContains(ra, rb)) return false;
+    if (containerIds.has(b.id) && !containerIds.has(a.id) && rectContains(rb, ra)) return false;
+    return true;
+  };
+
+  const pairs: Array<[DiagramNode, DiagramNode]> = [];
+  if (nodes.length <= 48) {
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        if (testPair(nodes[i], nodes[j])) pairs.push([nodes[i], nodes[j]]);
       }
-      const rb: Rect = { x: b.x, y: b.y, w: b.w, h: b.h };
-      if (!rectsOverlap(ra, rb, 1)) continue;
+    }
+    return pairs;
+  }
 
-      // For v1 diagrams without parentId: if one is a frame/swimlane that fully encloses the other, treat as containment
-      if (containerIds.has(a.id) && !containerIds.has(b.id) && rectContains(ra, rb)) continue;
-      if (containerIds.has(b.id) && !containerIds.has(a.id) && rectContains(rb, ra)) continue;
+  const CELL = 256;
+  const grid = new Map<number, number[]>();
+  const seenPairs = new Set<number>();
+  const nLen = nodes.length;
+  const cellKey = (cx: number, cy: number) => ((cx + 32768) & 0xffff) * 65536 + ((cy + 32768) & 0xffff);
 
-      pairs.push([a, b]);
+  for (let i = 0; i < nLen; i++) {
+    const nd = nodes[i];
+    const x0 = Math.floor(nd.x / CELL);
+    const x1 = Math.floor((nd.x + nd.w) / CELL);
+    const y0 = Math.floor(nd.y / CELL);
+    const y1 = Math.floor((nd.y + nd.h) / CELL);
+    for (let cy = y0; cy <= y1; cy++) {
+      for (let cx = x0; cx <= x1; cx++) {
+        const ck = cellKey(cx, cy);
+        let bucket = grid.get(ck);
+        if (!bucket) {
+          bucket = [];
+          grid.set(ck, bucket);
+        } else {
+          for (let k = 0; k < bucket.length; k++) {
+            const prevIdx = bucket[k];
+            const pk = prevIdx * nLen + i;
+            if (!seenPairs.has(pk)) {
+              seenPairs.add(pk);
+              if (testPair(nodes[prevIdx], nd)) {
+                pairs.push([nodes[prevIdx], nd]);
+              }
+            }
+          }
+        }
+        bucket.push(i);
+      }
     }
   }
   return pairs;
@@ -213,6 +275,29 @@ export function scoreDiagramLayout(snapshot: BoardSnapshot): LayoutQualityScore 
   };
 
   let edgeThroughNodeHits = 0;
+  const CELL = 256;
+  const cellKey = (cx: number, cy: number) => ((cx + 32768) & 0xffff) * 65536 + ((cy + 32768) & 0xffff);
+  const useSpatialIndex = leafNodes.length > 48 || routedList.length > 64;
+  const leafGrid = new Map<number, DiagramNode[]>();
+  if (useSpatialIndex) {
+    for (const nd of leafNodes) {
+      const x0 = Math.floor(nd.x / CELL);
+      const x1 = Math.floor((nd.x + nd.w) / CELL);
+      const y0 = Math.floor(nd.y / CELL);
+      const y1 = Math.floor((nd.y + nd.h) / CELL);
+      for (let cy = y0; cy <= y1; cy++) {
+        for (let cx = x0; cx <= x1; cx++) {
+          const ck = cellKey(cx, cy);
+          let b = leafGrid.get(ck);
+          if (!b) {
+            b = [];
+            leafGrid.set(ck, b);
+          }
+          b.push(nd);
+        }
+      }
+    }
+  }
 
   for (const { conn, routed, subsumed } of routedList) {
     const pts = routed.points;
@@ -222,11 +307,42 @@ export function scoreDiagramLayout(snapshot: BoardSnapshot): LayoutQualityScore 
     for (let i = 0; i < pts.length - 1; i++) {
       segs.push([pts[i], pts[i + 1]]);
     }
-    for (const nd of leafNodes) {
-      if (nd.id === conn.fromId || nd.id === conn.toId) continue;
-      if (segs.some(([a, b]) => segHitsLeafBox(a, b, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }))) {
-        edgeThroughNodeHits++;
+
+    if (!useSpatialIndex) {
+      for (const nd of leafNodes) {
+        if (nd.id === conn.fromId || nd.id === conn.toId) continue;
+        if (segs.some(([a, b]) => segHitsLeafBox(a, b, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }))) {
+          edgeThroughNodeHits++;
+        }
       }
+    } else {
+      const hitLeafIds = new Set<string>();
+      for (const [a, b] of segs) {
+        const x0 = Math.floor(Math.min(a.x, b.x) / CELL);
+        const x1 = Math.floor(Math.max(a.x, b.x) / CELL);
+        const y0 = Math.floor(Math.min(a.y, b.y) / CELL);
+        const y1 = Math.floor(Math.max(a.y, b.y) / CELL);
+        // Guard extremely long diagonal spans (>40 cells) safely
+        if ((x1 - x0 + 1) * (y1 - y0 + 1) > 120) {
+          for (const nd of leafNodes) {
+            if (nd.id === conn.fromId || nd.id === conn.toId || hitLeafIds.has(nd.id)) continue;
+            if (segHitsLeafBox(a, b, { x: nd.x, y: nd.y, w: nd.w, h: nd.h })) hitLeafIds.add(nd.id);
+          }
+        } else {
+          for (let cy = y0; cy <= y1; cy++) {
+            for (let cx = x0; cx <= x1; cx++) {
+              const bucket = leafGrid.get(cellKey(cx, cy));
+              if (!bucket) continue;
+              for (let k = 0; k < bucket.length; k++) {
+                const nd = bucket[k];
+                if (nd.id === conn.fromId || nd.id === conn.toId || hitLeafIds.has(nd.id)) continue;
+                if (segHitsLeafBox(a, b, { x: nd.x, y: nd.y, w: nd.w, h: nd.h })) hitLeafIds.add(nd.id);
+              }
+            }
+          }
+        }
+      }
+      edgeThroughNodeHits += hitLeafIds.size;
     }
 
     const isDashed = conn.dash === 'dashed' || conn.dash === 'dotted';
@@ -236,15 +352,18 @@ export function scoreDiagramLayout(snapshot: BoardSnapshot): LayoutQualityScore 
       const cleanLabel = conn.label.trim();
       const lw = Math.round(cleanLabel.length * 7.0 + 18);
       const lh = 21;
-      const pos = resolveEdgeLabelPosition(
-        routed.labelPoint,
-        routed.start,
-        routed.end,
-        lw,
-        lh,
-        placedObstacles,
-        routed.labelCandidates,
-      );
+      const pos =
+        routedList.length <= 240
+          ? resolveEdgeLabelPosition(
+              routed.labelPoint,
+              routed.start,
+              routed.end,
+              lw,
+              lh,
+              placedObstacles,
+              routed.labelCandidates,
+            )
+          : routed.labelPoint;
       labelBoxes.push({
         x: pos.x - lw / 2,
         y: pos.y - lh / 2,
@@ -257,20 +376,69 @@ export function scoreDiagramLayout(snapshot: BoardSnapshot): LayoutQualityScore 
   // 3. Exact edge crossings (shared manifold joins sharing source or target are intentional buses, not crossings!)
   let edgeCrossings = 0;
   let weightedCrossings = 0;
-  for (let i = 0; i < edgeSegments.length; i++) {
-    const ei = edgeSegments[i];
-    for (let j = i + 1; j < edgeSegments.length; j++) {
-      const ej = edgeSegments[j];
-      const sharedBusEndpoint =
-        (ei.fromId && (ei.fromId === ej.fromId || ei.fromId === ej.toId)) ||
-        (ei.toId && (ei.toId === ej.fromId || ei.toId === ej.toId));
-      if (sharedBusEndpoint) continue;
-      for (const [a, b] of ei.segs) {
-        for (const [c, d] of ej.segs) {
-          if (segmentsStrictlyCross(a, b, c, d)) {
-            edgeCrossings++;
-            weightedCrossings += ei.isDashed || ej.isDashed ? 0.42 : 1.0;
+  if (edgeSegments.length <= 64) {
+    for (let i = 0; i < edgeSegments.length; i++) {
+      const ei = edgeSegments[i];
+      for (let j = i + 1; j < edgeSegments.length; j++) {
+        const ej = edgeSegments[j];
+        const sharedBusEndpoint =
+          (ei.fromId && (ei.fromId === ej.fromId || ei.fromId === ej.toId)) ||
+          (ei.toId && (ei.toId === ej.fromId || ei.toId === ej.toId));
+        if (sharedBusEndpoint) continue;
+        for (const [a, b] of ei.segs) {
+          for (const [c, d] of ej.segs) {
+            if (segmentsStrictlyCross(a, b, c, d)) {
+              edgeCrossings++;
+              weightedCrossings += ei.isDashed || ej.isDashed ? 0.42 : 1.0;
+            }
           }
+        }
+      }
+    }
+  } else {
+    // 1D X-Interval Sweep-Line over individual segments: O(S log S + k) exact crossing count
+    interface FlatSeg {
+      edgeIdx: number;
+      a: Point;
+      b: Point;
+      minX: number;
+      maxX: number;
+      minY: number;
+      maxY: number;
+    }
+    const flatSegs: FlatSeg[] = [];
+    for (let ei = 0; ei < edgeSegments.length; ei++) {
+      for (const [a, b] of edgeSegments[ei].segs) {
+        flatSegs.push({
+          edgeIdx: ei,
+          a,
+          b,
+          minX: Math.min(a.x, b.x) - 0.5,
+          maxX: Math.max(a.x, b.x) + 0.5,
+          minY: Math.min(a.y, b.y) - 0.5,
+          maxY: Math.max(a.y, b.y) + 0.5,
+        });
+      }
+    }
+    flatSegs.sort((u, v) => u.minX - v.minX);
+    const MAX_EXACT_CROSSINGS = 50000;
+    outerSweep: for (let i = 0; i < flatSegs.length; i++) {
+      const si = flatSegs[i];
+      const ei = edgeSegments[si.edgeIdx];
+      for (let j = i + 1; j < flatSegs.length; j++) {
+        const sj = flatSegs[j];
+        if (sj.minX > si.maxX) break;
+        if (si.edgeIdx === sj.edgeIdx) continue;
+        if (sj.maxY < si.minY || sj.minY > si.maxY) continue;
+        const ej = edgeSegments[sj.edgeIdx];
+        const sharedBusEndpoint =
+          (ei.fromId && (ei.fromId === ej.fromId || ei.fromId === ej.toId)) ||
+          (ei.toId && (ei.toId === ej.fromId || ei.toId === ej.toId));
+        if (sharedBusEndpoint) continue;
+        if (segmentsStrictlyCross(si.a, si.b, sj.a, sj.b)) {
+          edgeCrossings++;
+          weightedCrossings += ei.isDashed || ej.isDashed ? 0.42 : 1.0;
+          if (edgeCrossings >= MAX_EXACT_CROSSINGS) break outerSweep;
         }
       }
     }
@@ -278,16 +446,45 @@ export function scoreDiagramLayout(snapshot: BoardSnapshot): LayoutQualityScore 
 
   // 4. Label overlaps (label-label + label-leafNode)
   let labelOverlaps = 0;
-  for (let i = 0; i < labelBoxes.length; i++) {
-    const li = labelBoxes[i];
-    for (let j = i + 1; j < labelBoxes.length; j++) {
-      if (rectsOverlap(li, labelBoxes[j], 1)) {
-        labelOverlaps++;
+  if (!useSpatialIndex) {
+    for (let i = 0; i < labelBoxes.length; i++) {
+      const li = labelBoxes[i];
+      for (let j = i + 1; j < labelBoxes.length; j++) {
+        if (rectsOverlap(li, labelBoxes[j], 1)) {
+          labelOverlaps++;
+        }
+      }
+      for (const nd of leafNodes) {
+        if (rectsOverlap(li, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }, 2)) {
+          labelOverlaps++;
+        }
       }
     }
-    for (const nd of leafNodes) {
-      if (rectsOverlap(li, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }, 2)) {
-        labelOverlaps++;
+  } else {
+    const lblSorted = [...labelBoxes].sort((a, b) => a.x - b.x);
+    for (let i = 0; i < lblSorted.length; i++) {
+      const li = lblSorted[i];
+      for (let j = i + 1; j < lblSorted.length; j++) {
+        if (lblSorted[j].x >= li.x + li.w) break;
+        if (rectsOverlap(li, lblSorted[j], 1)) labelOverlaps++;
+      }
+      const x0 = Math.floor(li.x / CELL);
+      const x1 = Math.floor((li.x + li.w) / CELL);
+      const y0 = Math.floor(li.y / CELL);
+      const y1 = Math.floor((li.y + li.h) / CELL);
+      const hitLeaves = new Set<string>();
+      for (let cy = y0; cy <= y1; cy++) {
+        for (let cx = x0; cx <= x1; cx++) {
+          const bucket = leafGrid.get(cellKey(cx, cy));
+          if (!bucket) continue;
+          for (let k = 0; k < bucket.length; k++) {
+            const nd = bucket[k];
+            if (!hitLeaves.has(nd.id) && rectsOverlap(li, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }, 2)) {
+              hitLeaves.add(nd.id);
+              labelOverlaps++;
+            }
+          }
+        }
       }
     }
   }

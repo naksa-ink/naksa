@@ -164,11 +164,16 @@ export async function optimizeLayout(
     // Sugiyama candidate below remains available as fallback
   }
 
-  // 2. Evaluate Width-Bounded Coffman-Graham simultaneous ELK
+  // 2. Evaluate Width-Bounded Coffman-Graham simultaneous ELK (skip redundant second ELK solve on mega-graphs > 220 edges)
   const containerCount = (snapshot.diagramNodes ?? []).filter(
     (n) => n.shape === 'frame' || n.shape === 'swimlane',
   ).length;
-  if ((containerCount >= 1 || connCount >= 8) && resolvedBaseDir === 'LR' && !options.interactive) {
+  if (
+    (containerCount >= 1 || connCount >= 8) &&
+    connCount <= 220 &&
+    resolvedBaseDir === 'LR' &&
+    !options.interactive
+  ) {
     try {
       const tCg = nowMs();
       const cgSnap = await layoutWithElk(snapshot, { ...baseOpts, elkLayering: 'COFFMAN_GRAHAM' });
@@ -195,7 +200,12 @@ export async function optimizeLayout(
   // 2B. Auto-Orientation Selection: when caller did not hard-lock `'LR'` (i.e. `direction` omitted or `'auto'`)
   //     and horizontal layout stretches beyond 2.75:1 (common on deep 5-tier landscape-card hierarchies),
   //     evaluate `'TB'` simultaneous ELK as well and let geometric scoring select the cleaner orientation!
-  if ((!requestedDir || requestedDir === 'auto') && bestLrAspect > 2.75 && !options.interactive) {
+  if (
+    (!requestedDir || requestedDir === 'auto') &&
+    bestLrAspect > 2.75 &&
+    connCount <= 220 &&
+    !options.interactive
+  ) {
     try {
       const tbCandidate = await runSingleEngine(snapshot, 'elk', { ...options, direction: 'TB' });
       candidates.push(tbCandidate);
@@ -205,7 +215,7 @@ export async function optimizeLayout(
   }
 
   // 3. Run Native Sugiyama on moderate graphs (or anytime ELK had collisions) so dual-engine tournament always compares >= 2 candidates
-  if (!elkCleanZeroHits || connCount < 36) {
+  if ((!elkCleanZeroHits && connCount <= 220) || connCount < 36) {
     const sugiCandidate = await runSingleEngine(snapshot, 'sugiyama', baseOpts);
     candidates.push(sugiCandidate);
   }

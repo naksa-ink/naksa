@@ -1,6 +1,6 @@
 {
   "name": "naksa-mcp",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "Local-first MCP server and diagram engine for software architecture: AST + Louvain modularity + LAR codebase architecture recovery, power-confluent orthogonal routing, auto-zoned C4 blueprints, HLC-stamped .naksa state, incremental BoardOp editing, geometric/STRIDE/outage linting, polyglot repo drift detection, 8-format codecs, notes, and offline PDFs.",
   "license": "MIT",
   "homepage": "https://naksa.ink/developer-api",

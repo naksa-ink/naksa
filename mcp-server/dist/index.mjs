@@ -135773,8 +135773,9 @@ function buildCandidatesFromPoints(pts) {
   cands.sort((x, y) => Math.hypot(y.segEnd.x - y.segStart.x, y.segEnd.y - y.segStart.y) - Math.hypot(x.segEnd.x - x.segStart.x, x.segEnd.y - x.segStart.y));
   return cands;
 }
-function computeCrossingBridges(connectors, routed) {
-  const segs = [];
+function computeCrossingBridges(connectors, routed, maxBridges = 450) {
+  const hSegs = [];
+  const vSegs = [];
   for (let ei = 0; ei < routed.length; ei++) {
     const pts = routed[ei].points;
     for (let i = 0; i < pts.length - 1; i++) {
@@ -135783,52 +135784,64 @@ function computeCrossingBridges(connectors, routed) {
       const dx = Math.abs(b.x - a.x);
       const dy = Math.abs(b.y - a.y);
       if (dy < 1.5 && dx > 18) {
-        segs.push({
+        hSegs.push({
           edgeIdx: ei,
-          horiz: true,
           x1: Math.min(a.x, b.x),
           x2: Math.max(a.x, b.x),
-          y1: (a.y + b.y) / 2,
-          y2: (a.y + b.y) / 2
+          y: (a.y + b.y) / 2
         });
       } else if (dx < 1.5 && dy > 18) {
-        segs.push({
+        vSegs.push({
           edgeIdx: ei,
-          horiz: false,
-          x1: (a.x + b.x) / 2,
-          x2: (a.x + b.x) / 2,
+          x: (a.x + b.x) / 2,
           y1: Math.min(a.y, b.y),
           y2: Math.max(a.y, b.y)
         });
       }
     }
   }
+  if (hSegs.length === 0 || vSegs.length === 0)
+    return [];
+  vSegs.sort((a, b) => a.x - b.x);
   const bridges = [];
   const margin = 10;
-  for (let i = 0; i < segs.length; i++) {
-    const h = segs[i];
-    if (!h.horiz)
+  for (let i = 0; i < hSegs.length; i++) {
+    const h = hSegs[i];
+    const minX = h.x1 + margin;
+    const maxX = h.x2 - margin;
+    if (minX >= maxX)
       continue;
-    for (let j = 0; j < segs.length; j++) {
-      const v = segs[j];
-      if (v.horiz || h.edgeIdx === v.edgeIdx)
+    let lo = 0;
+    let hi = vSegs.length;
+    while (lo < hi) {
+      const mid = lo + hi >> 1;
+      if (vSegs[mid].x <= minX)
+        lo = mid + 1;
+      else
+        hi = mid;
+    }
+    const ca = connectors[h.edgeIdx];
+    const iy = h.y;
+    for (let j = lo; j < vSegs.length; j++) {
+      const v = vSegs[j];
+      if (v.x >= maxX)
+        break;
+      if (h.edgeIdx === v.edgeIdx)
         continue;
-      const ca = connectors[h.edgeIdx];
+      if (iy <= v.y1 + margin || iy >= v.y2 - margin)
+        continue;
       const cb = connectors[v.edgeIdx];
       if (ca.fromId && (ca.fromId === cb.fromId || ca.fromId === cb.toId) || ca.toId && (ca.toId === cb.fromId || ca.toId === cb.toId)) {
         continue;
       }
-      const ix = v.x1;
-      const iy = h.y1;
-      if (ix > h.x1 + margin && ix < h.x2 - margin && iy > v.y1 + margin && iy < v.y2 - margin) {
-        bridges.push({
-          x: Math.round(ix * 10) / 10,
-          y: Math.round(iy * 10) / 10,
-          // Horizontal primary-flow wire stays continuous; vertical wire gets clean bridge halo gap
-          upperEdgeIndex: h.edgeIdx,
-          lowerEdgeIndex: v.edgeIdx
-        });
-      }
+      bridges.push({
+        x: Math.round(v.x * 10) / 10,
+        y: Math.round(iy * 10) / 10,
+        upperEdgeIndex: h.edgeIdx,
+        lowerEdgeIndex: v.edgeIdx
+      });
+      if (bridges.length >= maxBridges)
+        return bridges;
     }
   }
   return bridges;
@@ -135924,7 +135937,7 @@ function buildMetroBusBlueprint(connectors, nodes, nodesMap, initialRouted, them
       }
     }
   };
-  if (!enableBundling || connectors.length < 4 || preservePureElkOrthogonal) {
+  if (!enableBundling || connectors.length < 4 || preservePureElkOrthogonal || connectors.length > 320) {
     if (enableBundling && connectors.length >= 4) {
       deduplicateProtocolLabelsOnly();
     }
@@ -137074,25 +137087,31 @@ async function layoutWithElk(snapshot, options = {}) {
   const nodeAdj = /* @__PURE__ */ new Map();
   const topGroupAdj = /* @__PURE__ */ new Map();
   const acceptedDirByIdx = /* @__PURE__ */ new Map();
-  for (const cand of orderedForDag) {
-    const topU = topContainerOf(cand.u);
-    const topV = topContainerOf(cand.v);
-    const createsCycle = canReach(cand.v, cand.u, nodeAdj) || topU !== topV && canReach(topV, topU, topGroupAdj);
-    if (!createsCycle) {
-      addAdj(cand.u, cand.v, nodeAdj);
-      if (topU !== topV)
-        addAdj(topU, topV, topGroupAdj);
-      acceptedDirByIdx.set(cand.idx, { src: cand.u, dst: cand.v });
-    } else {
-      const revCreatesCycle = canReach(cand.u, cand.v, nodeAdj) || topU !== topV && canReach(topU, topV, topGroupAdj);
-      if (!revCreatesCycle) {
-        addAdj(cand.v, cand.u, nodeAdj);
+  if (orderedForDag.length <= 300) {
+    for (const cand of orderedForDag) {
+      const topU = topContainerOf(cand.u);
+      const topV = topContainerOf(cand.v);
+      const createsCycle = canReach(cand.v, cand.u, nodeAdj) || topU !== topV && canReach(topV, topU, topGroupAdj);
+      if (!createsCycle) {
+        addAdj(cand.u, cand.v, nodeAdj);
         if (topU !== topV)
-          addAdj(topV, topU, topGroupAdj);
-        acceptedDirByIdx.set(cand.idx, { src: cand.v, dst: cand.u });
+          addAdj(topU, topV, topGroupAdj);
+        acceptedDirByIdx.set(cand.idx, { src: cand.u, dst: cand.v });
       } else {
-        acceptedDirByIdx.set(cand.idx, null);
+        const revCreatesCycle = canReach(cand.u, cand.v, nodeAdj) || topU !== topV && canReach(topU, topV, topGroupAdj);
+        if (!revCreatesCycle) {
+          addAdj(cand.v, cand.u, nodeAdj);
+          if (topU !== topV)
+            addAdj(topV, topU, topGroupAdj);
+          acceptedDirByIdx.set(cand.idx, { src: cand.v, dst: cand.u });
+        } else {
+          acceptedDirByIdx.set(cand.idx, null);
+        }
       }
+    }
+  } else {
+    for (const cand of orderedForDag) {
+      acceptedDirByIdx.set(cand.idx, { src: cand.u, dst: cand.v });
     }
   }
   const elkEdges = [];
@@ -137135,7 +137154,7 @@ async function layoutWithElk(snapshot, options = {}) {
         "elk.layered.crossingMinimization.semiInteractive": "true",
         "elk.layered.cycleBreaking.strategy": "INTERACTIVE"
       } : {
-        "elk.layered.thoroughness": connectors.length >= 30 ? "120" : "64",
+        "elk.layered.thoroughness": connectors.length > 900 ? "4" : connectors.length > 350 ? "10" : connectors.length > 140 ? "28" : connectors.length >= 30 ? "120" : "64",
         "elk.layered.crossingMinimization.greedySwitch.type": "TWO_SIDED",
         "elk.layered.cycleBreaking.strategy": "GREEDY",
         "elk.layered.layering.strategy": layeringStrategy,
@@ -138182,7 +138201,8 @@ function trackCongestionCost(x1, y1, x2, y2, occupied, fromId, toId) {
   if (sMax - sMin < 2)
     return 0;
   let penalty = 0;
-  for (let i = 0; i < occupied.length; i++) {
+  const startIdx = occupied.length > 320 ? occupied.length - 320 : 0;
+  for (let i = startIdx; i < occupied.length; i++) {
     const oc = occupied[i];
     const sharesEndpoint = fromId && (fromId === oc.fromId || fromId === oc.toId) || toId && (toId === oc.fromId || toId === oc.toId);
     if (oc.horiz === horiz) {
@@ -138196,6 +138216,8 @@ function trackCongestionCost(x1, y1, x2, y2, occupied, fromId, toId) {
         penalty += 54;
       }
     }
+    if (penalty >= 320)
+      return 320;
   }
   return Math.min(320, penalty);
 }
@@ -138290,9 +138312,9 @@ function routeObstacleAvoidingOrthogonal(start, end, sp, dp, obstacles, manualOf
   let lMaxY = Math.max(p1.y, p2.y);
   const localObs = [];
   for (const r of obstacles) {
-    localObs.push(r);
     if (r.x + r.w < bMinX || r.x > bMaxX || r.y + r.h < bMinY || r.y > bMaxY)
       continue;
+    localObs.push(r);
     lMinX = Math.min(lMinX, r.x);
     lMaxX = Math.max(lMaxX, r.x + r.w);
     lMinY = Math.min(lMinY, r.y);
@@ -138362,7 +138384,8 @@ function routeObstacleAvoidingOrthogonal(start, end, sp, dp, obstacles, manualOf
   const bendPenalty = 68;
   let goalK = -1;
   let guard = 0;
-  while (open2.length > 0 && guard++ < 6500) {
+  const maxSteps = obstacles.length > 400 ? 750 : obstacles.length > 180 ? 1800 : 6500;
+  while (open2.length > 0 && guard++ < maxSteps) {
     const cur = heapPop(open2);
     if (cur.xi === endXi && cur.yi === endYi) {
       goalK = cur.k;
@@ -138523,13 +138546,29 @@ function inferClosestCardinalPort(pt, node2) {
   return "N";
 }
 function routeConnector(conn, nodes, nodesMap, roughMode, override) {
-  const parentIds = /* @__PURE__ */ new Set();
-  for (const nd of nodes) {
-    if (nd.parentId && nodesMap.has(nd.parentId))
-      parentIds.add(nd.parentId);
-  }
-  const leafNodes = nodes.filter((nd) => nd.shape !== "frame" && nd.shape !== "swimlane" && nd.shape !== "text" && !parentIds.has(nd.id));
-  const base = resolveEndpoints(conn, nodesMap, leafNodes);
+  let parentIds = null;
+  const ensureParentIds = () => {
+    if (!parentIds) {
+      parentIds = /* @__PURE__ */ new Set();
+      for (const nd of nodes) {
+        if (nd.parentId && nodesMap.has(nd.parentId))
+          parentIds.add(nd.parentId);
+      }
+    }
+    return parentIds;
+  };
+  const leafNodes = override?.precomputedLeafNodes ?? nodes.filter((nd) => nd.shape !== "frame" && nd.shape !== "swimlane" && nd.shape !== "text" && !ensureParentIds().has(nd.id));
+  const srcNode = conn.fromId ? nodesMap.get(conn.fromId) : void 0;
+  const dstNode = conn.toId ? nodesMap.get(conn.toId) : void 0;
+  const hasFullOverride = Boolean(override?.startPort && override?.endPort && override?.startPoint && override?.endPoint);
+  const base = hasFullOverride ? {
+    start: override.startPoint,
+    end: override.endPoint,
+    sp: override.startPort,
+    dp: override.endPort,
+    src: srcNode,
+    dst: dstNode
+  } : resolveEndpoints(conn, nodesMap, leafNodes);
   let sp = override?.startPort ?? base.sp;
   let dp = override?.endPort ?? base.dp;
   let start = override?.startPoint ?? base.start;
@@ -138565,18 +138604,27 @@ function routeConnector(conn, nodes, nodesMap, roughMode, override) {
     svgPath = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
   } else {
     const obstacles = [];
-    for (const nd of nodes) {
-      if (nd.id === conn.fromId || nd.id === conn.toId)
-        continue;
-      if (nd.shape === "text")
-        continue;
-      if (nd.shape === "frame" || nd.shape === "swimlane" || parentIds.has(nd.id)) {
-        const titleText = nd.subtitle ? `${nd.label} \xB7 ${nd.subtitle}` : nd.label;
-        const pillW = Math.min(Math.max(92, Math.round(titleText.length * 7 + 36)), Math.max(92, nd.w - 24));
-        obstacles.push({ x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 });
-        continue;
+    if (override?.precomputedObstacles) {
+      for (const entry of override.precomputedObstacles) {
+        if (entry.id === conn.fromId || entry.id === conn.toId)
+          continue;
+        obstacles.push(entry.rect);
       }
-      obstacles.push({ x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 });
+    } else {
+      const pIds = ensureParentIds();
+      for (const nd of nodes) {
+        if (nd.id === conn.fromId || nd.id === conn.toId)
+          continue;
+        if (nd.shape === "text")
+          continue;
+        if (nd.shape === "frame" || nd.shape === "swimlane" || pIds.has(nd.id)) {
+          const titleText = nd.subtitle ? `${nd.label} \xB7 ${nd.subtitle}` : nd.label;
+          const pillW = Math.min(Math.max(92, Math.round(titleText.length * 7 + 36)), Math.max(92, nd.w - 24));
+          obstacles.push({ x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 });
+          continue;
+        }
+        obstacles.push({ x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 });
+      }
     }
     const hasValidWaypoints = !conn.orthoOffset && Array.isArray(conn.waypoints) && conn.waypoints.length >= 2 && Boolean(base.src) && Boolean(base.dst) && isPointNearNodeBorder(conn.waypoints[0], base.src) && isPointNearNodeBorder(conn.waypoints[conn.waypoints.length - 1], base.dst) && !polylineHitsObstacles(conn.waypoints, obstacles);
     if (hasValidWaypoints) {
@@ -138636,7 +138684,20 @@ function routeAllConnectors(connectors, nodes, nodesMap, roughMode) {
       parentIds.add(nd.parentId);
   }
   const leafNodes = nodes.filter((nd) => nd.shape !== "frame" && nd.shape !== "swimlane" && nd.shape !== "text" && !parentIds.has(nd.id));
-  const resolved = connectors.map((c) => resolveEndpoints(c, nodesMap, leafNodes));
+  const precomputedObstacles = [];
+  for (const nd of nodes) {
+    if (nd.shape === "text")
+      continue;
+    if (nd.shape === "frame" || nd.shape === "swimlane" || parentIds.has(nd.id)) {
+      const titleText = nd.subtitle ? `${nd.label} \xB7 ${nd.subtitle}` : nd.label;
+      const pillW = Math.min(Math.max(92, Math.round(titleText.length * 7 + 36)), Math.max(92, nd.w - 24));
+      precomputedObstacles.push({ id: nd.id, rect: { x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 } });
+    } else {
+      precomputedObstacles.push({ id: nd.id, rect: { x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 } });
+    }
+  }
+  const corridorLeaves = leafNodes.length <= 300 ? leafNodes : void 0;
+  const resolved = connectors.map((c) => resolveEndpoints(c, nodesMap, corridorLeaves));
   const buckets = /* @__PURE__ */ new Map();
   const pushEntry = (node2, port, otherPt, connIdx, side) => {
     if (!node2)
@@ -138666,7 +138727,9 @@ function routeAllConnectors(connectors, nodes, nodesMap, roughMode) {
     endPort: resolved[i].dp,
     startPoint: resolved[i].start,
     endPoint: resolved[i].end,
-    autoTrackOffset: 0
+    autoTrackOffset: 0,
+    precomputedLeafNodes: leafNodes,
+    precomputedObstacles
   }));
   for (const { node: node2, port, entries } of buckets.values()) {
     if (entries.length < 2)
@@ -139528,6 +139591,31 @@ function segmentsStrictlyCross(a, b, c, d) {
   const tol = 1e-3;
   return (d1 > tol && d2 < -tol || d1 < -tol && d2 > tol) && (d3 > tol && d4 < -tol || d3 < -tol && d4 > tol);
 }
+function countContainmentViolations(snapshot) {
+  const nodes = snapshot.diagramNodes ?? [];
+  if (nodes.length <= 1)
+    return 0;
+  const nodesMap = new Map(nodes.map((n) => [n.id, n]));
+  const containerIds = /* @__PURE__ */ new Set();
+  for (const n of nodes) {
+    if (isContainerShape2(n.shape))
+      containerIds.add(n.id);
+    if (n.parentId)
+      containerIds.add(n.parentId);
+  }
+  let violations = 0;
+  for (const n of nodes) {
+    if (!n.parentId || containerIds.has(n.id))
+      continue;
+    const p = nodesMap.get(n.parentId);
+    if (!p || !containerIds.has(p.id))
+      continue;
+    if (!rectContains({ x: p.x, y: p.y, w: p.w, h: p.h }, { x: n.x, y: n.y, w: n.w, h: n.h }, 2)) {
+      violations++;
+    }
+  }
+  return violations;
+}
 function findNodeOverlaps(nodes) {
   const parentMap = /* @__PURE__ */ new Map();
   const containerIds = /* @__PURE__ */ new Set();
@@ -139538,23 +139626,62 @@ function findNodeOverlaps(nodes) {
     if (n.parentId)
       containerIds.add(n.parentId);
   }
-  const pairs = [];
-  for (let i = 0; i < nodes.length; i++) {
-    const a = nodes[i];
+  const testPair = (a, b) => {
+    if (isAncestor2(a.id, b.id, parentMap) || isAncestor2(b.id, a.id, parentMap)) {
+      return false;
+    }
     const ra = { x: a.x, y: a.y, w: a.w, h: a.h };
-    for (let j = i + 1; j < nodes.length; j++) {
-      const b = nodes[j];
-      if (isAncestor2(a.id, b.id, parentMap) || isAncestor2(b.id, a.id, parentMap)) {
-        continue;
+    const rb = { x: b.x, y: b.y, w: b.w, h: b.h };
+    if (!rectsOverlap(ra, rb, 1))
+      return false;
+    if (containerIds.has(a.id) && !containerIds.has(b.id) && rectContains(ra, rb))
+      return false;
+    if (containerIds.has(b.id) && !containerIds.has(a.id) && rectContains(rb, ra))
+      return false;
+    return true;
+  };
+  const pairs = [];
+  if (nodes.length <= 48) {
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        if (testPair(nodes[i], nodes[j]))
+          pairs.push([nodes[i], nodes[j]]);
       }
-      const rb = { x: b.x, y: b.y, w: b.w, h: b.h };
-      if (!rectsOverlap(ra, rb, 1))
-        continue;
-      if (containerIds.has(a.id) && !containerIds.has(b.id) && rectContains(ra, rb))
-        continue;
-      if (containerIds.has(b.id) && !containerIds.has(a.id) && rectContains(rb, ra))
-        continue;
-      pairs.push([a, b]);
+    }
+    return pairs;
+  }
+  const CELL = 256;
+  const grid = /* @__PURE__ */ new Map();
+  const seenPairs = /* @__PURE__ */ new Set();
+  const nLen = nodes.length;
+  const cellKey = (cx, cy) => (cx + 32768 & 65535) * 65536 + (cy + 32768 & 65535);
+  for (let i = 0; i < nLen; i++) {
+    const nd = nodes[i];
+    const x0 = Math.floor(nd.x / CELL);
+    const x1 = Math.floor((nd.x + nd.w) / CELL);
+    const y0 = Math.floor(nd.y / CELL);
+    const y1 = Math.floor((nd.y + nd.h) / CELL);
+    for (let cy = y0; cy <= y1; cy++) {
+      for (let cx = x0; cx <= x1; cx++) {
+        const ck = cellKey(cx, cy);
+        let bucket = grid.get(ck);
+        if (!bucket) {
+          bucket = [];
+          grid.set(ck, bucket);
+        } else {
+          for (let k = 0; k < bucket.length; k++) {
+            const prevIdx = bucket[k];
+            const pk = prevIdx * nLen + i;
+            if (!seenPairs.has(pk)) {
+              seenPairs.add(pk);
+              if (testPair(nodes[prevIdx], nd)) {
+                pairs.push([nodes[prevIdx], nd]);
+              }
+            }
+          }
+        }
+        bucket.push(i);
+      }
     }
   }
   return pairs;
@@ -139638,6 +139765,29 @@ function scoreDiagramLayout(snapshot) {
     return true;
   };
   let edgeThroughNodeHits = 0;
+  const CELL = 256;
+  const cellKey = (cx, cy) => (cx + 32768 & 65535) * 65536 + (cy + 32768 & 65535);
+  const useSpatialIndex = leafNodes.length > 48 || routedList.length > 64;
+  const leafGrid = /* @__PURE__ */ new Map();
+  if (useSpatialIndex) {
+    for (const nd of leafNodes) {
+      const x0 = Math.floor(nd.x / CELL);
+      const x1 = Math.floor((nd.x + nd.w) / CELL);
+      const y0 = Math.floor(nd.y / CELL);
+      const y1 = Math.floor((nd.y + nd.h) / CELL);
+      for (let cy = y0; cy <= y1; cy++) {
+        for (let cx = x0; cx <= x1; cx++) {
+          const ck = cellKey(cx, cy);
+          let b = leafGrid.get(ck);
+          if (!b) {
+            b = [];
+            leafGrid.set(ck, b);
+          }
+          b.push(nd);
+        }
+      }
+    }
+  }
   for (const { conn, routed, subsumed } of routedList) {
     const pts = routed.points;
     totalBends += Math.max(0, pts.length - 2);
@@ -139645,12 +139795,46 @@ function scoreDiagramLayout(snapshot) {
     for (let i = 0; i < pts.length - 1; i++) {
       segs.push([pts[i], pts[i + 1]]);
     }
-    for (const nd of leafNodes) {
-      if (nd.id === conn.fromId || nd.id === conn.toId)
-        continue;
-      if (segs.some(([a, b]) => segHitsLeafBox(a, b, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }))) {
-        edgeThroughNodeHits++;
+    if (!useSpatialIndex) {
+      for (const nd of leafNodes) {
+        if (nd.id === conn.fromId || nd.id === conn.toId)
+          continue;
+        if (segs.some(([a, b]) => segHitsLeafBox(a, b, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }))) {
+          edgeThroughNodeHits++;
+        }
       }
+    } else {
+      const hitLeafIds = /* @__PURE__ */ new Set();
+      for (const [a, b] of segs) {
+        const x0 = Math.floor(Math.min(a.x, b.x) / CELL);
+        const x1 = Math.floor(Math.max(a.x, b.x) / CELL);
+        const y0 = Math.floor(Math.min(a.y, b.y) / CELL);
+        const y1 = Math.floor(Math.max(a.y, b.y) / CELL);
+        if ((x1 - x0 + 1) * (y1 - y0 + 1) > 120) {
+          for (const nd of leafNodes) {
+            if (nd.id === conn.fromId || nd.id === conn.toId || hitLeafIds.has(nd.id))
+              continue;
+            if (segHitsLeafBox(a, b, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }))
+              hitLeafIds.add(nd.id);
+          }
+        } else {
+          for (let cy = y0; cy <= y1; cy++) {
+            for (let cx = x0; cx <= x1; cx++) {
+              const bucket = leafGrid.get(cellKey(cx, cy));
+              if (!bucket)
+                continue;
+              for (let k = 0; k < bucket.length; k++) {
+                const nd = bucket[k];
+                if (nd.id === conn.fromId || nd.id === conn.toId || hitLeafIds.has(nd.id))
+                  continue;
+                if (segHitsLeafBox(a, b, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }))
+                  hitLeafIds.add(nd.id);
+              }
+            }
+          }
+        }
+      }
+      edgeThroughNodeHits += hitLeafIds.size;
     }
     const isDashed = conn.dash === "dashed" || conn.dash === "dotted";
     edgeSegments.push({ fromId: conn.fromId, toId: conn.toId, isDashed, segs });
@@ -139658,7 +139842,7 @@ function scoreDiagramLayout(snapshot) {
       const cleanLabel = conn.label.trim();
       const lw = Math.round(cleanLabel.length * 7 + 18);
       const lh = 21;
-      const pos = resolveEdgeLabelPosition(routed.labelPoint, routed.start, routed.end, lw, lh, placedObstacles, routed.labelCandidates);
+      const pos = routedList.length <= 240 ? resolveEdgeLabelPosition(routed.labelPoint, routed.start, routed.end, lw, lh, placedObstacles, routed.labelCandidates) : routed.labelPoint;
       labelBoxes.push({
         x: pos.x - lw / 2,
         y: pos.y - lh / 2,
@@ -139669,34 +139853,108 @@ function scoreDiagramLayout(snapshot) {
   }
   let edgeCrossings = 0;
   let weightedCrossings = 0;
-  for (let i = 0; i < edgeSegments.length; i++) {
-    const ei = edgeSegments[i];
-    for (let j = i + 1; j < edgeSegments.length; j++) {
-      const ej = edgeSegments[j];
-      const sharedBusEndpoint = ei.fromId && (ei.fromId === ej.fromId || ei.fromId === ej.toId) || ei.toId && (ei.toId === ej.fromId || ei.toId === ej.toId);
-      if (sharedBusEndpoint)
-        continue;
-      for (const [a, b] of ei.segs) {
-        for (const [c, d] of ej.segs) {
-          if (segmentsStrictlyCross(a, b, c, d)) {
-            edgeCrossings++;
-            weightedCrossings += ei.isDashed || ej.isDashed ? 0.42 : 1;
+  if (edgeSegments.length <= 64) {
+    for (let i = 0; i < edgeSegments.length; i++) {
+      const ei = edgeSegments[i];
+      for (let j = i + 1; j < edgeSegments.length; j++) {
+        const ej = edgeSegments[j];
+        const sharedBusEndpoint = ei.fromId && (ei.fromId === ej.fromId || ei.fromId === ej.toId) || ei.toId && (ei.toId === ej.fromId || ei.toId === ej.toId);
+        if (sharedBusEndpoint)
+          continue;
+        for (const [a, b] of ei.segs) {
+          for (const [c, d] of ej.segs) {
+            if (segmentsStrictlyCross(a, b, c, d)) {
+              edgeCrossings++;
+              weightedCrossings += ei.isDashed || ej.isDashed ? 0.42 : 1;
+            }
           }
+        }
+      }
+    }
+  } else {
+    const flatSegs = [];
+    for (let ei = 0; ei < edgeSegments.length; ei++) {
+      for (const [a, b] of edgeSegments[ei].segs) {
+        flatSegs.push({
+          edgeIdx: ei,
+          a,
+          b,
+          minX: Math.min(a.x, b.x) - 0.5,
+          maxX: Math.max(a.x, b.x) + 0.5,
+          minY: Math.min(a.y, b.y) - 0.5,
+          maxY: Math.max(a.y, b.y) + 0.5
+        });
+      }
+    }
+    flatSegs.sort((u, v) => u.minX - v.minX);
+    const MAX_EXACT_CROSSINGS = 5e4;
+    outerSweep: for (let i = 0; i < flatSegs.length; i++) {
+      const si = flatSegs[i];
+      const ei = edgeSegments[si.edgeIdx];
+      for (let j = i + 1; j < flatSegs.length; j++) {
+        const sj = flatSegs[j];
+        if (sj.minX > si.maxX)
+          break;
+        if (si.edgeIdx === sj.edgeIdx)
+          continue;
+        if (sj.maxY < si.minY || sj.minY > si.maxY)
+          continue;
+        const ej = edgeSegments[sj.edgeIdx];
+        const sharedBusEndpoint = ei.fromId && (ei.fromId === ej.fromId || ei.fromId === ej.toId) || ei.toId && (ei.toId === ej.fromId || ei.toId === ej.toId);
+        if (sharedBusEndpoint)
+          continue;
+        if (segmentsStrictlyCross(si.a, si.b, sj.a, sj.b)) {
+          edgeCrossings++;
+          weightedCrossings += ei.isDashed || ej.isDashed ? 0.42 : 1;
+          if (edgeCrossings >= MAX_EXACT_CROSSINGS)
+            break outerSweep;
         }
       }
     }
   }
   let labelOverlaps = 0;
-  for (let i = 0; i < labelBoxes.length; i++) {
-    const li = labelBoxes[i];
-    for (let j = i + 1; j < labelBoxes.length; j++) {
-      if (rectsOverlap(li, labelBoxes[j], 1)) {
-        labelOverlaps++;
+  if (!useSpatialIndex) {
+    for (let i = 0; i < labelBoxes.length; i++) {
+      const li = labelBoxes[i];
+      for (let j = i + 1; j < labelBoxes.length; j++) {
+        if (rectsOverlap(li, labelBoxes[j], 1)) {
+          labelOverlaps++;
+        }
+      }
+      for (const nd of leafNodes) {
+        if (rectsOverlap(li, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }, 2)) {
+          labelOverlaps++;
+        }
       }
     }
-    for (const nd of leafNodes) {
-      if (rectsOverlap(li, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }, 2)) {
-        labelOverlaps++;
+  } else {
+    const lblSorted = [...labelBoxes].sort((a, b) => a.x - b.x);
+    for (let i = 0; i < lblSorted.length; i++) {
+      const li = lblSorted[i];
+      for (let j = i + 1; j < lblSorted.length; j++) {
+        if (lblSorted[j].x >= li.x + li.w)
+          break;
+        if (rectsOverlap(li, lblSorted[j], 1))
+          labelOverlaps++;
+      }
+      const x0 = Math.floor(li.x / CELL);
+      const x1 = Math.floor((li.x + li.w) / CELL);
+      const y0 = Math.floor(li.y / CELL);
+      const y1 = Math.floor((li.y + li.h) / CELL);
+      const hitLeaves = /* @__PURE__ */ new Set();
+      for (let cy = y0; cy <= y1; cy++) {
+        for (let cx = x0; cx <= x1; cx++) {
+          const bucket = leafGrid.get(cellKey(cx, cy));
+          if (!bucket)
+            continue;
+          for (let k = 0; k < bucket.length; k++) {
+            const nd = bucket[k];
+            if (!hitLeaves.has(nd.id) && rectsOverlap(li, { x: nd.x, y: nd.y, w: nd.w, h: nd.h }, 2)) {
+              hitLeaves.add(nd.id);
+              labelOverlaps++;
+            }
+          }
+        }
       }
     }
   }
@@ -139869,7 +140127,7 @@ async function optimizeLayout(snapshot, options = {}) {
   } catch {
   }
   const containerCount = (snapshot.diagramNodes ?? []).filter((n) => n.shape === "frame" || n.shape === "swimlane").length;
-  if ((containerCount >= 1 || connCount >= 8) && resolvedBaseDir === "LR" && !options.interactive) {
+  if ((containerCount >= 1 || connCount >= 8) && connCount <= 220 && resolvedBaseDir === "LR" && !options.interactive) {
     try {
       const tCg = nowMs();
       const cgSnap = await layoutWithElk(snapshot, { ...baseOpts, elkLayering: "COFFMAN_GRAHAM" });
@@ -139887,14 +140145,14 @@ async function optimizeLayout(snapshot, options = {}) {
     } catch {
     }
   }
-  if ((!requestedDir || requestedDir === "auto") && bestLrAspect > 2.75 && !options.interactive) {
+  if ((!requestedDir || requestedDir === "auto") && bestLrAspect > 2.75 && connCount <= 220 && !options.interactive) {
     try {
       const tbCandidate = await runSingleEngine(snapshot, "elk", { ...options, direction: "TB" });
       candidates.push(tbCandidate);
     } catch {
     }
   }
-  if (!elkCleanZeroHits || connCount < 36) {
+  if (!elkCleanZeroHits && connCount <= 220 || connCount < 36) {
     const sugiCandidate = await runSingleEngine(snapshot, "sugiyama", baseOpts);
     candidates.push(sugiCandidate);
   }
@@ -139921,7 +140179,7 @@ function isUnencryptedHttp(text) {
   const hasTls = /\bhttps\b|https:\/\/|\btls\b|\bssl\b|\bmtls\b/i.test(text);
   return !hasTls;
 }
-function findDirectedCycles(nodeIds, edges) {
+function findDirectedCycles(nodeIds, edges, maxCycles = 64) {
   const adj = /* @__PURE__ */ new Map();
   for (const id of nodeIds)
     adj.set(id, []);
@@ -139932,42 +140190,55 @@ function findDirectedCycles(nodeIds, edges) {
   }
   const color = /* @__PURE__ */ new Map();
   const stack = [];
+  const stackPos = /* @__PURE__ */ new Map();
   const cycles = [];
   const seenSig = /* @__PURE__ */ new Set();
-  const dfs = (u) => {
-    color.set(u, 1);
-    stack.push(u);
-    for (const v of adj.get(u) ?? []) {
-      const c = color.get(v) ?? 0;
-      if (c === 1) {
-        const idx = stack.indexOf(v);
-        if (idx >= 0) {
-          const cycle = stack.slice(idx);
-          const sig = [...cycle].sort().join(",");
-          if (!seenSig.has(sig)) {
-            seenSig.add(sig);
-            cycles.push(cycle);
+  for (const startId of nodeIds) {
+    if ((color.get(startId) ?? 0) !== 0)
+      continue;
+    color.set(startId, 1);
+    stackPos.set(startId, 0);
+    stack.push(startId);
+    const iterStack = [{ u: startId, nextIdx: 0 }];
+    while (iterStack.length > 0) {
+      const frame = iterStack[iterStack.length - 1];
+      const neighbors = adj.get(frame.u) ?? [];
+      if (frame.nextIdx < neighbors.length) {
+        const v = neighbors[frame.nextIdx++];
+        const c = color.get(v) ?? 0;
+        if (c === 1) {
+          const idx = stackPos.get(v);
+          if (idx !== void 0 && cycles.length < maxCycles) {
+            const cycle = stack.slice(idx);
+            const sig = cycle.length <= 32 ? [...cycle].sort().join(",") : `${cycle[0]}:${cycle.length}:${cycle[cycle.length - 1]}`;
+            if (!seenSig.has(sig)) {
+              seenSig.add(sig);
+              cycles.push(cycle);
+            }
           }
+        } else if (c === 0) {
+          color.set(v, 1);
+          stackPos.set(v, stack.length);
+          stack.push(v);
+          iterStack.push({ u: v, nextIdx: 0 });
         }
-      } else if (c === 0) {
-        dfs(v);
+      } else {
+        iterStack.pop();
+        stack.pop();
+        stackPos.delete(frame.u);
+        color.set(frame.u, 2);
       }
     }
-    stack.pop();
-    color.set(u, 2);
-  };
-  for (const id of nodeIds) {
-    if ((color.get(id) ?? 0) === 0)
-      dfs(id);
   }
   return cycles;
 }
 function lintArchitecture(input) {
-  const { model, snapshot } = input;
+  const { model, snapshot, precomputedLayoutScore } = input;
   const nodes = snapshot.diagramNodes ?? [];
   const connectors = snapshot.connectors ?? [];
   const issues = [];
-  const layoutScore = scoreDiagramLayout(snapshot);
+  const layoutScore = precomputedLayoutScore ?? scoreDiagramLayout(snapshot);
+  const nodeMap = new Map(nodes.map((n) => [n.id, n]));
   const overlaps = findNodeOverlaps(nodes);
   if (overlaps.length > 0) {
     for (const [a, b] of overlaps) {
@@ -140027,13 +140298,15 @@ function lintArchitecture(input) {
   ] : [{ from: c.fromId, to: c.toId }]);
   const cycles = findDirectedCycles(graphNodeIds, graphEdges);
   for (const cycle of cycles) {
-    const labels = cycle.map((id) => nodes.find((n) => n.id === id)?.label ?? id).join(" \u2192 ");
+    const previewIds = cycle.length > 10 ? cycle.slice(0, 10) : cycle;
+    const labels = previewIds.map((id) => nodeMap.get(id)?.label ?? id).join(" \u2192 ");
+    const suffix = cycle.length > 10 ? ` \u2192 \u2026 (+${cycle.length - 10} nodes)` : "";
     issues.push({
       id: "GRAPH_CIRCULAR_DEPENDENCY",
       severity: "warning",
       category: "structure",
-      message: `Circular dependency detected: ${labels} \u2192 ${nodes.find((n) => n.id === cycle[0])?.label ?? cycle[0]}.`,
-      nodeIds: cycle,
+      message: `Circular dependency detected: ${labels}${suffix} \u2192 ${nodeMap.get(cycle[0])?.label ?? cycle[0]}.`,
+      nodeIds: cycle.length > 32 ? cycle.slice(0, 32) : cycle,
       suggestion: "Break the cycle using an async event queue or dependency inversion."
     });
   }
@@ -140068,7 +140341,6 @@ function lintArchitecture(input) {
       }
     }
   }
-  const nodeMap = new Map(nodes.map((n) => [n.id, n]));
   const reportedDirectDb = /* @__PURE__ */ new Set();
   const reportedHttp = /* @__PURE__ */ new Set();
   if (model) {
@@ -140652,6 +140924,86 @@ function simulateNodeOutage(snapshot, failedNodeId) {
     isSpof,
     diagnosis
   };
+}
+function rankNodeOutages(snapshot) {
+  const nodes = snapshot.diagramNodes ?? [];
+  const connectors = snapshot.connectors ?? [];
+  const { leafNodes } = getLeafNodes(nodes);
+  const L = leafNodes.length;
+  if (L === 0)
+    return [];
+  const nodesMap = new Map(nodes.map((n) => [n.id, n]));
+  const idToIdx = /* @__PURE__ */ new Map();
+  for (let i = 0; i < L; i++)
+    idToIdx.set(leafNodes[i].id, i);
+  const revSync = Array.from({ length: L }, () => []);
+  const asyncPeers = Array.from({ length: L }, () => []);
+  for (const c of connectors) {
+    if (!c.fromId || !c.toId)
+      continue;
+    const u = idToIdx.get(c.fromId);
+    const v = idToIdx.get(c.toId);
+    if (u === void 0 || v === void 0 || u === v)
+      continue;
+    const plane = classifyConnectorPlane(c, nodesMap);
+    const isAsyncOrTelem = c.dash === "dashed" || plane === "async" || plane === "telemetry";
+    if (!isAsyncOrTelem) {
+      revSync[v].push(u);
+    } else {
+      asyncPeers[u].push(v);
+      asyncPeers[v].push(u);
+    }
+  }
+  const hardStamp = new Int32Array(L);
+  const degStamp = new Int32Array(L);
+  const bfsQueue = new Int32Array(L);
+  let curStamp = 1;
+  const spofThreshold = Math.max(3, Math.ceil(L * 0.22));
+  const out = new Array(L);
+  for (let kill = 0; kill < L; kill++) {
+    const stamp = curStamp++;
+    hardStamp[kill] = stamp;
+    let head = 0;
+    let tail = 0;
+    bfsQueue[tail++] = kill;
+    while (head < tail) {
+      const cur = bfsQueue[head++];
+      const callers = revSync[cur];
+      for (let k = 0; k < callers.length; k++) {
+        const caller = callers[k];
+        if (hardStamp[caller] !== stamp) {
+          hardStamp[caller] = stamp;
+          bfsQueue[tail++] = caller;
+        }
+      }
+    }
+    const hardFailedCount = tail - 1;
+    let degradedAsyncCount = 0;
+    for (let q = 0; q < tail; q++) {
+      const origin = bfsQueue[q];
+      const peers = asyncPeers[origin];
+      for (let k = 0; k < peers.length; k++) {
+        const peer = peers[k];
+        if (hardStamp[peer] !== stamp && degStamp[peer] !== stamp) {
+          degStamp[peer] = stamp;
+          degradedAsyncCount++;
+        }
+      }
+    }
+    const healthyCount = Math.max(0, L - 1 - hardFailedCount - degradedAsyncCount);
+    const weightedHealthy = healthyCount + degradedAsyncCount * 0.55;
+    const resilienceScorePct = Math.max(0, Math.min(100, Math.round(weightedHealthy / L * 100)));
+    out[kill] = {
+      nodeId: leafNodes[kill].id,
+      label: leafNodes[kill].label,
+      hardFailedCount,
+      degradedAsyncCount,
+      resilienceScorePct,
+      isSpof: hardFailedCount >= spofThreshold
+    };
+  }
+  out.sort((a, b) => b.hardFailedCount - a.hardFailedCount || b.degradedAsyncCount - a.degradedAsyncCount);
+  return out;
 }
 function computeArchitecturalStrata(snapshot) {
   const nodes = snapshot.diagramNodes ?? [];
@@ -141843,10 +142195,11 @@ function renderBoardToInteractiveHtml(rawInput, options = {}) {
   const isBoundary = (n) => n.shape === "frame" || n.shape === "swimlane" || parentIds.has(n.id);
   const leafNodes = nodes.filter((n) => !isBoundary(n));
   const l1Snap = projectSnapshotAtLod(snapshot, { level: "L1" });
-  const svgL1 = stripXmlHeader(renderBoardToSvg(l1Snap, { theme: "light", padding: 36, busBundling: false }));
+  const l1IdenticalOnLargeBoard = nodes.length + connectors.length > 320 && l1Snap.diagramNodes.length === nodes.length && l1Snap.connectors.length === connectors.length;
   const svgL2 = stripXmlHeader(renderBoardToSvg(snapshot, { theme: "light", padding: 38, busBundling: true }));
-  const svgL1Dark = stripXmlHeader(renderBoardToSvg(l1Snap, { theme: "dark", padding: 36, busBundling: false }));
+  const svgL1 = l1IdenticalOnLargeBoard ? svgL2 : stripXmlHeader(renderBoardToSvg(l1Snap, { theme: "light", padding: 36, busBundling: false }));
   const svgL2Dark = stripXmlHeader(renderBoardToSvg(snapshot, { theme: "dark", padding: 38, busBundling: true }));
+  const svgL1Dark = l1IdenticalOnLargeBoard ? svgL2Dark : stripXmlHeader(renderBoardToSvg(l1Snap, { theme: "dark", padding: 36, busBundling: false }));
   const strata = computeArchitecturalStrata(snapshot);
   const citadel = buildCitadelWorld(snapshot, strata);
   const nodeMeta = {};
@@ -141869,7 +142222,7 @@ function renderBoardToInteractiveHtml(rawInput, options = {}) {
     citadel,
     nodeMeta,
     edgeMeta
-  }).replace(/<\//g, "<\\/");
+  }).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
   return `<!DOCTYPE html>
 <html lang="en" data-theme="${theme}">
 <head>
@@ -143880,20 +144233,57 @@ function inferAutoNodeShape(text) {
   }
   return "c4_container";
 }
-function resolveNodeId(ref, nodes) {
+function buildFastNodeIndex(nodes) {
+  const byId = /* @__PURE__ */ new Map();
+  const byLowerId = /* @__PURE__ */ new Map();
+  const byLowerLabel = /* @__PURE__ */ new Map();
+  for (const n of nodes) {
+    byId.set(n.id, n);
+    const lid = n.id.toLowerCase();
+    if (!byLowerId.has(lid))
+      byLowerId.set(lid, n);
+    const llb = n.label.toLowerCase();
+    if (!byLowerLabel.has(llb))
+      byLowerLabel.set(llb, n);
+  }
+  return { byId, byLowerId, byLowerLabel, slotCursor: /* @__PURE__ */ new Map() };
+}
+function indexAddNode(idx, n) {
+  idx.byId.set(n.id, n);
+  const lid = n.id.toLowerCase();
+  if (!idx.byLowerId.has(lid))
+    idx.byLowerId.set(lid, n);
+  const llb = n.label.toLowerCase();
+  if (!idx.byLowerLabel.has(llb))
+    idx.byLowerLabel.set(llb, n);
+}
+function resolveNodeId(ref, nodes, fastIdx) {
   const trimmed = ref.trim();
   if (!trimmed)
     return void 0;
-  const exact = nodes.find((n) => n.id === trimmed);
-  if (exact)
-    return exact.id;
-  const lower = trimmed.toLowerCase();
-  const byIdCi = nodes.find((n) => n.id.toLowerCase() === lower);
-  if (byIdCi)
-    return byIdCi.id;
-  const byLabel = nodes.find((n) => n.label.toLowerCase() === lower);
-  if (byLabel)
-    return byLabel.id;
+  if (fastIdx) {
+    const exactFast = fastIdx.byId.get(trimmed);
+    if (exactFast)
+      return exactFast.id;
+    const lower = trimmed.toLowerCase();
+    const ciFast = fastIdx.byLowerId.get(lower);
+    if (ciFast && fastIdx.byId.has(ciFast.id))
+      return ciFast.id;
+    const lblFast = fastIdx.byLowerLabel.get(lower);
+    if (lblFast && fastIdx.byId.has(lblFast.id))
+      return lblFast.id;
+  } else {
+    const exact = nodes.find((n) => n.id === trimmed);
+    if (exact)
+      return exact.id;
+    const lower = trimmed.toLowerCase();
+    const byIdCi = nodes.find((n) => n.id.toLowerCase() === lower);
+    if (byIdCi)
+      return byIdCi.id;
+    const byLabel = nodes.find((n) => n.label.toLowerCase() === lower);
+    if (byLabel)
+      return byLabel.id;
+  }
   const canon = canonicalNodeToken(trimmed);
   if (canon.length >= 2) {
     const byCanon = nodes.find((n) => canonicalNodeToken(n.id) === canon || canonicalNodeToken(n.label) === canon);
@@ -144128,12 +144518,13 @@ function createBoard(input) {
     }));
     const combinedInputs = [...groupAsNodes, ...input.nodes ?? []];
     const rawNodes = combinedInputs.map((n) => buildDiagramNode(n, existingIds, hlcStr));
+    const createFastIdx = buildFastNodeIndex(rawNodes);
     const hasExplicitCoords = rawNodes.length > 0 && combinedInputs.every((n) => typeof n.x === "number" && typeof n.y === "number");
     const connectors = [];
     const edgeIds = /* @__PURE__ */ new Set();
     for (const e of input.edges ?? []) {
-      const fromId = resolveNodeId(e.from, rawNodes);
-      const toId = resolveNodeId(e.to, rawNodes);
+      const fromId = resolveNodeId(e.from, rawNodes, createFastIdx);
+      const toId = resolveNodeId(e.to, rawNodes, createFastIdx);
       if (!fromId || !toId) {
         throw new Error(`Edge references unknown node: from="${e.from}", to="${e.to}"`);
       }
@@ -144243,11 +144634,33 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
       meta2.tombstones = {};
     meta2.tombstones[key] = hlcStr;
   };
+  let fastIdx = buildFastNodeIndex(nodes);
+  const bulkAddCount = ops.reduce((acc, o) => acc + (o.op === "addNode" ? 1 : 0), 0);
+  let bulkPlacedSeq = 0;
+  let bulkOriginX = 0;
+  const bulkOriginY = 0;
+  if (bulkAddCount > 64) {
+    for (const n of nodes) {
+      if (!isContainerShape4(n.shape)) {
+        bulkOriginX = Math.max(bulkOriginX, n.x + n.w + 96);
+      }
+    }
+  }
   for (const rawOp of ops) {
     const op = normalizeBoardOpInput(rawOp);
     switch (op.op) {
       case "addNode": {
         const nd = buildDiagramNode(op, existingNodeIds, hlcStr);
+        if (bulkAddCount > 64 && typeof op.x !== "number" && !op.anchorNear && !nd.parentId) {
+          const cols = Math.max(8, Math.ceil(Math.sqrt(bulkAddCount)));
+          nd.x = bulkOriginX + bulkPlacedSeq % cols * 244;
+          nd.y = bulkOriginY + Math.floor(bulkPlacedSeq / cols) * 132;
+          bulkPlacedSeq++;
+          nodes.push(nd);
+          indexAddNode(fastIdx, nd);
+          addedNodeIds.push(nd.id);
+          break;
+        }
         const leafObstacles = nodes.filter((n) => !isContainerShape4(n.shape));
         const parentFrame = nd.parentId ? nodes.find((n) => n.id === nd.parentId && isContainerShape4(n.shape)) : void 0;
         const foreignFrames = nodes.filter((n) => isContainerShape4(n.shape) && n.id !== nd.parentId && n.id !== nd.id);
@@ -144257,8 +144670,8 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
           nd.y = op.y;
           nd.pinned = op.pinned ?? true;
         } else if (op.anchorNear) {
-          const refId = resolveNodeId(op.anchorNear.nodeId, nodes);
-          const refNode = refId ? nodes.find((n) => n.id === refId) : void 0;
+          const refId = resolveNodeId(op.anchorNear.nodeId, nodes, fastIdx);
+          const refNode = refId ? fastIdx.byId.get(refId) : void 0;
           const baseX = refNode ? refNode.x : 0;
           const baseY = refNode ? refNode.y : 0;
           const hasPref = typeof op.anchorNear.dx === "number" || typeof op.anchorNear.dy === "number";
@@ -144273,9 +144686,9 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
           ];
           let anchorRef;
           for (const pRef of rawPeers) {
-            const pid = resolveNodeId(pRef, nodes);
-            const pNode = pid ? nodes.find((n) => n.id === pid && !isContainerShape4(n.shape)) : void 0;
-            if (pNode && (!nd.parentId || pNode.parentId === nd.parentId)) {
+            const pid = resolveNodeId(pRef, nodes, fastIdx);
+            const pNode = pid ? fastIdx.byId.get(pid) : void 0;
+            if (pNode && !isContainerShape4(pNode.shape) && (!nd.parentId || pNode.parentId === nd.parentId)) {
               anchorRef = pNode;
               break;
             }
@@ -144286,9 +144699,9 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
           }
           if (!anchorRef) {
             for (const pRef of rawPeers) {
-              const pid = resolveNodeId(pRef, nodes);
-              const pNode = pid ? nodes.find((n) => n.id === pid && !isContainerShape4(n.shape)) : void 0;
-              if (pNode) {
+              const pid = resolveNodeId(pRef, nodes, fastIdx);
+              const pNode = pid ? fastIdx.byId.get(pid) : void 0;
+              if (pNode && !isContainerShape4(pNode.shape)) {
                 anchorRef = pNode;
                 break;
               }
@@ -144328,11 +144741,12 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
           }
         }
         nodes.push(nd);
+        indexAddNode(fastIdx, nd);
         addedNodeIds.push(nd.id);
         break;
       }
       case "updateNode": {
-        const targetId = resolveNodeId(op.id, nodes);
+        const targetId = resolveNodeId(op.id, nodes, fastIdx);
         if (!targetId) {
           const edgeMatch = connectors.find((c) => c.id === op.id);
           if (edgeMatch && op.label !== void 0) {
@@ -144378,11 +144792,12 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
             hlc: hlcStr
           };
         });
+        fastIdx = buildFastNodeIndex(nodes);
         updatedNodeIds.push(targetId);
         break;
       }
       case "removeNode": {
-        const targetId = resolveNodeId(op.id, nodes);
+        const targetId = resolveNodeId(op.id, nodes, fastIdx);
         if (!targetId) {
           const edgeMatch = connectors.find((c) => c.id === op.id);
           if (edgeMatch) {
@@ -144403,13 +144818,14 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
         }
         connectors = connectors.filter((c) => c.fromId !== targetId && c.toId !== targetId);
         existingNodeIds.delete(targetId);
+        fastIdx = buildFastNodeIndex(nodes);
         removedNodeIds.push(targetId);
         recordTombstone(`node:${targetId}`);
         break;
       }
       case "connect": {
-        let fromId = resolveNodeId(op.from, nodes);
-        let toId = resolveNodeId(op.to, nodes);
+        let fromId = resolveNodeId(op.from, nodes, fastIdx);
+        let toId = resolveNodeId(op.to, nodes, fastIdx);
         if ((!fromId || !toId) && options.autoCreateMissingNodes) {
           const autoEnsureEndpoint = (rawRef, peerId) => {
             const nd = buildDiagramNode({
@@ -144425,6 +144841,7 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
             nd.x = slot.x;
             nd.y = slot.y;
             nodes.push(nd);
+            indexAddNode(fastIdx, nd);
             addedNodeIds.push(nd.id);
             return nd.id;
           };
@@ -144466,8 +144883,8 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
             recordTombstone(`edge:${op.id}`);
           }
         } else if (op.from && op.to) {
-          const fromId = resolveNodeId(op.from, nodes) ?? op.from;
-          const toId = resolveNodeId(op.to, nodes) ?? op.to;
+          const fromId = resolveNodeId(op.from, nodes, fastIdx) ?? op.from;
+          const toId = resolveNodeId(op.to, nodes, fastIdx) ?? op.to;
           const matched = connectors.filter((c) => c.fromId === fromId && c.toId === toId);
           for (const m of matched) {
             removedEdgeIds.push(m.id);
@@ -144481,26 +144898,28 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
         break;
       }
       case "updateEdge": {
-        let targets;
-        if (op.id) {
-          targets = connectors.filter((c) => c.id === op.id);
-        } else if (op.from && op.to) {
-          const fromId = resolveNodeId(op.from, nodes) ?? op.from;
-          const toId = resolveNodeId(op.to, nodes) ?? op.to;
-          targets = connectors.filter((c) => c.fromId === fromId && c.toId === toId);
-        } else {
+        let matchedCount = 0;
+        const fromId = !op.id && op.from ? resolveNodeId(op.from, nodes, fastIdx) ?? op.from : void 0;
+        const toId = !op.id && op.to ? resolveNodeId(op.to, nodes, fastIdx) ?? op.to : void 0;
+        if (!op.id && (!op.from || !op.to)) {
           throw new Error("updateEdge requires either `id` or both `from` and `to`");
         }
-        if (targets.length === 0) {
+        for (let ci = 0; ci < connectors.length; ci++) {
+          const c = connectors[ci];
+          const hit = op.id ? c.id === op.id : c.fromId === fromId && c.toId === toId;
+          if (hit) {
+            matchedCount++;
+            connectors[ci] = {
+              ...c,
+              ...op.label !== void 0 ? { label: op.label } : {},
+              ...op.dash !== void 0 ? { dash: op.dash } : {},
+              hlc: hlcStr
+            };
+          }
+        }
+        if (matchedCount === 0) {
           throw new Error(`updateEdge: no matching edge for ${op.id ?? `${op.from} -> ${op.to}`}`);
         }
-        const ids = new Set(targets.map((c) => c.id));
-        connectors = connectors.map((c) => ids.has(c.id) ? {
-          ...c,
-          ...op.label !== void 0 ? { label: op.label } : {},
-          ...op.dash !== void 0 ? { dash: op.dash } : {},
-          hlc: hlcStr
-        } : c);
         break;
       }
       case "relayout": {
@@ -144514,6 +144933,7 @@ function applyBoardOpsWithDelta(doc, ops, options = {}) {
           const pin = pinnedCoords.get(n.id);
           return pin ? { ...n, x: pin.x, y: pin.y, pinned: true, hlc: hlcStr } : { ...n, hlc: hlcStr };
         });
+        fastIdx = buildFastNodeIndex(nodes);
         break;
       }
       case "setTheme": {
@@ -155003,6 +155423,25 @@ async function executeTool(name, rawArgs, sandbox) {
       case "naksa_diagram_read": {
         const absPath = sandbox.resolveReadPath(String(args.path));
         const doc = parseNaksaFile(fs5.readFileSync(absPath, "utf8"));
+        if (args.mode === "topology") {
+          return jsonResult({
+            path: sandbox.toRelative(absPath),
+            hlc: doc.meta.hlc ?? null,
+            title: doc.meta.title,
+            theme: doc.meta.theme ?? "light",
+            nodeCount: doc.snapshot.diagramNodes.length,
+            edgeCount: doc.snapshot.connectors.length,
+            nodes: doc.snapshot.diagramNodes.map((n) => ({
+              id: n.id,
+              label: n.label,
+              shape: n.shape,
+              ...n.parentId ? { parentId: n.parentId } : {}
+            })),
+            edges: doc.snapshot.connectors.map(
+              (c) => `${c.fromId ?? "?"} ${c.dash === "dashed" ? "~>" : "->"} ${c.toId ?? "?"}${c.label ? `: ${c.label}` : ""} [${c.id}]`
+            )
+          });
+        }
         const fullSummary = summarizeBoard(doc);
         if (args.mode === "compact") {
           const { mermaid: _omitMermaid, ...compactSummary } = fullSummary;
@@ -155043,8 +155482,8 @@ async function executeTool(name, rawArgs, sandbox) {
           autoCreateMissingNodes
         });
         updated.snapshot = enrichSnapshotWithIcons(updated.snapshot);
-        const initialCheck = scoreDiagramLayout(updated.snapshot);
-        if ((initialCheck.containmentViolations ?? 0) > 0) {
+        const touchedNodeGeometry = delta.addedNodeIds.length > 0 || delta.updatedNodeIds.length > 0;
+        if (touchedNodeGeometry && countContainmentViolations(updated.snapshot) > 0) {
           updated.snapshot = await layoutWithElk(updated.snapshot, {
             interactive: true,
             direction: "LR"
@@ -155061,8 +155500,8 @@ async function executeTool(name, rawArgs, sandbox) {
           });
         }
         if (responseMode === "critique") {
-          const layoutMetrics = scoreDiagramLayout(updated.snapshot);
           const lint = lintArchitecture({ model: updated.model, snapshot: updated.snapshot });
+          const layoutMetrics = lint.layoutScore;
           const afterKeys = new Set(lint.issues.map(lintIssueFingerprint));
           const newIssues = beforeIssueKeys ? lint.issues.filter((iss) => !beforeIssueKeys.has(lintIssueFingerprint(iss))) : lint.issues;
           let resolvedIssueCount = 0;
@@ -155627,22 +156066,7 @@ async function executeTool(name, rawArgs, sandbox) {
         const boardRel = sandbox.toRelative(absPath);
         const doc = parseNaksaFile(fs5.readFileSync(absPath, "utf8"));
         const traces = discoverArchitectureTraces(doc.snapshot, doc.model);
-        const leafNodes = doc.snapshot.diagramNodes.filter(
-          (n) => n.shape !== "frame" && n.shape !== "swimlane"
-        );
-        const spofLeaderboard = leafNodes.map((n) => {
-          const sim = simulateNodeOutage(doc.snapshot, n.id);
-          return {
-            nodeId: n.id,
-            label: n.label,
-            hardFailedCount: sim.hardFailedNodeIds.length,
-            degradedAsyncCount: sim.degradedAsyncNodeIds.length,
-            resilienceScorePct: sim.resilienceScorePct,
-            isSpof: sim.isSpof
-          };
-        }).sort(
-          (a, b) => b.hardFailedCount - a.hardFailedCount || b.degradedAsyncCount - a.degradedAsyncCount
-        );
+        const spofLeaderboard = rankNodeOutages(doc.snapshot);
         const targetKillId = typeof args.failedNodeId === "string" && args.failedNodeId.trim() ? args.failedNodeId.trim() : spofLeaderboard[0]?.nodeId ?? "";
         const outageSimulation = targetKillId ? simulateNodeOutage(doc.snapshot, targetKillId) : null;
         const strata = computeArchitecturalStrata(doc.snapshot);
@@ -155931,7 +156355,7 @@ function createNaksaMcpServer(opts = {}) {
   const server = new Server(
     {
       name: "naksa-mcp",
-      version: "2.2.1"
+      version: "2.3.0"
     },
     {
       capabilities: {
@@ -156109,7 +156533,7 @@ function createNaksaMcpHttpSidecar(opts) {
     try {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       if (req.method === "GET" && url.pathname === "/healthz") {
-        sendJson(res, 200, { ok: true, service: "naksa-mcp-http", version: "2.2.1" });
+        sendJson(res, 200, { ok: true, service: "naksa-mcp-http", version: "2.3.0" });
         return;
       }
       if (req.method !== "POST" || url.pathname !== "/rpc") {
@@ -156271,6 +156695,7 @@ export {
   computeArchitecturalStrata,
   computeCrossingBridges,
   computeSmartSnap,
+  countContainmentViolations,
   createBoard,
   createEmptySnapshot,
   createNaksaMcpHttpSidecar,
@@ -156331,6 +156756,7 @@ export {
   portNormal,
   projectModelToBoard,
   projectSnapshotAtLod,
+  rankNodeOutages,
   receiveHlc,
   renderBoardToInteractiveHtml,
   renderBoardToPng,

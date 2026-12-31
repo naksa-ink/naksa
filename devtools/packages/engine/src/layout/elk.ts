@@ -242,29 +242,36 @@ export async function layoutWithElk(
   const topGroupAdj = new Map<string, Set<string>>();
   const acceptedDirByIdx = new Map<number, { src: string; dst: string } | null>();
 
-  for (const cand of orderedForDag) {
-    const topU = topContainerOf(cand.u);
-    const topV = topContainerOf(cand.v);
-    const createsCycle =
-      canReach(cand.v, cand.u, nodeAdj) ||
-      (topU !== topV && canReach(topV, topU, topGroupAdj));
+  if (orderedForDag.length <= 300) {
+    for (const cand of orderedForDag) {
+      const topU = topContainerOf(cand.u);
+      const topV = topContainerOf(cand.v);
+      const createsCycle =
+        canReach(cand.v, cand.u, nodeAdj) ||
+        (topU !== topV && canReach(topV, topU, topGroupAdj));
 
-    if (!createsCycle) {
-      addAdj(cand.u, cand.v, nodeAdj);
-      if (topU !== topV) addAdj(topU, topV, topGroupAdj);
-      acceptedDirByIdx.set(cand.idx, { src: cand.u, dst: cand.v });
-    } else {
-      // Feedback / callback edge: orient downstream for rank placement if safe, otherwise omit from rank DAG
-      const revCreatesCycle =
-        canReach(cand.u, cand.v, nodeAdj) ||
-        (topU !== topV && canReach(topU, topV, topGroupAdj));
-      if (!revCreatesCycle) {
-        addAdj(cand.v, cand.u, nodeAdj);
-        if (topU !== topV) addAdj(topV, topU, topGroupAdj);
-        acceptedDirByIdx.set(cand.idx, { src: cand.v, dst: cand.u });
+      if (!createsCycle) {
+        addAdj(cand.u, cand.v, nodeAdj);
+        if (topU !== topV) addAdj(topU, topV, topGroupAdj);
+        acceptedDirByIdx.set(cand.idx, { src: cand.u, dst: cand.v });
       } else {
-        acceptedDirByIdx.set(cand.idx, null);
+        // Feedback / callback edge: orient downstream for rank placement if safe, otherwise omit from rank DAG
+        const revCreatesCycle =
+          canReach(cand.u, cand.v, nodeAdj) ||
+          (topU !== topV && canReach(topU, topV, topGroupAdj));
+        if (!revCreatesCycle) {
+          addAdj(cand.v, cand.u, nodeAdj);
+          if (topU !== topV) addAdj(topV, topU, topGroupAdj);
+          acceptedDirByIdx.set(cand.idx, { src: cand.v, dst: cand.u });
+        } else {
+          acceptedDirByIdx.set(cand.idx, null);
+        }
       }
+    }
+  } else {
+    // O(E) declaration-order orientation for large graphs (>300 edges); ELK's built-in GREEDY cycle breaker handles remaining cycles
+    for (const cand of orderedForDag) {
+      acceptedDirByIdx.set(cand.idx, { src: cand.u, dst: cand.v });
     }
   }
 
@@ -321,7 +328,16 @@ export async function layoutWithElk(
             'elk.layered.cycleBreaking.strategy': 'INTERACTIVE',
           }
         : {
-            'elk.layered.thoroughness': connectors.length >= 30 ? '120' : '64',
+            'elk.layered.thoroughness':
+              connectors.length > 900
+                ? '4'
+                : connectors.length > 350
+                  ? '10'
+                  : connectors.length > 140
+                    ? '28'
+                    : connectors.length >= 30
+                      ? '120'
+                      : '64',
             'elk.layered.crossingMinimization.greedySwitch.type': 'TWO_SIDED',
             'elk.layered.cycleBreaking.strategy': 'GREEDY',
             'elk.layered.layering.strategy': layeringStrategy,

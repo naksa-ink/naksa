@@ -1,4 +1,4 @@
-# naksa-mcp (v2.2.1)
+# naksa-mcp (v2.3.0)
 
 Local-first Model Context Protocol (MCP) server and programmatic diagram engine for **Naksa** (`@naksa/engine`, `@naksa/codecs`, `@naksa/ingest`, `@naksa/icons`, and `@naksa/pdf-local` bundled).
 

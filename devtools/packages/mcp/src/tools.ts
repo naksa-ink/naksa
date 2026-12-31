@@ -6,6 +6,7 @@ import {
   applyBoardOpsWithDelta,
   boardToMermaid,
   computeArchitecturalStrata,
+  countContainmentViolations,
   createBoard,
   discoverArchitectureTraces,
   foldCrossCuttingBackplane,
@@ -16,6 +17,7 @@ import {
   parseBoardPatchToOps,
   parseNaksaFile,
   projectSnapshotAtLod,
+  rankNodeOutages,
   renderBoardToInteractiveHtml,
   renderBoardToPng,
   renderBoardToSvg,
@@ -1134,6 +1136,25 @@ export async function executeTool(
       case 'naksa_diagram_read': {
         const absPath = sandbox.resolveReadPath(String(args.path));
         const doc = parseNaksaFile(fs.readFileSync(absPath, 'utf8'));
+        if (args.mode === 'topology') {
+          return jsonResult({
+            path: sandbox.toRelative(absPath),
+            hlc: doc.meta.hlc ?? null,
+            title: doc.meta.title,
+            theme: doc.meta.theme ?? 'light',
+            nodeCount: doc.snapshot.diagramNodes.length,
+            edgeCount: doc.snapshot.connectors.length,
+            nodes: doc.snapshot.diagramNodes.map((n) => ({
+              id: n.id,
+              label: n.label,
+              shape: n.shape,
+              ...(n.parentId ? { parentId: n.parentId } : {}),
+            })),
+            edges: doc.snapshot.connectors.map((c) =>
+              `${c.fromId ?? '?'} ${c.dash === 'dashed' ? '~>' : '->'} ${c.toId ?? '?'}${c.label ? `: ${c.label}` : ''} [${c.id}]`,
+            ),
+          });
+        }
         const fullSummary = summarizeBoard(doc);
         if (args.mode === 'compact') {
           const { mermaid: _omitMermaid, ...compactSummary } = fullSummary;
@@ -1190,9 +1211,9 @@ export async function executeTool(
         });
         updated.snapshot = enrichSnapshotWithIcons(updated.snapshot);
 
-        // Automatic Semi-Interactive ELK handoff if incremental insertion saturated a parent container frame
-        const initialCheck = scoreDiagramLayout(updated.snapshot);
-        if ((initialCheck.containmentViolations ?? 0) > 0) {
+        // Automatic Semi-Interactive ELK handoff ONLY if incremental node mutation saturated a parent container frame (O(N) check, <0.1ms)
+        const touchedNodeGeometry = delta.addedNodeIds.length > 0 || delta.updatedNodeIds.length > 0;
+        if (touchedNodeGeometry && countContainmentViolations(updated.snapshot) > 0) {
           updated.snapshot = await layoutWithElk(updated.snapshot, {
             interactive: true,
             direction: 'LR',
@@ -1212,8 +1233,8 @@ export async function executeTool(
         }
 
         if (responseMode === 'critique') {
-          const layoutMetrics = scoreDiagramLayout(updated.snapshot);
           const lint = lintArchitecture({ model: updated.model, snapshot: updated.snapshot });
+          const layoutMetrics = lint.layoutScore;
           const afterKeys = new Set(lint.issues.map(lintIssueFingerprint));
           const newIssues = beforeIssueKeys
             ? lint.issues.filter((iss) => !beforeIssueKeys.has(lintIssueFingerprint(iss)))
@@ -1916,26 +1937,7 @@ export async function executeTool(
         const boardRel = sandbox.toRelative(absPath);
         const doc = parseNaksaFile(fs.readFileSync(absPath, 'utf8'));
         const traces = discoverArchitectureTraces(doc.snapshot, doc.model);
-        const leafNodes = doc.snapshot.diagramNodes.filter(
-          (n) => n.shape !== 'frame' && n.shape !== 'swimlane',
-        );
-        const spofLeaderboard = leafNodes
-          .map((n) => {
-            const sim = simulateNodeOutage(doc.snapshot, n.id);
-            return {
-              nodeId: n.id,
-              label: n.label,
-              hardFailedCount: sim.hardFailedNodeIds.length,
-              degradedAsyncCount: sim.degradedAsyncNodeIds.length,
-              resilienceScorePct: sim.resilienceScorePct,
-              isSpof: sim.isSpof,
-            };
-          })
-          .sort(
-            (a, b) =>
-              b.hardFailedCount - a.hardFailedCount ||
-              b.degradedAsyncCount - a.degradedAsyncCount,
-          );
+        const spofLeaderboard = rankNodeOutages(doc.snapshot);
 
         const targetKillId =
           typeof args.failedNodeId === 'string' && args.failedNodeId.trim()

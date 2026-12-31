@@ -86,18 +86,26 @@ export function renderBoardToInteractiveHtml(
 
   // Pre-render L1 Macro and L2 2D SVGs (Studio Light & Pro Dark)
   const l1Snap = projectSnapshotAtLod(snapshot, { level: 'L1' });
-  const svgL1 = stripXmlHeader(
-    renderBoardToSvg(l1Snap, { theme: 'light', padding: 36, busBundling: false }),
-  );
+  const l1IdenticalOnLargeBoard =
+    nodes.length + connectors.length > 320 &&
+    l1Snap.diagramNodes.length === nodes.length &&
+    l1Snap.connectors.length === connectors.length;
   const svgL2 = stripXmlHeader(
     renderBoardToSvg(snapshot, { theme: 'light', padding: 38, busBundling: true }),
   );
-  const svgL1Dark = stripXmlHeader(
-    renderBoardToSvg(l1Snap, { theme: 'dark', padding: 36, busBundling: false }),
-  );
+  const svgL1 = l1IdenticalOnLargeBoard
+    ? svgL2
+    : stripXmlHeader(
+        renderBoardToSvg(l1Snap, { theme: 'light', padding: 36, busBundling: false }),
+      );
   const svgL2Dark = stripXmlHeader(
     renderBoardToSvg(snapshot, { theme: 'dark', padding: 38, busBundling: true }),
   );
+  const svgL1Dark = l1IdenticalOnLargeBoard
+    ? svgL2Dark
+    : stripXmlHeader(
+        renderBoardToSvg(l1Snap, { theme: 'dark', padding: 36, busBundling: false }),
+      );
 
   const strata = computeArchitecturalStrata(snapshot);
   const citadel = buildCitadelWorld(snapshot, strata);
@@ -134,7 +142,9 @@ export function renderBoardToInteractiveHtml(
     citadel,
     nodeMeta,
     edgeMeta,
-  }).replace(/<\//g, '<\\/');
+  })
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e');
 
   return `<!DOCTYPE html>
 <html lang="en" data-theme="${theme}">

@@ -98,7 +98,7 @@ export function createNaksaMcpHttpSidecar(opts: HttpSidecarOptions): http.Server
     try {
       const url = new URL(req.url ?? '/', 'http://127.0.0.1');
       if (req.method === 'GET' && url.pathname === '/healthz') {
-        sendJson(res, 200, { ok: true, service: 'naksa-mcp-http', version: '2.2.1' });
+        sendJson(res, 200, { ok: true, service: 'naksa-mcp-http', version: '2.3.0' });
         return;
       }
 
