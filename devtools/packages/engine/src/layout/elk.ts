@@ -297,10 +297,24 @@ export async function layoutWithElk(
       srcId: dir.src,
       dstId: dir.dst,
     });
+    const cleanLbl = (origConn.label ?? '').trim();
+    const elkLabels = cleanLbl
+      ? [
+          {
+            text: cleanLbl,
+            width: Math.min(184, Math.max(48, Math.round(cleanLbl.length * 7.0 + 28))),
+            height: 24,
+            layoutOptions: {
+              'elk.edgeLabels.placement': 'CENTER',
+            },
+          },
+        ]
+      : undefined;
     elkEdges.push({
       id: elkEdgeId,
       sources: [dir.src],
       targets: [dir.dst],
+      ...(elkLabels ? { labels: elkLabels } : {}),
       layoutOptions: isCrossCuttingTelemOrFlag
         ? {
             'elk.layered.priority.direction': '1',
@@ -350,7 +364,8 @@ export async function layoutWithElk(
       'elk.spacing.nodeNode': String(gapCross),
       'elk.spacing.edgeNode': '18',
       'elk.spacing.edgeEdge': '12',
-      'elk.spacing.edgeLabel': '8',
+      'elk.spacing.edgeLabel': '10',
+      'elk.edgeLabels.inline': 'true',
       'elk.layered.spacing.nodeNodeBetweenLayers': String(effectiveGapPrimary),
       'elk.layered.spacing.edgeNodeBetweenLayers': '20',
       'elk.layered.spacing.edgeEdgeBetweenLayers': '12',

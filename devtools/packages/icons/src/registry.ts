@@ -837,10 +837,19 @@ export const ICON_REGISTRY: readonly IconDef[] = [
   },
   {
     id: 'stripe',
-    label: 'Stripe / Payments',
+    label: 'Stripe',
     category: 'generic',
     color: '#635BFF',
-    keywords: ['stripe', 'payments', 'billing', 'checkout', 'payment gateway', 'paypal', 'visa', 'mastercard', 'fednow', 'sepa', 'upi', 'iso-8583', 'settlement', 'clearing', 'fx'],
+    keywords: ['stripe', 'stripe api', 'stripe checkout'],
+    svgInner:
+      '<rect x="3" y="5.5" width="18" height="13" rx="2.2" /><path d="M3 10h18M7 14.5h4M15 14.5h2" />',
+  },
+  {
+    id: 'payments',
+    label: 'Payments / Checkout',
+    category: 'generic',
+    color: '#0D9488',
+    keywords: ['payments', 'payment gateway', 'checkout', 'paypal', 'visa', 'mastercard', 'fednow', 'sepa', 'upi', 'iso-8583', 'settlement', 'clearing', 'fx'],
     svgInner:
       '<rect x="3" y="5.5" width="18" height="13" rx="2.2" /><path d="M3 10h18M7 14.5h4M15 14.5h2" />',
   },

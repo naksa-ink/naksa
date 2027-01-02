@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildExportSvgString,
+  computeArchitecturalStrata,
   lintArchitecture,
+  optimizeLayout,
   resolveEdgeLabelPosition,
   routeAllConnectors,
 } from '../src/index.js';
@@ -156,5 +158,65 @@ describe('HCI Render & Routing Quality Regressions', () => {
     const intIssue = res.issues.find((i) => i.id === 'STRIDE_UNENCRYPTED_EXTERNAL' && i.edgeIds?.includes('e_int'));
     expect(extIssue?.severity).toBe('error');
     expect(intIssue?.severity).toBe('info');
+  });
+
+  it('reserves inter-node ELK spacing for labeled edges (OrderCreated / Consume) without overlapping target nodes', async () => {
+    const nodes: DiagramNode[] = [
+      { id: 'order_svc', kind: 'diagram_node', shape: 'c4_container', label: 'Order Service', x: 0, y: 0, w: 180, h: 72 },
+      { id: 'kafka', kind: 'diagram_node', shape: 'sw_queue', label: 'Kafka Events', x: 0, y: 0, w: 180, h: 72 },
+      { id: 'billing', kind: 'diagram_node', shape: 'c4_container', label: 'Billing Worker', x: 0, y: 0, w: 180, h: 72 },
+    ];
+    const connectors: Connector[] = [
+      {
+        id: 'e1',
+        kind: 'connector',
+        fromId: 'order_svc',
+        toId: 'kafka',
+        label: 'OrderCreated',
+        routing: 'ortho',
+        dash: 'solid',
+        width: 1.75,
+        startMarker: 'none',
+        endMarker: 'arrow',
+      },
+      {
+        id: 'e2',
+        kind: 'connector',
+        fromId: 'kafka',
+        toId: 'billing',
+        label: 'Consume',
+        routing: 'ortho',
+        dash: 'solid',
+        width: 1.75,
+        startMarker: 'none',
+        endMarker: 'arrow',
+      },
+    ];
+    const opt = await optimizeLayout(
+      { diagramNodes: nodes, connectors, strokes: [], stickies: [], boxes: [], mediaItems: [] },
+      { direction: 'LR', algorithm: 'elk' },
+    );
+    const byId = new Map(opt.snapshot.diagramNodes.map((n) => [n.id, n]));
+    const gap1 = byId.get('kafka')!.x - (byId.get('order_svc')!.x + byId.get('order_svc')!.w);
+    const gap2 = byId.get('billing')!.x - (byId.get('kafka')!.x + byId.get('kafka')!.w);
+    // ELK must widen gap beyond the OrderCreated (~112px) and Consume (~77px) label pills
+    expect(gap1).toBeGreaterThanOrEqual(110);
+    expect(gap2).toBeGreaterThanOrEqual(85);
+    expect(opt.score.labelOverlaps).toBe(0);
+  });
+
+  it('uses domain-neutral architecture plane names (no hardcoded PCI / fintech copy)', () => {
+    const planes = computeArchitecturalStrata({
+      diagramNodes: [
+        { id: 'api', kind: 'diagram_node', shape: 'c4_container', label: 'Order Service', x: 0, y: 0, w: 180, h: 72 },
+      ],
+      connectors: [],
+      strokes: [],
+      stickies: [],
+      boxes: [],
+      mediaItems: [],
+    });
+    const combined = planes.map((p) => `${p.name} ${p.subtitle}`).join(' ');
+    expect(combined).not.toMatch(/\bPCI\b|Risk ML|Zero-Trust/i);
   });
 });

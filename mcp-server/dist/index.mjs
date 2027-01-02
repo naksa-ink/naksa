@@ -137129,10 +137129,22 @@ async function layoutWithElk(snapshot, options = {}) {
       srcId: dir.src,
       dstId: dir.dst
     });
+    const cleanLbl = (origConn.label ?? "").trim();
+    const elkLabels = cleanLbl ? [
+      {
+        text: cleanLbl,
+        width: Math.min(184, Math.max(48, Math.round(cleanLbl.length * 7 + 28))),
+        height: 24,
+        layoutOptions: {
+          "elk.edgeLabels.placement": "CENTER"
+        }
+      }
+    ] : void 0;
     elkEdges.push({
       id: elkEdgeId,
       sources: [dir.src],
       targets: [dir.dst],
+      ...elkLabels ? { labels: elkLabels } : {},
       layoutOptions: isCrossCuttingTelemOrFlag ? {
         "elk.layered.priority.direction": "1",
         "elk.layered.priority.shortness": "1"
@@ -137165,7 +137177,8 @@ async function layoutWithElk(snapshot, options = {}) {
       "elk.spacing.nodeNode": String(gapCross),
       "elk.spacing.edgeNode": "18",
       "elk.spacing.edgeEdge": "12",
-      "elk.spacing.edgeLabel": "8",
+      "elk.spacing.edgeLabel": "10",
+      "elk.edgeLabels.inline": "true",
       "elk.layered.spacing.nodeNodeBetweenLayers": String(effectiveGapPrimary),
       "elk.layered.spacing.edgeNodeBetweenLayers": "20",
       "elk.layered.spacing.edgeEdgeBetweenLayers": "12",
@@ -141105,29 +141118,29 @@ function computeArchitecturalStrata(snapshot) {
   return [
     {
       id: 0,
-      name: "Plane 01 \xB7 Ingress, Edge & Zero-Trust Identity",
-      subtitle: "Clients, WAF, API Gateway & OAuth2/OIDC Perimeter",
+      name: "Plane 01 \xB7 Ingress & Edge",
+      subtitle: "Clients, Gateways, Load Balancers & Auth",
       accent: "#6366F1",
       nodeIds: buckets[0]
     },
     {
       id: 1,
-      name: "Plane 02 \xB7 Core Domain & PCI Compute Mesh",
-      subtitle: "Synchronous Business Logic, Saga Orchestration & Risk ML",
+      name: "Plane 02 \xB7 Core Services & Compute",
+      subtitle: "Synchronous APIs, Application Logic & Orchestration",
       accent: "#2563EB",
       nodeIds: buckets[1]
     },
     {
       id: 2,
-      name: "Plane 03 \xB7 Async Event Spine & Consumers",
-      subtitle: "Kafka Event Streaming, Background Workers & DLQ Backpressure",
+      name: "Plane 03 \xB7 Async Messaging & Workers",
+      subtitle: "Event Brokers, Queues & Background Consumers",
       accent: "#8B5CF6",
       nodeIds: buckets[2]
     },
     {
       id: 3,
-      name: "Plane 04 \xB7 Stateful Storage & Telemetry Substrate",
-      subtitle: "ACID Databases, Read Replicas, OLAP & OpenTelemetry",
+      name: "Plane 04 \xB7 Storage & Observability",
+      subtitle: "Databases, Caches, Object Stores & Telemetry",
       accent: "#10B981",
       nodeIds: buckets[3]
     }
@@ -146389,10 +146402,18 @@ var ICON_REGISTRY = [
   },
   {
     id: "stripe",
-    label: "Stripe / Payments",
+    label: "Stripe",
     category: "generic",
     color: "#635BFF",
-    keywords: ["stripe", "payments", "billing", "checkout", "payment gateway", "paypal", "visa", "mastercard", "fednow", "sepa", "upi", "iso-8583", "settlement", "clearing", "fx"],
+    keywords: ["stripe", "stripe api", "stripe checkout"],
+    svgInner: '<rect x="3" y="5.5" width="18" height="13" rx="2.2" /><path d="M3 10h18M7 14.5h4M15 14.5h2" />'
+  },
+  {
+    id: "payments",
+    label: "Payments / Checkout",
+    category: "generic",
+    color: "#0D9488",
+    keywords: ["payments", "payment gateway", "checkout", "paypal", "visa", "mastercard", "fednow", "sepa", "upi", "iso-8583", "settlement", "clearing", "fx"],
     svgInner: '<rect x="3" y="5.5" width="18" height="13" rx="2.2" /><path d="M3 10h18M7 14.5h4M15 14.5h2" />'
   },
   {
@@ -156440,7 +156461,7 @@ function createNaksaMcpServer(opts = {}) {
   const server = new Server(
     {
       name: "naksa-mcp",
-      version: "2.3.1"
+      version: "2.3.2"
     },
     {
       capabilities: {
@@ -156618,7 +156639,7 @@ function createNaksaMcpHttpSidecar(opts) {
     try {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       if (req.method === "GET" && url.pathname === "/healthz") {
-        sendJson(res, 200, { ok: true, service: "naksa-mcp-http", version: "2.3.1" });
+        sendJson(res, 200, { ok: true, service: "naksa-mcp-http", version: "2.3.2" });
         return;
       }
       if (req.method !== "POST" || url.pathname !== "/rpc") {
