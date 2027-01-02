@@ -2,7 +2,7 @@
   "name": "naksa-canvas",
   "displayName": "Naksa — Local Diagrams, Mermaid Boards & PDF Studio",
   "description": "100% local-first, offline-capable diagram boards (.naksa), Mermaid conversion, SVG/PNG/PDF exports, local PDF tools, and built-in MCP server for VS Code, Cursor, Antigravity, and Windsurf. Zero sign-in required for local work.",
-  "version": "2.1.1",
+  "version": "2.3.1",
   "publisher": "Naksa",
   "icon": "icons/icon-128.png",
   "homepage": "https://naksa.ink",
