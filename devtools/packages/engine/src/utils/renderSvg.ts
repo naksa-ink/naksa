@@ -153,18 +153,20 @@ export function resolveEdgeLabelPosition(
     }
   }
 
-  // 3. Deterministic expanding spiral fallback around primary anchor
-  for (let ring = 2; ring <= 12; ring++) {
-    const r = stepY * ring * 0.85;
+  // 3. Tightly leashed spiral fallback around primary anchor (max 2 rings / ~48px)
+  // so edge labels stay visually bound to their wire instead of floating outside frames.
+  const maxLeash = Math.max(44, stepY * 1.9);
+  for (let ring = 2; ring <= 3; ring++) {
+    const r = Math.min(maxLeash, stepY * ring * 0.72);
     const ringOffsets: Array<[number, number]> = [
       [0, -r],
       [0, r],
       [-r, 0],
       [r, 0],
-      [r * 0.75, -r * 0.75],
-      [-r * 0.75, -r * 0.75],
-      [r * 0.75, r * 0.75],
-      [-r * 0.75, r * 0.75],
+      [r * 0.72, -r * 0.72],
+      [-r * 0.72, -r * 0.72],
+      [r * 0.72, r * 0.72],
+      [-r * 0.72, r * 0.72],
     ];
     for (const [ox, oy] of ringOffsets) {
       const cx = Math.round((anchor.x + ox) * 10) / 10;
@@ -176,6 +178,7 @@ export function resolveEdgeLabelPosition(
     }
   }
 
+  // Last resort: stay directly anchored on the wire midpoint (avoiding detached floating pills)
   const fallback = { x: Math.round(anchor.x * 10) / 10, y: Math.round(anchor.y * 10) / 10 };
   placed.push(makeBox(fallback.x, fallback.y));
   return fallback;
@@ -578,21 +581,40 @@ export function buildExportSvgString(
       const cleanLabel = effectiveEdgeLabel.trim();
       const singleW = Math.round(cleanLabel.length * 6.9 + 18);
       const singleH = 21;
-      const wireCands: LabelAnchorCandidate[] =
+      const rawWireCands: LabelAnchorCandidate[] =
         geom.labelCandidates && geom.labelCandidates.length > 0
           ? geom.labelCandidates
           : [{ point: geom.labelPoint, segStart: geom.start, segEnd: geom.end }];
+      // Keep ERD / crow's-foot edge pills clear of cardinality markers at short connector endpoints
+      const hasErdMarkers =
+        (c.startMarker && /crow|one|many/i.test(c.startMarker)) ||
+        (c.endMarker && /crow|one|many/i.test(c.endMarker));
+      const wireCands = hasErdMarkers
+        ? rawWireCands.filter(
+            (cand) =>
+              Math.hypot(cand.point.x - geom.start.x, cand.point.y - geom.start.y) >= 22 &&
+              Math.hypot(cand.point.x - geom.end.x, cand.point.y - geom.end.y) >= 22,
+          )
+        : rawWireCands;
+      const effectiveWireCands = wireCands.length > 0 ? wireCands : rawWireCands;
 
       const allStrictObstacles: LabelBox[] = [
         ...placedLabelPills,
         ...strictNodeObstacles.map((o) => o.box),
       ];
 
+      // On very short ERD connectors where the pill would cover crow's-foot markers, prefer
+      // placing the pill cleanly just above the connector line instead of right over the markers.
+      const totalSpan = Math.hypot(geom.end.x - geom.start.x, geom.end.y - geom.start.y);
+      const isTightErdSpan = Boolean(hasErdMarkers && totalSpan < singleW + 34);
+
       // Tier 1: Single-line pill directly ON the wire with full strict clearance
       let chosenLines = [cleanLabel];
       let chosenW = singleW;
       let chosenH = singleH;
-      let chosenPos = tryPlaceOnWireOnly(wireCands, singleW, singleH, allStrictObstacles);
+      let chosenPos = isTightErdSpan
+        ? null
+        : tryPlaceOnWireOnly(effectiveWireCands, singleW, singleH, allStrictObstacles);
 
       // Tier 2: Compact 2-line wrapped pill directly ON the wire when label has 2+ words (>10 chars)
       const wrappedTwo =
@@ -603,8 +625,8 @@ export function buildExportSvgString(
       const twoW = Math.round(twoLineMaxChars * 6.6 + 16);
       const twoH = 31;
 
-      if (!chosenPos && wrappedTwo.length > 1) {
-        const twoPosStrict = tryPlaceOnWireOnly(wireCands, twoW, twoH, allStrictObstacles);
+      if (!chosenPos && !isTightErdSpan && wrappedTwo.length > 1) {
+        const twoPosStrict = tryPlaceOnWireOnly(effectiveWireCands, twoW, twoH, allStrictObstacles);
         if (twoPosStrict) {
           chosenLines = wrappedTwo;
           chosenW = twoW;
@@ -615,7 +637,7 @@ export function buildExportSvgString(
 
       // Tier 3: Allow slight margin overlap on the edge's OWN source/target border padding (never text/icons
       // and never other nodes or labels!) so tight adjacent-node arrows keep their label pinned on the wire!
-      if (!chosenPos) {
+      if (!chosenPos && !isTightErdSpan) {
         const relaxedOwnEndpointObstacles: LabelBox[] = [
           ...placedLabelPills,
           ...strictNodeObstacles.map((o) =>
@@ -623,7 +645,7 @@ export function buildExportSvgString(
           ),
         ];
         if (wrappedTwo.length > 1) {
-          const twoPosRelaxed = tryPlaceOnWireOnly(wireCands, twoW, twoH, relaxedOwnEndpointObstacles);
+          const twoPosRelaxed = tryPlaceOnWireOnly(effectiveWireCands, twoW, twoH, relaxedOwnEndpointObstacles);
           if (twoPosRelaxed) {
             chosenLines = wrappedTwo;
             chosenW = twoW;
@@ -632,7 +654,7 @@ export function buildExportSvgString(
           }
         }
         if (!chosenPos) {
-          const onePosRelaxed = tryPlaceOnWireOnly(wireCands, singleW, singleH, relaxedOwnEndpointObstacles);
+          const onePosRelaxed = tryPlaceOnWireOnly(effectiveWireCands, singleW, singleH, relaxedOwnEndpointObstacles);
           if (onePosRelaxed) {
             chosenPos = onePosRelaxed;
           }
@@ -793,8 +815,18 @@ export function buildExportSvgString(
       parts.push(
         `<text x="${n.w / 2}" y="20" text-anchor="middle" font-family="${fontFamily}" font-size="13" font-weight="600" fill="${colors.text}">${escapeXml(n.label)}</text>`,
       );
+      const maxVisibleRows = Math.max(1, Math.min(n.fields.length, Math.floor((n.h - 34) / 21)));
+      const hasOverflow = n.fields.length > maxVisibleRows;
+      const visibleFields = hasOverflow ? n.fields.slice(0, Math.max(1, maxVisibleRows - 1)) : n.fields;
       let rowY = 46;
-      for (const f of n.fields.slice(0, 12)) {
+      for (let fi = 0; fi < visibleFields.length; fi++) {
+        const f = visibleFields[fi];
+        if (fi > 0) {
+          const sepY = rowY - 14.5;
+          parts.push(
+            `<line x1="1" y1="${sepY}" x2="${n.w - 1}" y2="${sepY}" stroke="${colors.stroke}" stroke-width="0.75" stroke-opacity="0.32"/>`,
+          );
+        }
         const badge = (f.key || '').trim().toUpperCase();
         if (badge) {
           parts.push(
@@ -808,6 +840,16 @@ export function buildExportSvgString(
           `<text x="${n.w - 12}" y="${rowY}" text-anchor="end" font-family="${fontFamily}" font-size="10.5" fill="${colors.mutedText}">${escapeXml(f.type)}</text>`,
         );
         rowY += 21;
+      }
+      if (hasOverflow) {
+        const sepY = rowY - 14.5;
+        parts.push(
+          `<line x1="1" y1="${sepY}" x2="${n.w - 1}" y2="${sepY}" stroke="${colors.stroke}" stroke-width="0.75" stroke-opacity="0.32"/>`,
+        );
+        const remaining = n.fields.length - visibleFields.length;
+        parts.push(
+          `<text x="${n.w / 2}" y="${rowY}" text-anchor="middle" font-family="${fontFamily}" font-size="10" font-style="italic" fill="${colors.mutedText}">+${remaining} more column${remaining === 1 ? '' : 's'}</text>`,
+        );
       }
     } else if (
       n.shape === 'uml_class' &&

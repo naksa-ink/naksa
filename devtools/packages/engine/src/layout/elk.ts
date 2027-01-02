@@ -407,6 +407,36 @@ export async function layoutWithElk(
   };
   walk(laidOut, 0, 0);
 
+  // Tighten excess dead bottom/right whitespace that ELK's INCLUDE_CHILDREN layered solver
+  // occasionally adds to parallel leaf containers (bottom-up so nested containers stay valid).
+  const tightenContainer = (id: string) => {
+    const kids = childrenMap.get(id);
+    if (!kids || kids.length === 0) return;
+    for (const kid of kids) tightenContainer(kid);
+    const box = absBoxes.get(id);
+    if (!box) return;
+    let maxChildRight = -Infinity;
+    let maxChildBottom = -Infinity;
+    for (const kid of kids) {
+      const kb = absBoxes.get(kid);
+      if (!kb) continue;
+      maxChildRight = Math.max(maxChildRight, kb.x + kb.w);
+      maxChildBottom = Math.max(maxChildBottom, kb.y + kb.h);
+    }
+    if (!Number.isFinite(maxChildRight) || !Number.isFinite(maxChildBottom)) return;
+    const nd = nodeMap.get(id);
+    const minHeaderW = Math.max(200, Math.round((nd?.label.length ?? 12) * 8.2 + 72));
+    const desiredW = Math.max(minHeaderW, Math.round(maxChildRight - box.x + pad.right));
+    const desiredH = Math.max(116, Math.round(maxChildBottom - box.y + pad.bottom));
+    if (box.h - desiredH > 24) {
+      box.h = desiredH;
+    }
+    if (box.w - desiredW > 48) {
+      box.w = desiredW;
+    }
+  };
+  for (const rid of rootIds) tightenContainer(rid);
+
   const distPointToBoxBorder = (p: Point, b: Rect): number => {
     const clampedX = Math.max(b.x, Math.min(b.x + b.w, p.x));
     const clampedY = Math.min(b.y + b.h, Math.max(b.y, p.y));

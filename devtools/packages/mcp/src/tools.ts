@@ -245,17 +245,23 @@ function enrichSnapshotWithIcons(snapshot: BoardSnapshot): BoardSnapshot {
     const icon =
       (node.iconKey ? getIconById(node.iconKey) ?? null : null) ??
       resolveIconForTech(query);
+    const labelNeedW = Math.round(Math.min(node.label.length, 26) * 7.4 + 68);
+    const subNeedW = node.subtitle ? Math.round(Math.min(node.subtitle.length, 32) * 6.3 + 74) : 0;
+    const minFittedWidth = Math.min(276, Math.max(node.w, labelNeedW, subNeedW));
     if (!icon) {
       const semantic =
         !node.color || node.color === 'neutral'
           ? inferSemanticColorForNode(node.label, node.subtitle, node.shape)
           : undefined;
-      return semantic ? { ...node, color: semantic } : node;
+      return {
+        ...node,
+        w: minFittedWidth,
+        ...(semantic ? { color: semantic } : {}),
+      };
     }
-    const minIconWidth = Math.min(256, Math.max(node.w, Math.round(Math.min(node.label.length, 24) * 7.4 + 68)));
     return {
       ...node,
-      w: minIconWidth,
+      w: minFittedWidth,
       iconKey: icon.id,
       iconSvg: icon.svgInner,
       ...(!node.color || node.color === 'neutral' ? { color: icon.color } : {}),

@@ -308,16 +308,24 @@ export function lintArchitecture(input: LintArchitectureInput): LintResult {
         });
       }
 
-      const crossesBoundary = srcIsExternal || src.parentId !== dst.parentId;
-      if (crossesBoundary && isUnencryptedHttp(c.label)) {
+      const dstIsExternal =
+        dst.shape === 'c4_person' ||
+        (dst.shape === 'sw_cloud' && dst.strokeStyle === 'dashed');
+      const crossesExternalBoundary = srcIsExternal || dstIsExternal;
+      const crossesInternalBoundary = !crossesExternalBoundary && src.parentId !== dst.parentId;
+      if ((crossesExternalBoundary || crossesInternalBoundary) && isUnencryptedHttp(c.label)) {
         issues.push({
           id: 'STRIDE_UNENCRYPTED_EXTERNAL',
-          severity: 'error',
+          severity: crossesExternalBoundary ? 'error' : 'info',
           category: 'security',
-          message: `STRIDE (Information Disclosure): Unencrypted HTTP detected on link "${src.label}" → "${dst.label}" (${c.label}).`,
+          message: crossesExternalBoundary
+            ? `STRIDE (Information Disclosure): Unencrypted HTTP detected on external link "${src.label}" → "${dst.label}" (${c.label}).`
+            : `STRIDE (Defense in Depth): Plaintext HTTP on internal boundary link "${src.label}" → "${dst.label}" (${c.label}). Consider mTLS if crossing untrusted networks.`,
           nodeIds: [src.id, dst.id],
           edgeIds: [c.id],
-          suggestion: 'Upgrade transport to HTTPS / TLS 1.3 or mTLS.',
+          suggestion: crossesExternalBoundary
+            ? 'Upgrade transport to HTTPS / TLS 1.3 or mTLS.'
+            : 'Verify this link runs on a private/isolated bridge network, or enable mTLS.',
         });
       }
     }

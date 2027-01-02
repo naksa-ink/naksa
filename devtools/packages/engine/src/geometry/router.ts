@@ -28,6 +28,7 @@ export interface RoutedConnector {
 export interface PrecomputedObstacleEntry {
   id: string;
   rect: Rect;
+  isHeader?: boolean;
 }
 
 export interface ConnectorPortOverride {
@@ -981,10 +982,12 @@ export function routeConnector(
     svgPath = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
   } else {
     const obstacles: Rect[] = [];
+    const nodeObstacles: Rect[] = [];
     if (override?.precomputedObstacles) {
       for (const entry of override.precomputedObstacles) {
         if (entry.id === conn.fromId || entry.id === conn.toId) continue;
         obstacles.push(entry.rect);
+        if (!entry.isHeader) nodeObstacles.push(entry.rect);
       }
     } else {
       const pIds = ensureParentIds();
@@ -998,10 +1001,14 @@ export function routeConnector(
           obstacles.push({ x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 });
           continue;
         }
-        obstacles.push({ x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 });
+        const rect = { x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 };
+        obstacles.push(rect);
+        nodeObstacles.push(rect);
       }
     }
-    // Use simultaneous solver-computed multi-rank orthogonal waypoints when valid & obstacle-free
+    // Use simultaneous solver-computed multi-rank orthogonal waypoints when valid & node-obstacle-free.
+    // Note: boundary frame header pills render ABOVE edges with an opaque pill background, so a clean
+    // solver-computed wire must NOT be discarded into a hairpin A* detour merely for crossing a header pill.
     const hasValidWaypoints =
       !conn.orthoOffset &&
       Array.isArray(conn.waypoints) &&
@@ -1010,7 +1017,7 @@ export function routeConnector(
       Boolean(base.dst) &&
       isPointNearNodeBorder(conn.waypoints[0], base.src!) &&
       isPointNearNodeBorder(conn.waypoints[conn.waypoints.length - 1], base.dst!) &&
-      !polylineHitsObstacles(conn.waypoints, obstacles);
+      !polylineHitsObstacles(conn.waypoints, nodeObstacles);
 
     if (hasValidWaypoints) {
       points = simplifyOrthogonal(conn.waypoints!);
@@ -1031,6 +1038,34 @@ export function routeConnector(
         conn.fromId,
         conn.toId,
       );
+      // Hairpin detour guard: if avoiding a frame header pill forced A* into an extreme U-turn
+      // (>2.4x Manhattan distance + 100px), re-route against real node obstacles only.
+      const manhattan = Math.abs(end.x - start.x) + Math.abs(end.y - start.y);
+      let routedLen = 0;
+      for (let pi = 0; pi < points.length - 1; pi++) {
+        routedLen += Math.hypot(points[pi + 1].x - points[pi].x, points[pi + 1].y - points[pi].y);
+      }
+      if (routedLen > manhattan * 2.4 + 100 && nodeObstacles.length < obstacles.length) {
+        const directNodeOnly = routeObstacleAvoidingOrthogonal(
+          start,
+          end,
+          sp,
+          dp,
+          nodeObstacles,
+          Number(conn.orthoOffset || 0),
+          override?.autoTrackOffset ?? 0,
+          override?.occupiedSegments,
+          conn.fromId,
+          conn.toId,
+        );
+        let directLen = 0;
+        for (let pi = 0; pi < directNodeOnly.length - 1; pi++) {
+          directLen += Math.hypot(directNodeOnly[pi + 1].x - directNodeOnly[pi].x, directNodeOnly[pi + 1].y - directNodeOnly[pi].y);
+        }
+        if (directLen < routedLen * 0.75) {
+          points = directNodeOnly;
+        }
+      }
     }
 
     labelCandidates = buildPolylineLabelCandidates(points);
@@ -1111,7 +1146,11 @@ export function routeAllConnectors(
     if (nd.shape === 'frame' || nd.shape === 'swimlane' || parentIds.has(nd.id)) {
       const titleText = nd.subtitle ? `${nd.label} · ${nd.subtitle}` : nd.label;
       const pillW = Math.min(Math.max(92, Math.round(titleText.length * 7.0 + 36)), Math.max(92, nd.w - 24));
-      precomputedObstacles.push({ id: nd.id, rect: { x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 } });
+      precomputedObstacles.push({
+        id: nd.id,
+        rect: { x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 },
+        isHeader: true,
+      });
     } else {
       precomputedObstacles.push({ id: nd.id, rect: { x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 } });
     }

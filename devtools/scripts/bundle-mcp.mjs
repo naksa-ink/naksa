@@ -41,4 +41,4 @@ await esbuild.build({
   format: 'cjs',
 });
 
-console.log('Bundled naksa-mcp@2.3.0 dist/{cli.cjs,index.mjs,index.cjs} in', OUT_DIR);
+console.log('Bundled naksa-mcp@2.3.1 dist/{cli.cjs,index.mjs,index.cjs} in', OUT_DIR);

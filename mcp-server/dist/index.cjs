@@ -137334,6 +137334,39 @@ async function layoutWithElk(snapshot, options = {}) {
     }
   };
   walk(laidOut, 0, 0);
+  const tightenContainer = (id) => {
+    const kids = childrenMap.get(id);
+    if (!kids || kids.length === 0)
+      return;
+    for (const kid of kids)
+      tightenContainer(kid);
+    const box = absBoxes.get(id);
+    if (!box)
+      return;
+    let maxChildRight = -Infinity;
+    let maxChildBottom = -Infinity;
+    for (const kid of kids) {
+      const kb = absBoxes.get(kid);
+      if (!kb)
+        continue;
+      maxChildRight = Math.max(maxChildRight, kb.x + kb.w);
+      maxChildBottom = Math.max(maxChildBottom, kb.y + kb.h);
+    }
+    if (!Number.isFinite(maxChildRight) || !Number.isFinite(maxChildBottom))
+      return;
+    const nd = nodeMap.get(id);
+    const minHeaderW = Math.max(200, Math.round((nd?.label.length ?? 12) * 8.2 + 72));
+    const desiredW = Math.max(minHeaderW, Math.round(maxChildRight - box.x + pad.right));
+    const desiredH = Math.max(116, Math.round(maxChildBottom - box.y + pad.bottom));
+    if (box.h - desiredH > 24) {
+      box.h = desiredH;
+    }
+    if (box.w - desiredW > 48) {
+      box.w = desiredW;
+    }
+  };
+  for (const rid of rootIds)
+    tightenContainer(rid);
   const distPointToBoxBorder = (p, b) => {
     const clampedX = Math.max(b.x, Math.min(b.x + b.w, p.x));
     const clampedY = Math.min(b.y + b.h, Math.max(b.y, p.y));
@@ -138723,11 +138756,14 @@ function routeConnector(conn, nodes, nodesMap, roughMode, override) {
     svgPath = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
   } else {
     const obstacles = [];
+    const nodeObstacles = [];
     if (override?.precomputedObstacles) {
       for (const entry of override.precomputedObstacles) {
         if (entry.id === conn.fromId || entry.id === conn.toId)
           continue;
         obstacles.push(entry.rect);
+        if (!entry.isHeader)
+          nodeObstacles.push(entry.rect);
       }
     } else {
       const pIds = ensureParentIds();
@@ -138742,10 +138778,12 @@ function routeConnector(conn, nodes, nodesMap, roughMode, override) {
           obstacles.push({ x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 });
           continue;
         }
-        obstacles.push({ x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 });
+        const rect = { x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 };
+        obstacles.push(rect);
+        nodeObstacles.push(rect);
       }
     }
-    const hasValidWaypoints = !conn.orthoOffset && Array.isArray(conn.waypoints) && conn.waypoints.length >= 2 && Boolean(base.src) && Boolean(base.dst) && isPointNearNodeBorder(conn.waypoints[0], base.src) && isPointNearNodeBorder(conn.waypoints[conn.waypoints.length - 1], base.dst) && !polylineHitsObstacles(conn.waypoints, obstacles);
+    const hasValidWaypoints = !conn.orthoOffset && Array.isArray(conn.waypoints) && conn.waypoints.length >= 2 && Boolean(base.src) && Boolean(base.dst) && isPointNearNodeBorder(conn.waypoints[0], base.src) && isPointNearNodeBorder(conn.waypoints[conn.waypoints.length - 1], base.dst) && !polylineHitsObstacles(conn.waypoints, nodeObstacles);
     if (hasValidWaypoints) {
       points = simplifyOrthogonal(conn.waypoints);
       start = points[0];
@@ -138754,6 +138792,21 @@ function routeConnector(conn, nodes, nodesMap, roughMode, override) {
       dp = inferClosestCardinalPort(end, base.dst);
     } else {
       points = routeObstacleAvoidingOrthogonal(start, end, sp, dp, obstacles, Number(conn.orthoOffset || 0), override?.autoTrackOffset ?? 0, override?.occupiedSegments, conn.fromId, conn.toId);
+      const manhattan = Math.abs(end.x - start.x) + Math.abs(end.y - start.y);
+      let routedLen = 0;
+      for (let pi = 0; pi < points.length - 1; pi++) {
+        routedLen += Math.hypot(points[pi + 1].x - points[pi].x, points[pi + 1].y - points[pi].y);
+      }
+      if (routedLen > manhattan * 2.4 + 100 && nodeObstacles.length < obstacles.length) {
+        const directNodeOnly = routeObstacleAvoidingOrthogonal(start, end, sp, dp, nodeObstacles, Number(conn.orthoOffset || 0), override?.autoTrackOffset ?? 0, override?.occupiedSegments, conn.fromId, conn.toId);
+        let directLen = 0;
+        for (let pi = 0; pi < directNodeOnly.length - 1; pi++) {
+          directLen += Math.hypot(directNodeOnly[pi + 1].x - directNodeOnly[pi].x, directNodeOnly[pi + 1].y - directNodeOnly[pi].y);
+        }
+        if (directLen < routedLen * 0.75) {
+          points = directNodeOnly;
+        }
+      }
     }
     labelCandidates = buildPolylineLabelCandidates(points);
     if (labelCandidates.length > 0) {
@@ -138810,7 +138863,11 @@ function routeAllConnectors(connectors, nodes, nodesMap, roughMode) {
     if (nd.shape === "frame" || nd.shape === "swimlane" || parentIds.has(nd.id)) {
       const titleText = nd.subtitle ? `${nd.label} \xB7 ${nd.subtitle}` : nd.label;
       const pillW = Math.min(Math.max(92, Math.round(titleText.length * 7 + 36)), Math.max(92, nd.w - 24));
-      precomputedObstacles.push({ id: nd.id, rect: { x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 } });
+      precomputedObstacles.push({
+        id: nd.id,
+        rect: { x: nd.x + 8, y: nd.y + 6, w: pillW + 8, h: 30 },
+        isHeader: true
+      });
     } else {
       precomputedObstacles.push({ id: nd.id, rect: { x: nd.x - 8, y: nd.y - 8, w: nd.w + 16, h: nd.h + 16 } });
     }
@@ -139095,17 +139152,18 @@ function resolveEdgeLabelPosition(anchor2, start, end, labelWidth, labelHeight, 
       }
     }
   }
-  for (let ring = 2; ring <= 12; ring++) {
-    const r = stepY * ring * 0.85;
+  const maxLeash = Math.max(44, stepY * 1.9);
+  for (let ring = 2; ring <= 3; ring++) {
+    const r = Math.min(maxLeash, stepY * ring * 0.72);
     const ringOffsets = [
       [0, -r],
       [0, r],
       [-r, 0],
       [r, 0],
-      [r * 0.75, -r * 0.75],
-      [-r * 0.75, -r * 0.75],
-      [r * 0.75, r * 0.75],
-      [-r * 0.75, r * 0.75]
+      [r * 0.72, -r * 0.72],
+      [-r * 0.72, -r * 0.72],
+      [r * 0.72, r * 0.72],
+      [-r * 0.72, r * 0.72]
     ];
     for (const [ox, oy] of ringOffsets) {
       const cx = Math.round((anchor2.x + ox) * 10) / 10;
@@ -139393,21 +139451,26 @@ function buildExportSvgString(nodes, connectors, strokes, theme, roughMode, incl
       const cleanLabel = effectiveEdgeLabel.trim();
       const singleW = Math.round(cleanLabel.length * 6.9 + 18);
       const singleH = 21;
-      const wireCands = geom.labelCandidates && geom.labelCandidates.length > 0 ? geom.labelCandidates : [{ point: geom.labelPoint, segStart: geom.start, segEnd: geom.end }];
+      const rawWireCands = geom.labelCandidates && geom.labelCandidates.length > 0 ? geom.labelCandidates : [{ point: geom.labelPoint, segStart: geom.start, segEnd: geom.end }];
+      const hasErdMarkers = c.startMarker && /crow|one|many/i.test(c.startMarker) || c.endMarker && /crow|one|many/i.test(c.endMarker);
+      const wireCands = hasErdMarkers ? rawWireCands.filter((cand) => Math.hypot(cand.point.x - geom.start.x, cand.point.y - geom.start.y) >= 22 && Math.hypot(cand.point.x - geom.end.x, cand.point.y - geom.end.y) >= 22) : rawWireCands;
+      const effectiveWireCands = wireCands.length > 0 ? wireCands : rawWireCands;
       const allStrictObstacles = [
         ...placedLabelPills,
         ...strictNodeObstacles.map((o) => o.box)
       ];
+      const totalSpan = Math.hypot(geom.end.x - geom.start.x, geom.end.y - geom.start.y);
+      const isTightErdSpan = Boolean(hasErdMarkers && totalSpan < singleW + 34);
       let chosenLines = [cleanLabel];
       let chosenW = singleW;
       let chosenH = singleH;
-      let chosenPos = tryPlaceOnWireOnly(wireCands, singleW, singleH, allStrictObstacles);
+      let chosenPos = isTightErdSpan ? null : tryPlaceOnWireOnly(effectiveWireCands, singleW, singleH, allStrictObstacles);
       const wrappedTwo = cleanLabel.length > 10 && cleanLabel.includes(" ") ? wrapLabelLines(cleanLabel, Math.max(6, Math.ceil(cleanLabel.length * 0.54))) : [cleanLabel];
       const twoLineMaxChars = Math.max(...wrappedTwo.map((l) => l.length));
       const twoW = Math.round(twoLineMaxChars * 6.6 + 16);
       const twoH = 31;
-      if (!chosenPos && wrappedTwo.length > 1) {
-        const twoPosStrict = tryPlaceOnWireOnly(wireCands, twoW, twoH, allStrictObstacles);
+      if (!chosenPos && !isTightErdSpan && wrappedTwo.length > 1) {
+        const twoPosStrict = tryPlaceOnWireOnly(effectiveWireCands, twoW, twoH, allStrictObstacles);
         if (twoPosStrict) {
           chosenLines = wrappedTwo;
           chosenW = twoW;
@@ -139415,13 +139478,13 @@ function buildExportSvgString(nodes, connectors, strokes, theme, roughMode, incl
           chosenPos = twoPosStrict;
         }
       }
-      if (!chosenPos) {
+      if (!chosenPos && !isTightErdSpan) {
         const relaxedOwnEndpointObstacles = [
           ...placedLabelPills,
           ...strictNodeObstacles.map((o) => o.id === c.fromId || o.id === c.toId ? o.innerBox : o.box)
         ];
         if (wrappedTwo.length > 1) {
-          const twoPosRelaxed = tryPlaceOnWireOnly(wireCands, twoW, twoH, relaxedOwnEndpointObstacles);
+          const twoPosRelaxed = tryPlaceOnWireOnly(effectiveWireCands, twoW, twoH, relaxedOwnEndpointObstacles);
           if (twoPosRelaxed) {
             chosenLines = wrappedTwo;
             chosenW = twoW;
@@ -139430,7 +139493,7 @@ function buildExportSvgString(nodes, connectors, strokes, theme, roughMode, incl
           }
         }
         if (!chosenPos) {
-          const onePosRelaxed = tryPlaceOnWireOnly(wireCands, singleW, singleH, relaxedOwnEndpointObstacles);
+          const onePosRelaxed = tryPlaceOnWireOnly(effectiveWireCands, singleW, singleH, relaxedOwnEndpointObstacles);
           if (onePosRelaxed) {
             chosenPos = onePosRelaxed;
           }
@@ -139524,8 +139587,16 @@ function buildExportSvgString(nodes, connectors, strokes, theme, roughMode, incl
     }
     if (n.shape === "erd_entity" && n.fields && n.fields.length > 0) {
       parts.push(`<text x="${n.w / 2}" y="20" text-anchor="middle" font-family="${fontFamily}" font-size="13" font-weight="600" fill="${colors.text}">${escapeXml(n.label)}</text>`);
+      const maxVisibleRows = Math.max(1, Math.min(n.fields.length, Math.floor((n.h - 34) / 21)));
+      const hasOverflow = n.fields.length > maxVisibleRows;
+      const visibleFields = hasOverflow ? n.fields.slice(0, Math.max(1, maxVisibleRows - 1)) : n.fields;
       let rowY = 46;
-      for (const f of n.fields.slice(0, 12)) {
+      for (let fi = 0; fi < visibleFields.length; fi++) {
+        const f = visibleFields[fi];
+        if (fi > 0) {
+          const sepY = rowY - 14.5;
+          parts.push(`<line x1="1" y1="${sepY}" x2="${n.w - 1}" y2="${sepY}" stroke="${colors.stroke}" stroke-width="0.75" stroke-opacity="0.32"/>`);
+        }
         const badge = (f.key || "").trim().toUpperCase();
         if (badge) {
           parts.push(`<text x="12" y="${rowY}" font-family="${fontFamily}" font-size="10" font-weight="700" fill="${colors.accent}">${escapeXml(badge)}</text>`);
@@ -139533,6 +139604,12 @@ function buildExportSvgString(nodes, connectors, strokes, theme, roughMode, incl
         parts.push(`<text x="34" y="${rowY}" font-family="${fontFamily}" font-size="11.5" font-weight="500" fill="${colors.text}">${escapeXml(f.name)}</text>`);
         parts.push(`<text x="${n.w - 12}" y="${rowY}" text-anchor="end" font-family="${fontFamily}" font-size="10.5" fill="${colors.mutedText}">${escapeXml(f.type)}</text>`);
         rowY += 21;
+      }
+      if (hasOverflow) {
+        const sepY = rowY - 14.5;
+        parts.push(`<line x1="1" y1="${sepY}" x2="${n.w - 1}" y2="${sepY}" stroke="${colors.stroke}" stroke-width="0.75" stroke-opacity="0.32"/>`);
+        const remaining = n.fields.length - visibleFields.length;
+        parts.push(`<text x="${n.w / 2}" y="${rowY}" text-anchor="middle" font-family="${fontFamily}" font-size="10" font-style="italic" fill="${colors.mutedText}">+${remaining} more column${remaining === 1 ? "" : "s"}</text>`);
       }
     } else if (n.shape === "uml_class" && (n.attributes && n.attributes.length > 0 || n.methods && n.methods.length > 0)) {
       parts.push(`<text x="${n.w / 2}" y="20" text-anchor="middle" font-family="${fontFamily}" font-size="13" font-weight="600" fill="${colors.text}">${escapeXml(n.label)}</text>`);
@@ -140526,16 +140603,18 @@ function lintArchitecture(input) {
           suggestion: "Route access through an authenticated API Gateway or backend service."
         });
       }
-      const crossesBoundary = srcIsExternal || src.parentId !== dst.parentId;
-      if (crossesBoundary && isUnencryptedHttp(c.label)) {
+      const dstIsExternal = dst.shape === "c4_person" || dst.shape === "sw_cloud" && dst.strokeStyle === "dashed";
+      const crossesExternalBoundary = srcIsExternal || dstIsExternal;
+      const crossesInternalBoundary = !crossesExternalBoundary && src.parentId !== dst.parentId;
+      if ((crossesExternalBoundary || crossesInternalBoundary) && isUnencryptedHttp(c.label)) {
         issues.push({
           id: "STRIDE_UNENCRYPTED_EXTERNAL",
-          severity: "error",
+          severity: crossesExternalBoundary ? "error" : "info",
           category: "security",
-          message: `STRIDE (Information Disclosure): Unencrypted HTTP detected on link "${src.label}" \u2192 "${dst.label}" (${c.label}).`,
+          message: crossesExternalBoundary ? `STRIDE (Information Disclosure): Unencrypted HTTP detected on external link "${src.label}" \u2192 "${dst.label}" (${c.label}).` : `STRIDE (Defense in Depth): Plaintext HTTP on internal boundary link "${src.label}" \u2192 "${dst.label}" (${c.label}). Consider mTLS if crossing untrusted networks.`,
           nodeIds: [src.id, dst.id],
           edgeIds: [c.id],
-          suggestion: "Upgrade transport to HTTPS / TLS 1.3 or mTLS."
+          suggestion: crossesExternalBoundary ? "Upgrade transport to HTTPS / TLS 1.3 or mTLS." : "Verify this link runs on a private/isolated bridge network, or enable mTLS."
         });
       }
     }
@@ -154727,14 +154806,20 @@ function enrichSnapshotWithIcons(snapshot) {
     }
     const query = [node2.label, node2.subtitle].filter(Boolean).join(" ");
     const icon = (node2.iconKey ? getIconById(node2.iconKey) ?? null : null) ?? resolveIconForTech(query);
+    const labelNeedW = Math.round(Math.min(node2.label.length, 26) * 7.4 + 68);
+    const subNeedW = node2.subtitle ? Math.round(Math.min(node2.subtitle.length, 32) * 6.3 + 74) : 0;
+    const minFittedWidth = Math.min(276, Math.max(node2.w, labelNeedW, subNeedW));
     if (!icon) {
       const semantic = !node2.color || node2.color === "neutral" ? inferSemanticColorForNode(node2.label, node2.subtitle, node2.shape) : void 0;
-      return semantic ? { ...node2, color: semantic } : node2;
+      return {
+        ...node2,
+        w: minFittedWidth,
+        ...semantic ? { color: semantic } : {}
+      };
     }
-    const minIconWidth = Math.min(256, Math.max(node2.w, Math.round(Math.min(node2.label.length, 24) * 7.4 + 68)));
     return {
       ...node2,
-      w: minIconWidth,
+      w: minFittedWidth,
       iconKey: icon.id,
       iconSvg: icon.svgInner,
       ...!node2.color || node2.color === "neutral" ? { color: icon.color } : {}
@@ -156474,7 +156559,7 @@ function createNaksaMcpServer(opts = {}) {
   const server = new Server(
     {
       name: "naksa-mcp",
-      version: "2.3.0"
+      version: "2.3.1"
     },
     {
       capabilities: {
@@ -156652,7 +156737,7 @@ function createNaksaMcpHttpSidecar(opts) {
     try {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       if (req.method === "GET" && url.pathname === "/healthz") {
-        sendJson(res, 200, { ok: true, service: "naksa-mcp-http", version: "2.3.0" });
+        sendJson(res, 200, { ok: true, service: "naksa-mcp-http", version: "2.3.1" });
         return;
       }
       if (req.method !== "POST" || url.pathname !== "/rpc") {
