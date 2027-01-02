@@ -1,4 +1,4 @@
-# Naksa — Local Diagrams, Mermaid Boards & PDF Studio (v2.0.0)
+# Naksa — Local Diagrams, Mermaid Boards & PDF Studio (v2.3.1)
 
 **100% local-first, offline-capable** diagram boards (`.naksa`), Mermaid conversion, SVG/PNG/PDF exports, local PDF tools, and a bundled local MCP server for **VS Code, Cursor, Antigravity, and Windsurf**.
 
