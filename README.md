@@ -8,7 +8,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=flat-square)](./LICENSE)
 [![npm naksa-mcp](https://img.shields.io/npm/v/naksa-mcp?style=flat-square&logo=npm&label=naksa-mcp)](https://www.npmjs.com/package/naksa-mcp)
-[![Engine Tests](https://img.shields.io/badge/Vitest-64%2F64%20passing-0284c7?style=flat-square)](./devtools)
+[![Engine Tests](https://img.shields.io/badge/Vitest-70%2F70%20passing-0284c7?style=flat-square)](./devtools)
+[![Glama MCP](https://img.shields.io/badge/Glama-MCP%20Server-6366f1?style=flat-square)](https://glama.ai/mcp/servers/naksa-ink/naksa)
 [![Live Whiteboard](https://img.shields.io/badge/Live%20Canvas-app.naksa.ink-059669?style=flat-square)](https://app.naksa.ink/whiteboard)
 [![VS Code](https://img.shields.io/badge/VS%20Code-Extension-007acc?style=flat-square&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=naksa.naksa-canvas)
 [![Research](https://img.shields.io/badge/Technical%20Reports-naksa.ink%2Fresearch-4f46e5?style=flat-square)](https://naksa.ink/research)
